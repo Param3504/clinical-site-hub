@@ -1,0 +1,86 @@
+(function () {
+  var cfg = window.SITE_CONFIG;
+  var app = document.getElementById("app");
+  var out = window.Components.render(cfg);
+  var FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#e2e8f0"/><text x="480" y="280" text-anchor="middle" font-family="Arial" font-size="28" fill="#64748b">Image unavailable</text></svg>');
+
+  document.title = cfg.meta.title;
+  if (cfg.theme) {
+    document.documentElement.style.setProperty("--accent", cfg.theme.accent);
+    document.documentElement.style.setProperty("--accent-soft", cfg.theme.accentSoft);
+  }
+  app.innerHTML = out.html;
+
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && t.src !== FALLBACK) t.src = FALLBACK;
+  }, true);
+
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = '<figure><button class="x" aria-label="Close">&times;</button><button class="nv prev" aria-label="Previous">&lsaquo;</button><img alt=""><button class="nv next" aria-label="Next">&rsaquo;</button><figcaption></figcaption></figure>';
+  document.body.appendChild(box);
+  var list = [];
+  var idx = 0;
+
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var it = list[idx];
+    box.querySelector("img").src = it.src;
+    box.querySelector("img").alt = it.alt || "";
+    box.querySelector("figcaption").textContent = it.caption || "";
+  }
+
+  box.querySelector(".x").onclick = function () { box.close(); };
+  box.querySelector(".prev").onclick = function () { show(idx - 1); };
+  box.querySelector(".next").onclick = function () { show(idx + 1); };
+  box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
+  box.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") show(idx - 1);
+    if (e.key === "ArrowRight") show(idx + 1);
+  });
+
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-gallery]");
+    if (g) {
+      list = out.galleries[g.getAttribute("data-gallery")] || [];
+      if (!list.length) return;
+      show(parseInt(g.getAttribute("data-i"), 10));
+      if (box.showModal) box.showModal();
+      return;
+    }
+    var b = e.target.closest("[data-book]");
+    if (b) {
+      var sel = document.querySelector("#book-form select[name=hospital]");
+      if (sel) sel.value = b.getAttribute("data-book");
+      var c = document.getElementById("contact");
+      if (c) c.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+
+  var form = document.getElementById("book-form");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var msg = document.getElementById("book-msg");
+      var ok = form.elements.name.value.trim() && form.elements.phone.value.trim();
+      msg.className = "notice";
+      msg.textContent = ok ? form.getAttribute("data-ok") : form.getAttribute("data-err");
+    });
+  }
+
+  var links = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute("data-nav")); }).filter(Boolean);
+  if ("IntersectionObserver" in window && targets.length) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          if (a.getAttribute("data-nav") === en.target.id) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    targets.forEach(function (t) { io.observe(t); });
+  }
+})();
