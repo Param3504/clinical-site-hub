@@ -17,12 +17,49 @@ const VIEW = 320;
 
 export function ImageEditor({ source, kind, title, position, keepAlpha, onDone, onCancel }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const cancel = useRef(onCancel);
+  cancel.current = onCancel;
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
   const [edit, setEdit] = useState<Edit>(INITIAL_EDIT);
   const [aspect, setAspect] = useState(defaultAspect(kind));
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const focusable = () => Array.from(card.current?.querySelectorAll<HTMLElement>("button:not(:disabled), input, [href], [tabindex]:not([tabindex='-1'])") ?? []);
+    focusable()[0]?.focus();
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cancel.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!card.current?.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      opener?.focus?.();
+    };
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -87,7 +124,7 @@ export function ImageEditor({ source, kind, title, position, keepAlpha, onDone, 
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="Edit image">
-      <div className="modal-card">
+      <div className="modal-card" ref={card}>
         <div className="modal-head">
           <b>{title || "Adjust image"}</b>
           {position && <span className="muted">{position}</span>}
