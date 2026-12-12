@@ -17,7 +17,7 @@ export function Stepper({ current, furthest, done, onSelect }: Props) {
           const state = i === current ? "current" : complete ? "done" : locked ? "locked" : "open";
           return (
             <li key={step.id} className={`step ${state}`}>
-              <button type="button" disabled={locked} onClick={() => onSelect(i)} aria-current={i === current ? "step" : undefined}>
+              <button type="button" disabled={locked} ref={i === current ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined} onClick={() => onSelect(i)} aria-current={i === current ? "step" : undefined}>
                 <span className="dot">{complete && i !== current ? "✓" : i + 1}</span>
                 <span className="text">
                   <b>{step.title}</b>

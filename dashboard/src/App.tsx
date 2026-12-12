@@ -30,6 +30,7 @@ export function App() {
   const [showErrors, setShowErrors] = useState(false);
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
+  const [view, setView] = useState<"edit" | "preview">("edit");
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
@@ -110,7 +111,7 @@ export function App() {
   if (!ready) return <div className="boot">Loading…</div>;
 
   return (
-    <div className="app">
+    <div className={`app view-${view}`}>
       <header className="top">
         <div className="logo-mark">+</div>
         <div className="title">
@@ -130,6 +131,14 @@ export function App() {
           </button>
         </div>
       </header>
+      <div className="mobile-tabs" role="tablist" aria-label="View">
+        <button type="button" role="tab" aria-selected={view === "edit"} className={view === "edit" ? "on" : ""} onClick={() => setView("edit")}>
+          Edit
+        </button>
+        <button type="button" role="tab" aria-selected={view === "preview"} className={view === "preview" ? "on" : ""} onClick={() => setView("preview")}>
+          Preview
+        </button>
+      </div>
       <div className="body">
         <aside className="side">
           <Stepper current={stepIndex} furthest={furthest} done={isDone} onSelect={go} />
