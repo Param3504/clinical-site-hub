@@ -1,0 +1,110 @@
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import Body, Depends, FastAPI, HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from . import storage
+from .db import Base, engine, get_db
+from .models import Client, ClinicVersion
+from .schemas import ClientCreate, ClientOut, DraftOut, PublishOut, VersionOut
+from .validation import problems, prune
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(title="Clinical Site Hub API", version="0.1.0", lifespan=lifespan)
+
+
+def get_client(client_id: int, db: Session = Depends(get_db)) -> Client:
+    client = db.get(Client, client_id)
+    if not client:
+        raise HTTPException(404, "Client not found")
+    return client
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"ok": True}
+
+
+@app.post("/clients", response_model=ClientOut, status_code=201)
+def create_client(body: ClientCreate, db: Session = Depends(get_db)) -> Client:
+    client = Client(slug=body.slug, name=body.name, draft={})
+    db.add(client)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "This site address is already taken")
+    return client
+
+
+@app.get("/clients", response_model=list[ClientOut])
+def list_clients(db: Session = Depends(get_db)) -> list[Client]:
+    return list(db.scalars(select(Client).order_by(Client.updated_at.desc())))
+
+
+@app.get("/clients/{client_id}", response_model=ClientOut)
+def read_client(client: Client = Depends(get_client)) -> Client:
+    return client
+
+
+@app.get("/clients/{client_id}/draft", response_model=DraftOut)
+def read_draft(client: Client = Depends(get_client)) -> dict:
+    return {"data": client.draft or {}, "updated_at": client.updated_at}
+
+
+@app.put("/clients/{client_id}/draft", response_model=DraftOut)
+def save_draft(data: dict[str, Any] = Body(...), client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
+    client.draft = data
+    brand = data.get("brand") if isinstance(data, dict) else None
+    if isinstance(brand, dict) and isinstance(brand.get("name"), str) and brand["name"].strip():
+        client.name = brand["name"].strip()[:120]
+    db.commit()
+    return {"data": client.draft, "updated_at": client.updated_at}
+
+
+@app.get("/clients/{client_id}/validate")
+def validate_draft(client: Client = Depends(get_client)) -> dict:
+    found = problems(prune(client.draft or {}))
+    return {"valid": not found, "errors": found}
+
+
+@app.get("/clients/{client_id}/versions", response_model=list[VersionOut])
+def list_versions(client: Client = Depends(get_client)) -> list[ClinicVersion]:
+    return client.versions
+
+
+@app.get("/clients/{client_id}/versions/{version}")
+def read_version(version: int, client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
+    row = db.scalar(select(ClinicVersion).where(ClinicVersion.client_id == client.id, ClinicVersion.version == version))
+    if not row:
+        raise HTTPException(404, "Version not found")
+    return row.data
+
+
+@app.post("/clients/{client_id}/publish", response_model=PublishOut)
+def publish(client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
+    data = prune(client.draft or {})
+    found = problems(data)
+    if found:
+        raise HTTPException(422, {"message": "Draft is not valid yet", "errors": found})
+    latest = db.scalar(select(func.max(ClinicVersion.version)).where(ClinicVersion.client_id == client.id)) or 0
+    db.add(ClinicVersion(client_id=client.id, version=latest + 1, data=data))
+    client.status = "published"
+    db.commit()
+    return {"client": client, "version": latest + 1}
+
+
+@app.post("/clients/{client_id}/images/upload-url")
+def image_upload_url(filename: str, content_type: str, client: Client = Depends(get_client)) -> dict:
+    try:
+        return storage.store.upload_url(client.id, filename, content_type)
+    except NotImplementedError as e:
+        raise HTTPException(501, str(e))

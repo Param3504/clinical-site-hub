@@ -1,0 +1,48 @@
+import re
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+RESERVED = {"home", "services", "hospitals", "contact", "settings", "sidebar", "customize", "upgrade", "downloads", "api", "admin"}
+
+
+class ClientCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    slug: str = Field(min_length=2, max_length=60)
+
+    @field_validator("slug")
+    @classmethod
+    def check_slug(cls, value: str) -> str:
+        if not SLUG.match(value) or value in RESERVED:
+            raise ValueError("Use lowercase letters, numbers and hyphens, and avoid reserved words")
+        return value
+
+
+class ClientOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    slug: str
+    name: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class DraftOut(BaseModel):
+    data: dict[str, Any]
+    updated_at: datetime
+
+
+class VersionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    version: int
+    created_at: datetime
+
+
+class PublishOut(BaseModel):
+    client: ClientOut
+    version: int
