@@ -1,34 +1,61 @@
 (function () {
-  var cfg = window.SITE_CONFIG;
   var app = document.getElementById("app");
-  var out = window.Components.render(cfg);
+  var out = { galleries: {} };
+  var observer = null;
   var FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#e2e8f0"/><text x="480" y="280" text-anchor="middle" font-family="Arial" font-size="28" fill="#64748b">Image unavailable</text></svg>');
 
-  document.title = cfg.meta.title;
-  if (cfg.meta.language) document.documentElement.lang = cfg.meta.language;
-  if (cfg.meta.description) {
-    var desc = document.querySelector('meta[name="description"]');
-    if (!desc) {
-      desc = document.createElement("meta");
-      desc.name = "description";
-      document.head.appendChild(desc);
+  function applyMeta(cfg) {
+    document.title = cfg.meta.title;
+    if (cfg.meta.language) document.documentElement.lang = cfg.meta.language;
+    if (cfg.meta.description) {
+      var desc = document.querySelector('meta[name="description"]');
+      if (!desc) {
+        desc = document.createElement("meta");
+        desc.name = "description";
+        document.head.appendChild(desc);
+      }
+      desc.content = cfg.meta.description;
     }
-    desc.content = cfg.meta.description;
-  }
-  if (cfg.meta.favicon && cfg.meta.favicon.src) {
-    var icon = document.querySelector('link[rel="icon"]');
-    if (!icon) {
-      icon = document.createElement("link");
-      icon.rel = "icon";
-      document.head.appendChild(icon);
+    if (cfg.meta.favicon && cfg.meta.favicon.src) {
+      var icon = document.querySelector('link[rel="icon"]');
+      if (!icon) {
+        icon = document.createElement("link");
+        icon.rel = "icon";
+        document.head.appendChild(icon);
+      }
+      icon.href = cfg.meta.favicon.src;
     }
-    icon.href = cfg.meta.favicon.src;
+    if (cfg.theme) {
+      document.documentElement.style.setProperty("--accent", cfg.theme.accent);
+      document.documentElement.style.setProperty("--accent-soft", cfg.theme.accentSoft);
+    }
   }
-  if (cfg.theme) {
-    document.documentElement.style.setProperty("--accent", cfg.theme.accent);
-    document.documentElement.style.setProperty("--accent-soft", cfg.theme.accentSoft);
+
+  function watchNav() {
+    if (observer) observer.disconnect();
+    var links = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
+    var targets = links.map(function (a) { return document.getElementById(a.getAttribute("data-nav")); }).filter(Boolean);
+    if (!("IntersectionObserver" in window) || !targets.length) return;
+    observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          if (a.getAttribute("data-nav") === en.target.id) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    targets.forEach(function (t) { observer.observe(t); });
   }
-  app.innerHTML = out.html;
+
+  function mount(cfg) {
+    var y = window.scrollY;
+    out = window.Components.render(cfg);
+    applyMeta(cfg);
+    app.innerHTML = out.html;
+    window.scrollTo(0, y);
+    watchNav();
+  }
 
   document.addEventListener("error", function (e) {
     var t = e.target;
@@ -77,36 +104,26 @@
     }
   });
 
-  window.addEventListener("message", function (e) {
-    var d = e.data;
-    if (!d || d.type !== "scroll-to") return;
-    var el = document.getElementById(d.id);
-    if (el) el.scrollIntoView({ behavior: d.instant ? "auto" : "smooth" });
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form || form.id !== "book-form") return;
+    e.preventDefault();
+    var msg = document.getElementById("book-msg");
+    var ok = form.elements.name.value.trim() && form.elements.phone.value.trim();
+    msg.className = "notice";
+    msg.textContent = ok ? form.getAttribute("data-ok") : form.getAttribute("data-err");
   });
 
-  var form = document.getElementById("book-form");
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var msg = document.getElementById("book-msg");
-      var ok = form.elements.name.value.trim() && form.elements.phone.value.trim();
-      msg.className = "notice";
-      msg.textContent = ok ? form.getAttribute("data-ok") : form.getAttribute("data-err");
-    });
-  }
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d) return;
+    if (d.type === "scroll-to") {
+      var el = document.getElementById(d.id);
+      if (el) el.scrollIntoView({ behavior: d.instant ? "auto" : "smooth" });
+    } else if (d.type === "config" && d.config) {
+      mount(d.config);
+    }
+  });
 
-  var links = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
-  var targets = links.map(function (a) { return document.getElementById(a.getAttribute("data-nav")); }).filter(Boolean);
-  if ("IntersectionObserver" in window && targets.length) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        links.forEach(function (a) {
-          if (a.getAttribute("data-nav") === en.target.id) a.setAttribute("aria-current", "true");
-          else a.removeAttribute("aria-current");
-        });
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    targets.forEach(function (t) { io.observe(t); });
-  }
+  mount(window.SITE_CONFIG);
 })();

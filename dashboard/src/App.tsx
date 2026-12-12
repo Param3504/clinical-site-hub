@@ -196,7 +196,7 @@ export function App() {
           </div>
         </main>
         <section className="pane">
-          <Preview clinic={clinic} focusId={focusId} />
+          <Preview clinic={clinic} focusId={focusId} view={view} />
         </section>
       </div>
     </div>
