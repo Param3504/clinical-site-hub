@@ -1,7 +1,6 @@
 import { produce } from "immer";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HospitalSwitcher } from "./components/HospitalSwitcher";
-import { Preview } from "./components/Preview";
 import { Stepper } from "./components/Stepper";
 import { downloadText } from "./lib/download";
 import { prune } from "./lib/prune";
@@ -17,12 +16,14 @@ import { DepartmentsStep } from "./steps/DepartmentsStep";
 import { DoctorsStep } from "./steps/DoctorsStep";
 import { HospitalsStep } from "./steps/HospitalsStep";
 import { PhotosStep } from "./steps/PhotosStep";
-import { ReviewStep } from "./steps/ReviewStep";
 import { ServicesStep } from "./steps/ServicesStep";
 import { TimingsStep } from "./steps/TimingsStep";
 import type { StepProps, Update } from "./steps/types";
 
-const STEP_VIEWS: Record<string, (p: StepProps) => JSX.Element> = {
+const Preview = lazy(() => import("./components/Preview").then((m) => ({ default: m.Preview })));
+const ReviewStep = lazy(() => import("./steps/ReviewStep").then((m) => ({ default: m.ReviewStep })));
+
+const STEP_VIEWS: Record<string, ComponentType<StepProps>> = {
   brand: BrandStep,
   contact: ContactStep,
   hospitals: HospitalsStep,
@@ -165,7 +166,9 @@ export function App() {
             <p className="muted">{step.hint}</p>
           </div>
           {View ? (
-            <View clinic={clinic} update={update} errors={errors} hospitalIndex={hospitalIndex} setHospitalIndex={setHospitalIndex} />
+            <Suspense fallback={null}>
+              <View clinic={clinic} update={update} errors={errors} hospitalIndex={hospitalIndex} setHospitalIndex={setHospitalIndex} />
+            </Suspense>
           ) : (
             <div className="soon">
               {step.id !== "review" && (
@@ -196,7 +199,9 @@ export function App() {
           </div>
         </main>
         <section className="pane">
-          <Preview clinic={clinic} focusId={focusId} view={view} />
+          <Suspense fallback={null}>
+            <Preview clinic={clinic} focusId={focusId} view={view} />
+          </Suspense>
         </section>
       </div>
     </div>
