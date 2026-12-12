@@ -51,6 +51,11 @@
     return '<ul class="chips">' + arr(list).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
   }
 
+  function BrandMark(logo) {
+    if (logo && logo.src) return Img(logo, "logo", true);
+    return '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="12" y="3" width="8" height="26" rx="2"/><rect x="3" y="12" width="26" height="8" rx="2"/></svg>';
+  }
+
   function Topbar(sec) {
     var p = sec.props;
     return '<div class="topbar"><div class="wrap"><span>' + esc(p.left) + "</span><span><b>" + esc(p.emergencyLabel) + "</b> " + esc(p.emergencyNumber) + "</span></div></div>";
@@ -59,7 +64,7 @@
   function Navbar(sec, ctx) {
     var p = sec.props;
     var links = ctx.nav.map(function (n) { return '<li><a href="#' + esc(n.id) + '" data-nav="' + esc(n.id) + '">' + esc(n.label) + "</a></li>"; }).join("");
-    return '<header class="nav"><div class="wrap"><a class="brand" href="#' + esc(ctx.firstId) + '"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="12" y="3" width="8" height="26" rx="2"/><rect x="3" y="12" width="26" height="8" rx="2"/></svg>' + esc(p.brand) + "</a><nav aria-label=\"Main\"><ul>" + links + "</ul></nav>" + Button(p.cta, "") + "</div></header>";
+    return '<header class="nav"><div class="wrap"><a class="brand" href="#' + esc(ctx.firstId) + '">' + BrandMark(p.logo) + esc(p.brand) + "</a><nav aria-label=\"Main\"><ul>" + links + "</ul></nav>" + Button(p.cta, "") + "</div></header>";
   }
 
   function Hero(sec) {
@@ -114,13 +119,15 @@
   }
 
   function HospitalTags(h) {
-    var d = h.departments || {};
-    var f = h.facilities || {};
-    return '<div class="tags"><div><h3>' + esc(d.title) + "</h3>" + Chips(d.items) + "</div><div><h3>" + esc(f.title) + "</h3>" + Chips(f.items) + "</div></div>";
+    var blocks = [h.departments || {}, h.facilities || {}].filter(function (b) { return arr(b.items).length; }).map(function (b) {
+      return "<div><h3>" + esc(b.title) + "</h3>" + Chips(b.items) + "</div>";
+    });
+    return blocks.length ? '<div class="tags">' + blocks.join("") + "</div>" : "";
   }
 
   function HospitalGallery(h, secId) {
     var g = h.gallery || {};
+    if (!arr(g.items).length) return "";
     return '<div class="sub">' + SectionHead(g) + '<div class="gallery">' + arr(g.items).map(function (i, n) {
       return '<button type="button" data-gallery="' + esc(secId) + '" data-i="' + n + '" aria-label="Open photo: ' + esc(i.caption || i.alt) + '">' + Img(i) + '<span class="cap">' + esc(i.caption) + "</span></button>";
     }).join("") + "</div></div>";
@@ -128,6 +135,7 @@
 
   function HospitalTeam(h) {
     var t = h.team || {};
+    if (!arr(t.items).length) return "";
     var n = arr(t.items).length;
     var cols = n === 1 ? 1 : (n === 2 || n === 4) ? 2 : 3;
     return '<div class="sub">' + SectionHead(t) + '<div class="grid cols-' + cols + '">' + arr(t.items).map(function (d) {
@@ -137,7 +145,10 @@
 
   function HospitalContact(h) {
     var c = h.contact || {};
-    return '<div class="card contact"><h3>' + esc(c.title) + "</h3><dl><div><dt>Address</dt><dd>" + esc(c.address) + "</dd></div><div><dt>Phone</dt><dd>" + esc(c.phone) + "</dd></div><div><dt>Email</dt><dd>" + esc(c.email) + '</dd></div></dl><div class="map">' + esc(c.mapNote) + "</div></div>";
+    var rows = [["Address", c.address], ["Phone", c.phone], ["Email", c.email]].filter(function (r) { return r[1]; });
+    return '<div class="card contact"><h3>' + esc(c.title) + "</h3><dl>" + rows.map(function (r) {
+      return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+    }).join("") + "</dl>" + (c.mapUrl ? '<a class="btn ghost maplink" href="' + esc(c.mapUrl) + '" target="_blank" rel="noopener">Open in Maps</a>' : "") + '<div class="map">' + esc(c.mapNote) + "</div></div>";
   }
 
   function Hospital(sec) {
@@ -158,7 +169,7 @@
     var p = sec.props;
     var links = ctx.hospitals.map(function (h) { return '<a href="#' + esc(h.id) + '">' + esc(h.props.name) + "</a>"; }).join("");
     var nav = ctx.nav.map(function (n) { return '<a href="#' + esc(n.id) + '">' + esc(n.label) + "</a>"; }).join("");
-    return '<footer class="footer"><div class="wrap"><div><h3>' + esc(ctx.config.meta.title) + "</h3><p>" + esc(p.about) + "</p></div><div><h3>Explore</h3>" + nav + "</div><div><h3>Hospitals</h3>" + links + '</div><div class="small">' + esc(p.note) + "</div></div></footer>";
+    return '<footer class="footer"><div class="wrap"><div>' + (p.logo ? Img(p.logo, "logo", true) : "") + "<h3>" + esc(ctx.config.meta.title) + "</h3><p>" + esc(p.about) + "</p></div><div><h3>Explore</h3>" + nav + "</div><div><h3>Hospitals</h3>" + links + '</div><div class="small">' + esc(p.note) + "</div></div></footer>";
   }
 
   var types = {

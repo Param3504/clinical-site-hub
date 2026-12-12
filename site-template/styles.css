@@ -38,6 +38,9 @@ img { max-width: 100%; display: block; }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; text-decoration: none; font-family: "Fraunces", serif; font-size: 1.15rem; }
 .brand svg { width: 30px; height: 30px; color: var(--accent); }
+.brand .logo { height: 36px; width: auto; max-width: 160px; object-fit: contain; }
+.footer .logo { height: 44px; width: auto; max-width: 180px; object-fit: contain; margin-bottom: .8rem; }
+.maplink { margin-top: 1rem; }
 .nav ul { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0; }
 .nav ul a { text-decoration: none; font-size: .95rem; color: var(--muted); font-weight: 500; }
 .nav ul a:hover, .nav ul a[aria-current] { color: var(--accent); }

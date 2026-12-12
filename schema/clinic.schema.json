@@ -1,0 +1,535 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Param3504/clinical-site-hub/schema/clinic.schema.json",
+  "title": "Clinic",
+  "description": "Everything needed to generate and run a clinic or hospital network website. One document per client.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "slug", "brand", "contact", "hospitals"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "slug": { "$ref": "#/definitions/Slug" },
+    "status": { "type": "string", "enum": ["draft", "ready", "published", "archived"], "default": "draft" },
+    "brand": { "$ref": "#/definitions/Brand" },
+    "contact": { "$ref": "#/definitions/NetworkContact" },
+    "hero": { "$ref": "#/definitions/Hero" },
+    "navigation": { "$ref": "#/definitions/Navigation" },
+    "stats": {
+      "description": "Headline numbers. Leave empty to derive them from the hospitals.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/Stat" },
+      "maxItems": 6
+    },
+    "services": { "type": "array", "items": { "$ref": "#/definitions/Service" }, "maxItems": 24 },
+    "hospitals": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/definitions/Hospital" } },
+    "booking": { "$ref": "#/definitions/Booking" },
+    "testimonials": { "type": "array", "items": { "$ref": "#/definitions/Testimonial" } },
+    "faqs": { "type": "array", "items": { "$ref": "#/definitions/Faq" } },
+    "features": { "$ref": "#/definitions/Features" },
+    "seo": { "$ref": "#/definitions/Seo" },
+    "legal": { "$ref": "#/definitions/Legal" },
+    "domain": { "$ref": "#/definitions/Domain" },
+    "analytics": { "$ref": "#/definitions/Analytics" },
+    "audit": { "$ref": "#/definitions/Audit" }
+  },
+  "definitions": {
+    "Slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 60,
+      "not": { "enum": ["home", "services", "hospitals", "contact", "settings", "sidebar", "customize", "upgrade", "downloads"] }
+    },
+    "Color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "Phone": { "type": "string", "pattern": "^\\+?[0-9][0-9 ()\\-]{5,20}$" },
+    "Email": { "type": "string", "format": "email" },
+    "Url": { "type": "string", "format": "uri" },
+    "Time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "Weekday": { "type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+    "Image": {
+      "title": "Image",
+      "description": "A file path, URL or data URL.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src"],
+      "properties": {
+        "src": { "type": "string", "minLength": 1 },
+        "alt": { "type": "string", "maxLength": 200 },
+        "caption": { "type": "string", "maxLength": 200 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "Brand": {
+      "title": "Brand",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "tagline", "about"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "legalName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "about": { "type": "string", "minLength": 20, "maxLength": 1200 },
+        "foundedYear": { "type": "integer", "minimum": 1800, "maximum": 2100 },
+        "logo": { "$ref": "#/definitions/Image" },
+        "logoOnDark": { "$ref": "#/definitions/Image" },
+        "favicon": { "$ref": "#/definitions/Image" },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "primary": { "$ref": "#/definitions/Color" },
+            "primarySoft": { "$ref": "#/definitions/Color" }
+          }
+        },
+        "typography": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "headingFont": { "type": "string" },
+            "bodyFont": { "type": "string" }
+          }
+        }
+      }
+    },
+    "Social": {
+      "title": "Social",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facebook": { "$ref": "#/definitions/Url" },
+        "instagram": { "$ref": "#/definitions/Url" },
+        "x": { "$ref": "#/definitions/Url" },
+        "linkedin": { "$ref": "#/definitions/Url" },
+        "youtube": { "$ref": "#/definitions/Url" },
+        "whatsapp": { "$ref": "#/definitions/Url" }
+      }
+    },
+    "NetworkContact": {
+      "title": "NetworkContact",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emergencyNumber", "email"],
+      "properties": {
+        "emergencyNumber": { "$ref": "#/definitions/Phone" },
+        "phone": { "$ref": "#/definitions/Phone" },
+        "email": { "$ref": "#/definitions/Email" },
+        "whatsapp": { "$ref": "#/definitions/Phone" },
+        "topbarText": { "type": "string", "maxLength": 120 },
+        "supportHours": { "type": "string", "maxLength": 120 },
+        "headOffice": { "$ref": "#/definitions/Address" },
+        "social": { "$ref": "#/definitions/Social" }
+      }
+    },
+    "Cta": {
+      "title": "Cta",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "target"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "target": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Hero": {
+      "title": "Hero",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eyebrow": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "maxLength": 600 },
+        "image": { "$ref": "#/definitions/Image" },
+        "primaryCta": { "$ref": "#/definitions/Cta" },
+        "secondaryCta": { "$ref": "#/definitions/Cta" }
+      }
+    },
+    "Navigation": {
+      "title": "Navigation",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cta": { "$ref": "#/definitions/Cta" },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "home": { "type": "string" },
+            "services": { "type": "string" },
+            "hospitals": { "type": "string" },
+            "contact": { "type": "string" }
+          }
+        }
+      }
+    },
+    "Stat": {
+      "title": "Stat",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 }
+      }
+    },
+    "Service": {
+      "title": "Service",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "text"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "icon": { "type": "string", "enum": ["heart", "bone", "baby", "flask", "brain", "pulse", "phone", "cal"] },
+        "image": { "$ref": "#/definitions/Image" }
+      }
+    },
+    "Slot": {
+      "title": "Slot",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open", "close"],
+      "properties": {
+        "open": { "$ref": "#/definitions/Time" },
+        "close": { "$ref": "#/definitions/Time" }
+      }
+    },
+    "DayTiming": {
+      "title": "DayTiming",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "mode"],
+      "properties": {
+        "day": { "$ref": "#/definitions/Weekday" },
+        "mode": { "type": "string", "enum": ["closed", "open24", "hours"] },
+        "slots": { "type": "array", "items": { "$ref": "#/definitions/Slot" }, "maxItems": 4 }
+      }
+    },
+    "LabelValue": {
+      "title": "LabelValue",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "value": { "type": "string", "minLength": 1, "maxLength": 120 }
+      }
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "label", "mode"],
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "label": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["closed", "open24", "hours"] },
+        "slots": { "type": "array", "items": { "$ref": "#/definitions/Slot" }, "maxItems": 4 }
+      }
+    },
+    "Timings": {
+      "title": "Timings",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weekly"],
+      "properties": {
+        "weeklyLabel": { "type": "string", "maxLength": 60 },
+        "weekly": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "$ref": "#/definitions/DayTiming" } },
+        "extra": { "description": "Free lines such as visiting hours.", "type": "array", "items": { "$ref": "#/definitions/LabelValue" } },
+        "holidays": { "type": "array", "items": { "$ref": "#/definitions/Holiday" } },
+        "timezone": { "type": "string", "default": "Asia/Kolkata" },
+        "notes": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "Address": {
+      "title": "Address",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line1", "city"],
+      "properties": {
+        "line1": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "line2": { "type": "string", "maxLength": 120 },
+        "landmark": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "state": { "type": "string", "maxLength": 60 },
+        "pincode": { "type": "string", "pattern": "^[0-9]{4,10}$" },
+        "country": { "type": "string", "maxLength": 60 },
+        "mapUrl": { "$ref": "#/definitions/Url" },
+        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "HospitalContact": {
+      "title": "HospitalContact",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phone"],
+      "properties": {
+        "phone": { "$ref": "#/definitions/Phone" },
+        "appointmentPhone": { "$ref": "#/definitions/Phone" },
+        "whatsapp": { "$ref": "#/definitions/Phone" },
+        "email": { "$ref": "#/definitions/Email" },
+        "website": { "$ref": "#/definitions/Url" }
+      }
+    },
+    "Emergency": {
+      "title": "Emergency",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "available": { "type": "boolean" },
+        "number": { "$ref": "#/definitions/Phone" },
+        "ambulanceNumber": { "$ref": "#/definitions/Phone" },
+        "traumaLevel": { "type": "string", "maxLength": 40 }
+      }
+    },
+    "DepartmentDetail": {
+      "title": "DepartmentDetail",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "headDoctorId": { "type": "string" },
+        "image": { "$ref": "#/definitions/Image" },
+        "opdTimings": { "$ref": "#/definitions/Timings" }
+      }
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 80 },
+        "qualifications": { "type": "string", "maxLength": 160 },
+        "experienceYears": { "type": "integer", "minimum": 0, "maximum": 70 },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "registrationNumber": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 800 },
+        "photo": { "$ref": "#/definitions/Image" },
+        "consultationFee": { "type": "number", "minimum": 0 },
+        "availability": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "type": "string", "enum": ["appointment", "walk-in", "both"] },
+            "days": { "type": "array", "items": { "$ref": "#/definitions/Weekday" } },
+            "slots": { "type": "array", "items": { "$ref": "#/definitions/Slot" }, "maxItems": 4 }
+          }
+        }
+      }
+    },
+    "Accreditation": {
+      "title": "Accreditation",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "issuer": { "type": "string", "maxLength": 80 },
+        "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+        "logo": { "$ref": "#/definitions/Image" }
+      }
+    },
+    "InsurancePartner": {
+      "title": "InsurancePartner",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "cashless": { "type": "boolean" },
+        "logo": { "$ref": "#/definitions/Image" }
+      }
+    },
+    "HealthPackage": {
+      "title": "HealthPackage",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "price": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "default": "INR" },
+        "includes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "text"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "text": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "hospitalId": { "type": "string" },
+        "photo": { "$ref": "#/definitions/Image" }
+      }
+    },
+    "Faq": {
+      "title": "Faq",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "answer"],
+      "properties": {
+        "question": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "answer": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "hospitalId": { "type": "string" }
+      }
+    },
+    "Hospital": {
+      "title": "Hospital",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "tagline", "about", "address", "contact", "timings", "departments", "gallery"],
+      "properties": {
+        "id": { "$ref": "#/definitions/Slug" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "kind": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "tagline": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "about": { "type": "string", "minLength": 20, "maxLength": 1200 },
+        "establishedYear": { "type": "integer", "minimum": 1800, "maximum": 2100 },
+        "beds": { "type": "integer", "minimum": 0 },
+        "accent": { "$ref": "#/definitions/Color" },
+        "address": { "$ref": "#/definitions/Address" },
+        "contact": { "$ref": "#/definitions/HospitalContact" },
+        "emergency": { "$ref": "#/definitions/Emergency" },
+        "timings": { "$ref": "#/definitions/Timings" },
+        "departments": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 2, "maxLength": 80 } },
+        "departmentDetails": { "type": "array", "items": { "$ref": "#/definitions/DepartmentDetail" } },
+        "facilities": { "type": "array", "items": { "type": "string", "minLength": 2, "maxLength": 80 } },
+        "accreditations": { "type": "array", "items": { "$ref": "#/definitions/Accreditation" } },
+        "insurance": { "type": "array", "items": { "$ref": "#/definitions/InsurancePartner" } },
+        "languagesSpoken": { "type": "array", "items": { "type": "string" } },
+        "gallery": {
+          "description": "The first image is used as the hospital banner.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/definitions/Image" }
+        },
+        "videoTourUrl": { "$ref": "#/definitions/Url" },
+        "doctors": { "type": "array", "items": { "$ref": "#/definitions/Doctor" }, "maxItems": 60 },
+        "packages": { "type": "array", "items": { "$ref": "#/definitions/HealthPackage" } },
+        "testimonials": { "type": "array", "items": { "$ref": "#/definitions/Testimonial" } },
+        "faqs": { "type": "array", "items": { "$ref": "#/definitions/Faq" } },
+        "parking": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": { "type": "boolean" },
+            "details": { "type": "string", "maxLength": 300 }
+          }
+        },
+        "transport": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nearestStation": { "type": "string" },
+            "nearestBusStop": { "type": "string" },
+            "details": { "type": "string", "maxLength": 300 }
+          }
+        },
+        "accessibility": { "type": "array", "items": { "type": "string" } },
+        "visitorPolicy": { "type": "string", "maxLength": 600 },
+        "seo": { "$ref": "#/definitions/Seo" },
+        "status": { "type": "string", "enum": ["draft", "active", "closed"] }
+      }
+    },
+    "Booking": {
+      "title": "Booking",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "eyebrow": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "maxLength": 300 },
+        "submitLabel": { "type": "string", "maxLength": 40 },
+        "successMessage": { "type": "string", "maxLength": 200 },
+        "errorMessage": { "type": "string", "maxLength": 200 },
+        "notifyEmail": { "$ref": "#/definitions/Email" },
+        "advanceBookingDays": { "type": "integer", "minimum": 0, "maximum": 365 }
+      }
+    },
+    "Features": {
+      "title": "Features",
+      "description": "Section switches. Omitted means on.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "topbar": { "type": "boolean" },
+        "stats": { "type": "boolean" },
+        "services": { "type": "boolean" },
+        "testimonials": { "type": "boolean" },
+        "faqs": { "type": "boolean" },
+        "booking": { "type": "boolean" },
+        "gallery": { "type": "boolean" },
+        "doctors": { "type": "boolean" }
+      }
+    },
+    "Seo": {
+      "title": "Seo",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "maxLength": 70 },
+        "description": { "type": "string", "maxLength": 170 },
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "ogImage": { "$ref": "#/definitions/Image" },
+        "canonicalUrl": { "$ref": "#/definitions/Url" },
+        "language": { "type": "string", "default": "en" }
+      }
+    },
+    "Legal": {
+      "title": "Legal",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "disclaimer": { "type": "string", "maxLength": 400 },
+        "copyright": { "type": "string", "maxLength": 120 },
+        "privacyPolicyUrl": { "$ref": "#/definitions/Url" },
+        "termsUrl": { "$ref": "#/definitions/Url" },
+        "registrationNumber": { "type": "string", "maxLength": 60 }
+      }
+    },
+    "Domain": {
+      "title": "Domain",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subdomain": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "customDomain": { "type": "string", "pattern": "^([a-z0-9-]+\\.)+[a-z]{2,}$" },
+        "verified": { "type": "boolean" }
+      }
+    },
+    "Analytics": {
+      "title": "Analytics",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "googleAnalyticsId": { "type": "string" },
+        "metaPixelId": { "type": "string" }
+      }
+    },
+    "Audit": {
+      "title": "Audit",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "notes": { "type": "string", "maxLength": 600 }
+      }
+    }
+  }
+}

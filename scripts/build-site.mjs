@@ -1,32 +1,46 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { externalizeImages } from "../core/assets.mjs";
+import { createValidator, toSiteConfig } from "../core/index.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const templateDir = join(root, "site-template");
 const clientsDir = join(root, "clients");
 const distDir = join(root, "dist");
 const templateFiles = ["index.html", "styles.css", "components.js", "app.js"];
+const schema = JSON.parse(readFileSync(join(root, "schema", "clinic.schema.json"), "utf8"));
+const validateClinic = createValidator(schema);
 
-function readConfig(slug) {
-  const path = join(clientsDir, slug, "config.json");
-  if (!existsSync(path)) throw new Error(`No config found for client "${slug}" at ${path}`);
-  const config = JSON.parse(readFileSync(path, "utf8"));
-  if (!config.meta || !config.meta.title) throw new Error(`${slug}: meta.title is required`);
-  if (!Array.isArray(config.sections) || !config.sections.length) throw new Error(`${slug}: sections must be a non-empty list`);
-  return config;
+function loadSiteConfig(slug) {
+  const clinicPath = join(clientsDir, slug, "clinic.json");
+  if (existsSync(clinicPath)) {
+    const clinic = JSON.parse(readFileSync(clinicPath, "utf8"));
+    const result = validateClinic(clinic);
+    if (!result.valid) {
+      const lines = result.errors.map((e) => `  ${e.path} ${e.message}`).join("\n");
+      throw new Error(`${slug}: clinic.json is invalid\n${lines}`);
+    }
+    return toSiteConfig(clinic);
+  }
+  const legacyPath = join(clientsDir, slug, "config.json");
+  if (existsSync(legacyPath)) return JSON.parse(readFileSync(legacyPath, "utf8"));
+  throw new Error(`No clinic.json found for client "${slug}" in ${join(clientsDir, slug)}`);
 }
 
 function build(slug) {
-  const config = readConfig(slug);
+  const config = loadSiteConfig(slug);
   const out = join(distDir, slug);
   rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
+  mkdirSync(join(out, "images", "uploads"), { recursive: true });
   for (const file of templateFiles) cpSync(join(templateDir, file), join(out, file));
   cpSync(join(templateDir, "images"), join(out, "images"), { recursive: true });
   const clientImages = join(clientsDir, slug, "images");
   if (existsSync(clientImages)) cpSync(clientImages, join(out, "images"), { recursive: true });
-  writeFileSync(join(out, "site.config.js"), `window.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
+  const finalConfig = externalizeImages(config, (name, bytes) => {
+    writeFileSync(join(out, "images", "uploads", name), bytes);
+  });
+  writeFileSync(join(out, "site.config.js"), `window.SITE_CONFIG = ${JSON.stringify(finalConfig, null, 2)};\n`);
   return out;
 }
 
@@ -40,4 +54,9 @@ const slugs = arg === "--all"
   ? readdirSync(clientsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
   : [arg];
 
-for (const slug of slugs) console.log(`Built ${slug} -> ${build(slug)}`);
+try {
+  for (const slug of slugs) console.log(`Built ${slug} -> ${build(slug)}`);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}

@@ -1,0 +1,406 @@
+{
+  "schemaVersion": "1.0",
+  "slug": "demo-meridian",
+  "status": "draft",
+  "brand": {
+    "name": "Meridian Care Network",
+    "tagline": "Trusted care, close to home",
+    "about": "Meridian Care Network is a group of hospitals and clinics delivering round-the-clock emergency, surgical and specialty care. Every site follows the same clinical standards, with teams that know their communities.",
+    "foundedYear": 1998,
+    "colors": {
+      "primary": "#0f766e"
+    }
+  },
+  "contact": {
+    "emergencyNumber": "+91 80 4000 0000",
+    "email": "hello@meridiancare.example",
+    "topbarText": "Trusted care, close to home"
+  },
+  "services": [
+    {
+      "icon": "heart",
+      "title": "Cardiology",
+      "text": "Diagnostics, interventions and long-term heart care."
+    },
+    {
+      "icon": "bone",
+      "title": "Orthopaedics",
+      "text": "Joint replacement, sports injury and trauma care."
+    },
+    {
+      "icon": "baby",
+      "title": "Maternity & Paediatrics",
+      "text": "Antenatal care, delivery and child health."
+    },
+    {
+      "icon": "flask",
+      "title": "Diagnostics & Lab",
+      "text": "Imaging and pathology with fast reporting."
+    },
+    {
+      "icon": "brain",
+      "title": "Neurosciences",
+      "text": "Stroke, epilepsy and spine programmes."
+    },
+    {
+      "icon": "pulse",
+      "title": "Emergency & Critical Care",
+      "text": "Trauma-ready teams and ICU, always on."
+    }
+  ],
+  "hospitals": [
+    {
+      "id": "city-general",
+      "name": "City General Hospital",
+      "kind": "Multi-speciality hospital",
+      "tagline": "Complete multi-speciality care in the heart of the city",
+      "about": "City General Hospital is our flagship 300-bed facility with a Level 1 trauma centre, advanced cardiac and neuro units, and modern operating theatres.",
+      "establishedYear": 1998,
+      "beds": 300,
+      "accent": "#0f766e",
+      "address": {
+        "line1": "12 Residency Road",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560025",
+        "country": "India"
+      },
+      "contact": {
+        "phone": "+91 80 4000 1111",
+        "email": "city@meridiancare.example"
+      },
+      "emergency": {
+        "available": true,
+        "number": "+91 80 4000 1199"
+      },
+      "timings": {
+        "weeklyLabel": "Outpatient (OPD)",
+        "weekly": [
+          {
+            "day": "mon",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "08:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "day": "tue",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "08:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "day": "wed",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "08:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "day": "thu",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "08:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "day": "fri",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "08:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "day": "sat",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "08:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "day": "sun",
+            "mode": "closed"
+          }
+        ],
+        "extra": [
+          {
+            "label": "Visiting hours",
+            "value": "Daily, 4:00 pm – 7:00 pm"
+          }
+        ]
+      },
+      "departments": [
+        "Cardiology",
+        "Neurology",
+        "Orthopaedics",
+        "General Surgery",
+        "Emergency Medicine",
+        "Radiology"
+      ],
+      "facilities": [
+        "Level 1 trauma centre",
+        "24/7 pharmacy",
+        "Cath lab",
+        "MRI and CT",
+        "ICU and NICU",
+        "Ambulance service"
+      ],
+      "gallery": [
+        {
+          "src": "images/h1-1-exterior.svg",
+          "alt": "Main building",
+          "caption": "Main building"
+        },
+        {
+          "src": "images/h1-2-reception.svg",
+          "alt": "Reception and admissions",
+          "caption": "Reception and admissions"
+        },
+        {
+          "src": "images/h1-3-ward.svg",
+          "alt": "Private patient room",
+          "caption": "Private patient room"
+        },
+        {
+          "src": "images/h1-4-theatre.svg",
+          "alt": "Operating theatre",
+          "caption": "Operating theatre"
+        },
+        {
+          "src": "images/h1-5-lab.svg",
+          "alt": "Diagnostics laboratory",
+          "caption": "Diagnostics laboratory"
+        },
+        {
+          "src": "images/h1-6-garden.svg",
+          "alt": "Healing garden",
+          "caption": "Healing garden"
+        }
+      ],
+      "doctors": [
+        {
+          "name": "Dr. Anita Rao",
+          "role": "Senior Cardiologist",
+          "qualifications": "MD, DM Cardiology",
+          "experienceYears": 18
+        },
+        {
+          "name": "Dr. Vikram Shetty",
+          "role": "Orthopaedic Surgeon",
+          "qualifications": "MS Ortho",
+          "experienceYears": 14
+        },
+        {
+          "name": "Dr. Meera Nair",
+          "role": "Neurologist",
+          "qualifications": "MD, DM Neurology",
+          "experienceYears": 12
+        },
+        {
+          "name": "Dr. Imran Khan",
+          "role": "Emergency Physician",
+          "qualifications": "MD Emergency Medicine",
+          "experienceYears": 10
+        }
+      ]
+    },
+    {
+      "id": "lakeside-womens",
+      "name": "Lakeside Women & Child Hospital",
+      "kind": "Speciality hospital",
+      "tagline": "Gentle, expert care for mothers and children",
+      "about": "Lakeside is a 150-bed speciality hospital focused on maternity, neonatal and paediatric care, with family-friendly suites and a dedicated child development centre.",
+      "establishedYear": 2009,
+      "beds": 150,
+      "accent": "#1d4ed8",
+      "address": {
+        "line1": "45 Lake View Avenue",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560037",
+        "country": "India"
+      },
+      "contact": {
+        "phone": "+91 80 4000 2222",
+        "email": "lakeside@meridiancare.example"
+      },
+      "emergency": {
+        "available": true,
+        "number": "+91 80 4000 2299"
+      },
+      "timings": {
+        "weeklyLabel": "Outpatient (OPD)",
+        "weekly": [
+          {
+            "day": "mon",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "day": "tue",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "day": "wed",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "day": "thu",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "day": "fri",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "day": "sat",
+            "mode": "hours",
+            "slots": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "day": "sun",
+            "mode": "closed"
+          }
+        ],
+        "extra": [
+          {
+            "label": "Visiting hours",
+            "value": "Daily, 5:00 pm – 7:30 pm"
+          }
+        ]
+      },
+      "departments": [
+        "Obstetrics",
+        "Gynaecology",
+        "Neonatology",
+        "Paediatrics",
+        "Fertility",
+        "Child Development"
+      ],
+      "facilities": [
+        "Level 3 NICU",
+        "Birthing suites",
+        "Lactation support",
+        "Vaccination clinic",
+        "24/7 pharmacy",
+        "Ambulance service"
+      ],
+      "gallery": [
+        {
+          "src": "images/h2-1-exterior.svg",
+          "alt": "Hospital entrance",
+          "caption": "Hospital entrance"
+        },
+        {
+          "src": "images/h2-2-consult.svg",
+          "alt": "Consultation wing",
+          "caption": "Consultation wing"
+        },
+        {
+          "src": "images/h2-3-ward.svg",
+          "alt": "Maternity suite",
+          "caption": "Maternity suite"
+        },
+        {
+          "src": "images/h2-4-reception.svg",
+          "alt": "Family lounge",
+          "caption": "Family lounge"
+        },
+        {
+          "src": "images/h2-5-garden.svg",
+          "alt": "Children's play garden",
+          "caption": "Children's play garden"
+        },
+        {
+          "src": "images/h2-6-lab.svg",
+          "alt": "Paediatric lab",
+          "caption": "Paediatric lab"
+        }
+      ],
+      "doctors": [
+        {
+          "name": "Dr. Kavya Menon",
+          "role": "Obstetrician",
+          "qualifications": "MS OBG",
+          "experienceYears": 16
+        },
+        {
+          "name": "Dr. Suresh Pillai",
+          "role": "Neonatologist",
+          "qualifications": "MD, DM Neonatology",
+          "experienceYears": 13
+        },
+        {
+          "name": "Dr. Farah Siddiqui",
+          "role": "Paediatrician",
+          "qualifications": "MD Paediatrics",
+          "experienceYears": 11
+        }
+      ]
+    }
+  ],
+  "booking": {
+    "enabled": true,
+    "successMessage": "Thanks. This is a demo form, so nothing was sent."
+  },
+  "legal": {
+    "disclaimer": "Sample content. Not a real medical provider. In an emergency call your local emergency number."
+  },
+  "seo": {
+    "title": "Meridian Care Network",
+    "description": "Hospitals and clinics delivering round-the-clock care."
+  }
+}

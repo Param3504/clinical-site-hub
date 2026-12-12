@@ -5,6 +5,25 @@
   var FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#e2e8f0"/><text x="480" y="280" text-anchor="middle" font-family="Arial" font-size="28" fill="#64748b">Image unavailable</text></svg>');
 
   document.title = cfg.meta.title;
+  if (cfg.meta.language) document.documentElement.lang = cfg.meta.language;
+  if (cfg.meta.description) {
+    var desc = document.querySelector('meta[name="description"]');
+    if (!desc) {
+      desc = document.createElement("meta");
+      desc.name = "description";
+      document.head.appendChild(desc);
+    }
+    desc.content = cfg.meta.description;
+  }
+  if (cfg.meta.favicon && cfg.meta.favicon.src) {
+    var icon = document.querySelector('link[rel="icon"]');
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.rel = "icon";
+      document.head.appendChild(icon);
+    }
+    icon.href = cfg.meta.favicon.src;
+  }
   if (cfg.theme) {
     document.documentElement.style.setProperty("--accent", cfg.theme.accent);
     document.documentElement.style.setProperty("--accent-soft", cfg.theme.accentSoft);
