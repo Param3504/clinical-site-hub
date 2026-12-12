@@ -4,6 +4,7 @@ import { HospitalSwitcher } from "./components/HospitalSwitcher";
 import { Preview } from "./components/Preview";
 import { Stepper } from "./components/Stepper";
 import { downloadText } from "./lib/download";
+import { prune } from "./lib/prune";
 import { sampleClinic } from "./lib/sample";
 import { clearDraft, loadDraft, saveDraft } from "./lib/storage";
 import { errorMap, validateStep } from "./lib/validation";
@@ -12,13 +13,25 @@ import { emptyClinic } from "./model/defaults";
 import { STEPS } from "./model/steps";
 import { BrandStep } from "./steps/BrandStep";
 import { ContactStep } from "./steps/ContactStep";
+import { DepartmentsStep } from "./steps/DepartmentsStep";
+import { DoctorsStep } from "./steps/DoctorsStep";
 import { HospitalsStep } from "./steps/HospitalsStep";
+import { PhotosStep } from "./steps/PhotosStep";
+import { ReviewStep } from "./steps/ReviewStep";
+import { ServicesStep } from "./steps/ServicesStep";
+import { TimingsStep } from "./steps/TimingsStep";
 import type { StepProps, Update } from "./steps/types";
 
 const STEP_VIEWS: Record<string, (p: StepProps) => JSX.Element> = {
   brand: BrandStep,
   contact: ContactStep,
-  hospitals: HospitalsStep
+  hospitals: HospitalsStep,
+  timings: TimingsStep,
+  departments: DepartmentsStep,
+  photos: PhotosStep,
+  doctors: DoctorsStep,
+  services: ServicesStep,
+  review: ReviewStep
 };
 
 export function App() {
@@ -85,8 +98,8 @@ export function App() {
   function loadSample() {
     setClinic(sampleClinic());
     setHospitalIndex(0);
-    setCompleted(STEPS.slice(0, 3).map((s) => s.id));
-    setFurthest(3);
+    setCompleted(STEPS.slice(0, 8).map((s) => s.id));
+    setFurthest(STEPS.length - 1);
     setShowErrors(false);
   }
 
@@ -102,7 +115,7 @@ export function App() {
   }
 
   function exportJson() {
-    downloadText(`${clinic.slug || "clinic"}.json`, JSON.stringify(clinic, null, 2));
+    downloadText(`${clinic.slug || "clinic"}.json`, JSON.stringify(prune(clinic), null, 2));
   }
 
   const View = STEP_VIEWS[step.id];

@@ -90,6 +90,57 @@ function hospitals(c: Clinic): Issue[] {
   return issues;
 }
 
+function timings(c: Clinic): Issue[] {
+  const issues: Issue[] = [];
+  c.hospitals.forEach((h, i) => {
+    h.timings.weekly.forEach((d) => {
+      if (d.mode !== "hours") return;
+      const bad = !d.slots || d.slots.length === 0 || d.slots.some((s) => !s.open || !s.close || s.close <= s.open);
+      if (bad) issues.push(error(`hospital.${i}.timings`, `${h.name || `Hospital ${i + 1}`}: closing time must be after opening time on ${d.day.toUpperCase()}`));
+    });
+  });
+  return issues;
+}
+
+function departments(c: Clinic): Issue[] {
+  const issues: Issue[] = [];
+  c.hospitals.forEach((h, i) => {
+    if (h.departments.length === 0) issues.push(error(`hospital.${i}.departments`, "Add at least one department"));
+    if (!h.facilities?.length) issues.push(warning(`hospital.${i}.facilities`, `${h.name || `Hospital ${i + 1}`}: no facilities added`));
+  });
+  return issues;
+}
+
+function photos(c: Clinic): Issue[] {
+  const issues: Issue[] = [];
+  c.hospitals.forEach((h, i) => {
+    const label = h.name || `Hospital ${i + 1}`;
+    if (h.gallery.length === 0) issues.push(error(`hospital.${i}.gallery`, "Upload at least one photo. It becomes the banner"));
+    else if (h.gallery.length < 3) issues.push(warning(`hospital.${i}.gallery`, `${label}: 3 or 4 photos look best`));
+  });
+  return issues;
+}
+
+function doctors(c: Clinic): Issue[] {
+  const issues: Issue[] = [];
+  c.hospitals.forEach((h, i) =>
+    (h.doctors || []).forEach((d, k) => {
+      if (!d.name.trim()) issues.push(error(`hospital.${i}.doctors.${k}.name`, "Name is required"));
+      if (!d.role.trim()) issues.push(error(`hospital.${i}.doctors.${k}.role`, "Role is required"));
+    })
+  );
+  return issues;
+}
+
+function services(c: Clinic): Issue[] {
+  const issues: Issue[] = [];
+  (c.services || []).forEach((s, k) => {
+    if (!s.title.trim()) issues.push(error(`service.${k}.title`, "Title is required"));
+    if (!s.text.trim()) issues.push(error(`service.${k}.text`, "Description is required"));
+  });
+  return issues;
+}
+
 export function validateStep(id: StepId, c: Clinic): Issue[] {
   switch (id) {
     case "brand":
@@ -98,6 +149,16 @@ export function validateStep(id: StepId, c: Clinic): Issue[] {
       return contact(c);
     case "hospitals":
       return hospitals(c);
+    case "timings":
+      return timings(c);
+    case "departments":
+      return departments(c);
+    case "photos":
+      return photos(c);
+    case "doctors":
+      return doctors(c);
+    case "services":
+      return services(c);
     default:
       return [];
   }
