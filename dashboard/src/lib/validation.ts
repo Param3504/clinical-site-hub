@@ -33,7 +33,8 @@ function length(key: string, label: string, value: string | undefined, min: numb
 function phone(key: string, label: string, value: string | undefined, required: boolean): Issue[] {
   const text = (value || "").trim();
   if (!text) return required ? [error(key, `${label} is required`)] : [];
-  return PHONE.test(text) ? [] : [error(key, `${label} should look like +91 80 4000 0000`)];
+  const digits = text.replace(/\D/g, "").length;
+  return PHONE.test(text) && digits >= 6 && digits <= 15 ? [] : [error(key, `${label} should look like +91 80 4000 0000`)];
 }
 
 function email(key: string, label: string, value: string | undefined, required: boolean): Issue[] {
