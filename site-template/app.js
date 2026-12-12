@@ -77,6 +77,13 @@
     }
   });
 
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || d.type !== "scroll-to") return;
+    var el = document.getElementById(d.id);
+    if (el) el.scrollIntoView({ behavior: d.instant ? "auto" : "smooth" });
+  });
+
   var form = document.getElementById("book-form");
   if (form) {
     form.addEventListener("submit", function (e) {
