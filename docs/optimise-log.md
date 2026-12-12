@@ -1,2 +1,3 @@
 2026-12-13: (a) lazy-loaded Preview and ReviewStep so ajv leaves the first load; first-load JS 409.49 kB (123.81 kB gzip) to 224.35 kB (68.09 kB gzip); tests 10 passing.
 2026-12-13: (b) image editor modal now closes on Escape, traps Tab focus inside the dialog, focuses its first control on open and returns focus to the opener on close; tests 10 passing, first-load JS 225.17 kB (68.38 kB gzip).
+2026-12-13: (c) mobile layout at 360px and 390px: sticky Back/Next bar no longer lets form content show beneath it (form bottom padding moved into the bar, safe-area aware, hairline divider); no horizontal overflow on any step at 360, 390 or 1280, no page errors; tests 10 passing, first-load JS unchanged at 225.17 kB.
