@@ -28,7 +28,7 @@
 
   function Img(i, cls, eager) {
     if (!i || !i.src) return "";
-    return "<img" + (cls ? ' class="' + esc(cls) + '"' : "") + ' src="' + esc(i.src) + '" alt="' + esc(i.alt || "") + '"' + (eager ? "" : ' loading="lazy"') + ">";
+    return "<img" + (cls ? ' class="' + esc(cls) + '"' : "") + ' src="' + esc(i.src) + '" alt="' + esc(i.alt || "") + '"' + (i.width > 0 && i.height > 0 ? ' width="' + Math.round(i.width) + '" height="' + Math.round(i.height) + '"' : "") + (eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') + ">";
   }
 
   function Button(b, cls) {
@@ -169,7 +169,7 @@
     var p = sec.props;
     var links = ctx.hospitals.map(function (h) { return '<a href="#' + esc(h.id) + '">' + esc(h.props.name) + "</a>"; }).join("");
     var nav = ctx.nav.map(function (n) { return '<a href="#' + esc(n.id) + '">' + esc(n.label) + "</a>"; }).join("");
-    return '<footer class="footer"><div class="wrap"><div>' + (p.logo ? Img(p.logo, "logo", true) : "") + "<h3>" + esc(ctx.config.meta.title) + "</h3><p>" + esc(p.about) + "</p></div><div><h3>Explore</h3>" + nav + "</div><div><h3>Hospitals</h3>" + links + '</div><div class="small">' + esc(p.note) + "</div></div></footer>";
+    return '<footer class="footer"><div class="wrap"><div>' + (p.logo ? Img(p.logo, "logo") : "") + "<h3>" + esc(ctx.config.meta.title) + "</h3><p>" + esc(p.about) + "</p></div><div><h3>Explore</h3>" + nav + "</div><div><h3>Hospitals</h3>" + links + '</div><div class="small">' + esc(p.note) + "</div></div></footer>";
   }
 
   var types = {
