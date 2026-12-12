@@ -1,5 +1,5 @@
 import type { Draft } from "immer";
-import { fileToImage } from "../lib/image";
+import { ImageEditor } from "../ui/ImageEditor";
 import type { Hospital, Image } from "../model/clinic";
 import { Group } from "../ui/fields";
 import { HospitalPick } from "./HospitalPick";
@@ -12,28 +12,47 @@ export function PhotosStep(props: StepProps) {
   const { clinic, update, errors, hospitalIndex: i } = props;
   const h = clinic.hospitals[i];
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const set = (recipe: (draft: Draft<Hospital>) => void) => update((d) => recipe(d.hospitals[i]));
 
-  async function addFiles(files: FileList | null) {
+  const [queue, setQueue] = useState<Blob[]>([]);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [editSource, setEditSource] = useState<Blob | null>(null);
+
+  function addFiles(files: FileList | null) {
     if (!files) return;
-    setBusy(true);
     setProblem("");
     const room = MAX - h.gallery.length;
-    const added: Image[] = [];
-    for (const file of Array.from(files).slice(0, room)) {
-      try {
-        const img = await fileToImage(file, "photo");
-        added.push({ ...img, alt: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") });
-      } catch (e) {
-        setProblem(e instanceof Error ? e.message : "Could not read an image");
-      }
-    }
-    if (files.length > room) setProblem(`Only ${MAX} photos are allowed. Extra files were skipped.`);
-    if (added.length) set((x) => void x.gallery.push(...added));
-    setBusy(false);
+    const picked = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (picked.length > room) setProblem(`Only ${MAX} photos are allowed. Extra files were skipped.`);
+    setQueue(picked.slice(0, room));
     if (input.current) input.current.value = "";
+  }
+
+  function finish(image: Image) {
+    if (editing !== null) {
+      const k = editing;
+      set((x) => void (x.gallery[k] = { ...image, alt: x.gallery[k].alt }));
+      setEditing(null);
+      setEditSource(null);
+      return;
+    }
+    const file = queue[0] as File;
+    const alt = (file.name || "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+    set((x) => void x.gallery.push({ ...image, alt }));
+    setQueue((q) => q.slice(1));
+  }
+
+  function cancel() {
+    if (editing !== null) {
+      setEditing(null);
+      setEditSource(null);
+    } else setQueue((q) => q.slice(1));
+  }
+
+  async function edit(k: number) {
+    setEditSource(await (await fetch(h.gallery[k].src)).blob());
+    setEditing(k);
   }
 
   function move(k: number, to: number) {
@@ -62,6 +81,9 @@ export function PhotosStep(props: StepProps) {
                 <button type="button" disabled={k === h.gallery.length - 1} onClick={() => move(k, k + 1)} aria-label="Move later">
                   →
                 </button>
+                <button type="button" onClick={() => void edit(k)}>
+                  Edit
+                </button>
                 <button type="button" onClick={() => set((x) => void x.gallery.splice(k, 1))}>
                   Remove
                 </button>
@@ -70,13 +92,24 @@ export function PhotosStep(props: StepProps) {
           ))}
         </div>
         <div className={`field${err ? " has-error" : ""}`}>
-          <button type="button" className="btn" disabled={busy || h.gallery.length >= MAX} onClick={() => input.current?.click()}>
-            {busy ? "Processing…" : h.gallery.length ? "Add more photos" : "Choose photos"}
+          <button type="button" className="btn" disabled={h.gallery.length >= MAX} onClick={() => input.current?.click()}>
+            {h.gallery.length ? "Add more photos" : "Choose photos"}
           </button>
-          <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => void addFiles(e.target.files)} />
+          <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => addFiles(e.target.files)} />
           {err && <p className="err" role="alert">{err}</p>}
         </div>
       </Group>
+      {(editSource || queue.length > 0) && (
+        <ImageEditor
+          key={editing !== null ? `edit-${editing}` : `new-${queue.length}`}
+          source={editSource || queue[0]}
+          kind="photo"
+          title={editing !== null ? `Edit photo ${editing + 1}` : "Adjust photo"}
+          position={editing === null && queue.length > 1 ? `${queue.length} left` : undefined}
+          onDone={finish}
+          onCancel={cancel}
+        />
+      )}
     </>
   );
 }

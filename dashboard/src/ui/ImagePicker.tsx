@@ -1,5 +1,6 @@
 import { DragEvent, useId, useRef, useState } from "react";
 import { fileToImage, ImageKind } from "../lib/image";
+import { ImageEditor } from "./ImageEditor";
 import type { Image } from "../model/clinic";
 
 interface Props {
@@ -16,6 +17,7 @@ export function ImagePicker({ label, hint, value, onChange, kind = "photo", erro
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<Blob | null>(null);
   const [problem, setProblem] = useState("");
   const [over, setOver] = useState(false);
 
@@ -24,8 +26,15 @@ export function ImagePicker({ label, hint, value, onChange, kind = "photo", erro
     setBusy(true);
     setProblem("");
     try {
-      const image = await fileToImage(file, kind);
-      onChange({ ...image, alt: value?.alt || "" });
+      if (file.size > 20 * 1024 * 1024) throw new Error("This image is larger than 20 MB");
+      if (file.type === "image/svg+xml") {
+        const image = await fileToImage(file, kind);
+        onChange({ ...image, alt: value?.alt || "" });
+      } else if (file.type.startsWith("image/")) {
+        setPending(file);
+      } else {
+        throw new Error("Please choose an image file");
+      }
     } catch (e) {
       setProblem(e instanceof Error ? e.message : "Could not read this image");
     } finally {
@@ -63,6 +72,11 @@ export function ImagePicker({ label, hint, value, onChange, kind = "photo", erro
             {value ? "Replace" : "Choose file"}
           </button>
           {value && (
+            <button type="button" className="btn small" onClick={async () => setPending(await (await fetch(value.src)).blob())}>
+              Edit
+            </button>
+          )}
+          {value && (
             <button type="button" className="btn small ghost" onClick={() => onChange(undefined)}>
               Remove
             </button>
@@ -70,6 +84,19 @@ export function ImagePicker({ label, hint, value, onChange, kind = "photo", erro
         </div>
         <input id={id} ref={input} type="file" accept="image/*" hidden onChange={(e) => void pick(e.target.files?.[0])} />
       </div>
+      {pending && (
+        <ImageEditor
+          source={pending}
+          kind={kind}
+          title={label}
+          keepAlpha={kind !== "photo" && pending.type !== "image/jpeg"}
+          onCancel={() => setPending(null)}
+          onDone={(image) => {
+            onChange({ ...image, alt: value?.alt || "" });
+            setPending(null);
+          }}
+        />
+      )}
       {hint && !shown && <p className="hint">{hint}</p>}
       {shown && (
         <p className="err" role="alert">

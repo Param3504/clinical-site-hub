@@ -110,6 +110,20 @@ button{font:inherit;cursor:pointer}
 .summary{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .ok{margin:0;color:#067647;background:#ecfdf3;border:1px solid #abefc6;padding:10px 12px;border-radius:9px}
 .problems{margin:8px 0 0;padding-left:18px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+.modal{position:fixed;inset:0;background:rgba(15,31,46,.55);display:grid;place-items:center;z-index:50;padding:12px}
+.modal-card{background:#fff;border-radius:14px;padding:16px;width:min(420px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.editor-stage{display:grid;place-items:center;background:#e9eef2;border-radius:10px;padding:12px;min-height:120px}
+.editor-canvas{touch-action:none;cursor:grab;border-radius:6px;background:repeating-conic-gradient(#f0f3f5 0 25%,#fff 0 50%) 0 0/14px 14px;max-width:100%}
+.editor-canvas:active{cursor:grabbing}
+.center{text-align:center}
+.editor-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.zoom{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px}
+.zoom input{flex:1}
+.aspects{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.aspects button{padding:5px 12px;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:12px}
+.aspects button.on{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .mobile-tabs{display:none}
 @media(max-width:1100px){.body{grid-template-columns:200px 1fr}.pane{display:none}.mobile-tabs{display:none}}
 @media(max-width:900px){
