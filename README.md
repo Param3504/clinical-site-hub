@@ -15,9 +15,10 @@ dashboard (stepper form)  ->  clinic.json  ->  core/to-site-config  ->  site-tem
 | `site-template/` | The single-page site and its components. Open `index.html` to preview the sample config. |
 | `clients/<slug>/` | One folder per client with `clinic.json` and an optional `images/` folder. |
 | `scripts/` | `build-site.mjs` validates a clinic and generates a static site into `dist/<slug>/`. |
-| `dashboard/` | The admin dashboard with the stepper form and live preview. |
+| `dashboard/` | The admin dashboard with the stepper form, live preview, photo uploads and JSON export. |
+| `backend/` | A standalone FastAPI draft for storing clinics. It is not connected to the dashboard yet. |
 | `docs/` | Component reference and schema coverage. |
-| `tests/` | Tests for the core logic. |
+| `tests/` | Tests for the core logic and the dashboard helper functions. |
 
 ## Generate a client site
 
@@ -27,6 +28,8 @@ node scripts/build-site.mjs demo-meridian
 node scripts/build-site.mjs --all
 npm test
 ```
+
+Run the dashboard with `npm run dashboard` and build it with `npm run build -w dashboard`.
 
 Output goes to `dist/<slug>/`. Open `dist/<slug>/index.html` or upload that folder to any static host. Images embedded in `clinic.json` as data URLs are written out as real files in `dist/<slug>/images/uploads/`.
 
@@ -42,7 +45,7 @@ Every hospital added to the JSON gets its own section, card, footer link and boo
 Built in increments. See [docs/schema-coverage.md](docs/schema-coverage.md) for which schema fields the form and the site already support.
 
 - [x] Clinic schema, transformer and generator
-- [ ] Dashboard stepper with live preview and photo uploads
+- [x] Dashboard stepper with live preview and photo uploads
 - [ ] Per-client storage and a client list
 - [ ] Site publishing and custom domains
 - [ ] Testimonials, FAQs, health packages, insurance and accreditation sections

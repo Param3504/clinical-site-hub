@@ -4,3 +4,4 @@
 2026-12-13: (d) phone validation now requires 6 to 15 digits so values like "+-- ()" no longer pass; tests 10 passing, first-load JS 225.23 kB (68.41 kB gzip).
 2026-12-13: (e) site-template images now carry width and height when the config provides them, below-the-fold images decode asynchronously, hero and banner get high fetch priority and the footer logo is lazy-loaded; no CSS or bundle size change; tests 10 passing, dashboard first-load JS unchanged at 225.23 kB.
 2026-12-13: (f) added tests/dashboard-lib.test.mjs covering slugify, uniqueSlug and prune; tests 10 passing to 16 passing, no bundle change (first-load JS 225.23 kB). Noted: slugify turns accented letters into hyphens (not changed here).
+2026-12-13: (g) README, dashboard/README.md and docs/schema-coverage.md now reflect the built dashboard, the backend draft, the support hours field and the test scope; docs only, tests 16 passing, first-load JS unchanged at 225.23 kB.

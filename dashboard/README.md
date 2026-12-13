@@ -1,11 +1,20 @@
 # Dashboard
 
-The admin panel for the hub. Planned scope:
+The admin panel for the hub: a Vite, React and TypeScript app with a stepper form (brand, contact, hospitals, timings, departments, photos, doctors, services, review).
 
-- List, create and archive clients.
-- Edit each client's `config.json` through forms, one form per component (hero, services, hospitals, doctors, hours, gallery).
-- Upload and manage images per client.
-- Live preview of the generated site.
-- Build and publish a client's site.
+- Edits one clinic at a time and autosaves the draft in the browser.
+- Uploads and edits images, which are stored in the JSON as data URLs.
+- Shows a live preview of the generated site.
+- Validates against `schema/clinic.schema.json` on the review step and exports `clinic.json`.
 
-The dashboard reads and writes the same `clients/<slug>/config.json` files that `scripts/build-site.mjs` uses, so the generator and the dashboard share one source of truth.
+Put the exported file in `clients/<slug>/clinic.json` and run `node scripts/build-site.mjs <slug>` from the repo root to generate the site.
+
+## Commands
+
+```bash
+npm run dashboard
+npm run build -w dashboard
+npm run gen:types -w dashboard
+```
+
+Listing, archiving and publishing clients is not built yet.
