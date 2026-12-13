@@ -18,7 +18,7 @@ function error(key: string, message: string): Issue {
   return { key, message, level: "error" };
 }
 
-export function warning(key: string, message: string): Issue {
+function warning(key: string, message: string): Issue {
   return { key, message, level: "warning" };
 }
 
@@ -67,7 +67,7 @@ function contact(c: Clinic): Issue[] {
 
 function hospitals(c: Clinic): Issue[] {
   const issues: Issue[] = [];
-  const seen = new Map<string, number>();
+  const seen = new Set<string>();
   c.hospitals.forEach((h, i) => {
     const p = `hospital.${i}`;
     issues.push(
@@ -86,7 +86,7 @@ function hospitals(c: Clinic): Issue[] {
     if (h.beds !== undefined && h.beds < 0) issues.push(error(`${p}.beds`, "Beds cannot be negative"));
     if (h.address.mapUrl && !/^https?:\/\//.test(h.address.mapUrl)) issues.push(error(`${p}.address.mapUrl`, "Map link should start with https://"));
     if (seen.has(h.id)) issues.push(error(`${p}.name`, "Another hospital already has this name"));
-    seen.set(h.id, i);
+    seen.add(h.id);
   });
   return issues;
 }
