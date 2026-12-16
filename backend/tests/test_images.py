@@ -1,0 +1,54 @@
+import base64
+
+import pytest
+
+from app import images
+from app.images import ImageError, extract_images
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 80
+JPG = b"\xff\xd8\xff\xe0" + b"\x01" * 80
+
+
+def data_url(raw, mime="image/png"):
+    return f"data:{mime};base64," + base64.b64encode(raw).decode()
+
+
+def test_data_url_is_replaced_with_asset_path():
+    clinic = {"brand": {"logo": {"src": data_url(PNG), "alt": "Logo"}}}
+    out, assets = extract_images(clinic)
+    src = out["brand"]["logo"]["src"]
+    assert src.startswith("assets/") and src.endswith(".png")
+    assert assets == {src: PNG}
+    assert out["brand"]["logo"]["alt"] == "Logo"
+    assert clinic["brand"]["logo"]["src"].startswith("data:")
+
+
+def test_bare_base64_and_nested_lists():
+    clinic = {"doctors": [{"photo": {"src": base64.b64encode(JPG).decode()}}], "gallery": [{"src": data_url(JPG, "image/jpeg")}]}
+    out, assets = extract_images(clinic)
+    assert out["doctors"][0]["photo"]["src"] == out["gallery"][0]["src"]
+    assert len(assets) == 1 and out["gallery"][0]["src"].endswith(".jpg")
+
+
+def test_urls_and_paths_are_untouched():
+    clinic = {"a": {"src": "https://example.com/x.png"}, "b": {"src": "images/hero.jpg"}, "c": {"src": "abc"}}
+    out, assets = extract_images(clinic)
+    assert out == clinic and assets == {}
+
+
+def test_rejects_oversized_unsupported_and_invalid():
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": data_url(PNG + b"\x00" * images.MAX_IMAGE_BYTES)}})
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": data_url(b"<svg></svg>" * 10, "image/svg+xml")}})
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": "data:image/png;base64,@@@"}})
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": "data:image/png,rawtext"}})
+
+
+def test_total_limit(monkeypatch):
+    monkeypatch.setattr(images, "MAX_TOTAL_BYTES", 150)
+    clinic = {"a": {"src": data_url(PNG)}, "b": {"src": data_url(JPG)}}
+    with pytest.raises(ImageError):
+        extract_images(clinic)

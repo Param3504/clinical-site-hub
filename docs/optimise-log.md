@@ -9,3 +9,4 @@
 2026-12-16: backend tests for 404 paths, draft name trimming and slug rules; backend tests 6 passing to 9 passing, no app code change.
 2026-12-16: (1) backend admin auth: bearer ADMIN_TOKEN required on all /clients routes (503 if unset, /health open); backend tests 9 passing to 12 passing.
 2026-12-16: (2) backend/app/builder.py build_site() returns path to bytes (template files, template images, site.config.js via scripts/site-config.mjs); output verified byte-identical to scripts/build-site.mjs; backend tests 12 passing to 14 passing, root tests 16 passing, dashboard build ok.
+2026-12-16: (3) backend/app/images.py extract_images() decodes data-URL and bare base64 images (png, jpg, gif, webp; 5 MB each, 25 MB total) into assets/<hash>.<ext> and rewrites src; backend tests 14 passing to 19 passing (builder tests need npm ci).
