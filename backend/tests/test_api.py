@@ -72,3 +72,44 @@ def test_draft_name_follows_brand_and_is_trimmed(api):
 def test_slug_rules(api):
     for bad in ("Upper", "-lead", "trail-", "dou--ble", "a", "has space"):
         assert api.post("/clients", json={"name": "Clinic", "slug": bad}).status_code == 422
+
+
+def test_publish_records_site_url_and_time(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    assert c["site_url"] is None and c["last_published_at"] is None
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    out = api.post(f"/clients/{c['id']}/publish").json()
+    assert out["client"]["site_url"].endswith("/demo-meridian")
+    assert out["client"]["last_published_at"]
+    assert api.get(f"/clients/{c['id']}").json()["site_url"] == out["client"]["site_url"]
+    assert api.get(f"/clients/{c['id']}/versions").json()[0]["site_url"] == out["client"]["site_url"]
+
+
+def test_publish_failure_creates_no_version(api, monkeypatch):
+    from app import main
+    from app.publisher import PublishError
+
+    class Broken:
+        def publish(self, slug, files):
+            raise PublishError("boom")
+
+    monkeypatch.setattr(main, "get_publisher", lambda: Broken())
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 502
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"
+
+
+def test_publish_writes_built_files_to_local_folder(api):
+    from pathlib import Path
+    import os
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    out = Path(os.environ["PUBLISHED_DIR"]) / "demo-meridian"
+    assert (out / "index.html").is_file() and (out / "site.config.js").is_file()

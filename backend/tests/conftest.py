@@ -2,6 +2,9 @@ import os
 import tempfile
 
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
+os.environ["PUBLISHED_DIR"] = tempfile.mkdtemp()
+os.environ.pop("GITHUB_TOKEN", None)
+os.environ.pop("GITHUB_OWNER", None)
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
 
 import pytest

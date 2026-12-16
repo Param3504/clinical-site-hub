@@ -21,6 +21,8 @@ class Client(Base):
     name: Mapped[str] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(20), default="draft")
     draft: Mapped[dict] = mapped_column(Json, default=dict)
+    site_url: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    last_published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
 
@@ -35,6 +37,7 @@ class ClinicVersion(Base):
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"), index=True)
     version: Mapped[int] = mapped_column(Integer)
     data: Mapped[dict] = mapped_column(Json)
+    site_url: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
     client: Mapped[Client] = relationship(back_populates="versions")

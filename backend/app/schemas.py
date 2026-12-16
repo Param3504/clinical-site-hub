@@ -27,6 +27,8 @@ class ClientOut(BaseModel):
     slug: str
     name: str
     status: str
+    site_url: str | None = None
+    last_published_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -40,6 +42,7 @@ class VersionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     version: int
+    site_url: str | None = None
     created_at: datetime
 
 

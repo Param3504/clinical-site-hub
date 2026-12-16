@@ -34,7 +34,7 @@ pytest
 | GET | /clients | List clients |
 | GET, PUT | /clients/{id}/draft | Read or autosave the draft |
 | GET | /clients/{id}/validate | Check the draft against the schema |
-| POST | /clients/{id}/publish | Validate and create a new version |
+| POST | /clients/{id}/publish | Validate, build the site, publish it and create a new version |
 | GET | /clients/{id}/versions | List versions |
 | GET | /clients/{id}/versions/{n} | Read one version |
 | POST | /clients/{id}/images/upload-url | Signed upload URL (not implemented) |

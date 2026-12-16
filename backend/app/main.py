@@ -7,9 +7,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import storage
+from .builder import BuildError, build_site
 from .auth import require_admin
 from .db import Base, engine, get_db
-from .models import Client, ClinicVersion
+from .images import ImageError, extract_images
+from .models import Client, ClinicVersion, now
+from .publisher import PublishError, get_publisher
 from .schemas import ClientCreate, ClientOut, DraftOut, PublishOut, VersionOut
 from .validation import problems, prune
 
@@ -97,9 +100,23 @@ def publish(client: Client = Depends(get_client), db: Session = Depends(get_db))
     found = problems(data)
     if found:
         raise HTTPException(422, {"message": "Draft is not valid yet", "errors": found})
+    try:
+        site_data, assets = extract_images(data)
+        files = build_site(site_data)
+    except ImageError as e:
+        raise HTTPException(422, str(e))
+    except BuildError as e:
+        raise HTTPException(500, str(e))
+    files.update(assets)
+    try:
+        result = get_publisher().publish(client.slug, files)
+    except PublishError as e:
+        raise HTTPException(502, str(e))
     latest = db.scalar(select(func.max(ClinicVersion.version)).where(ClinicVersion.client_id == client.id)) or 0
-    db.add(ClinicVersion(client_id=client.id, version=latest + 1, data=data))
+    db.add(ClinicVersion(client_id=client.id, version=latest + 1, data=data, site_url=result.url))
     client.status = "published"
+    client.site_url = result.url
+    client.last_published_at = now()
     db.commit()
     return {"client": client, "version": latest + 1}
 
