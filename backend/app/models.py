@@ -23,6 +23,7 @@ class Client(Base):
     draft: Mapped[dict] = mapped_column(Json, default=dict)
     site_url: Mapped[str | None] = mapped_column(String(300), nullable=True)
     last_published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    custom_domain: Mapped[str | None] = mapped_column(String(253), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
 

@@ -5,6 +5,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+DOMAIN = re.compile(r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 RESERVED = {"home", "services", "hospitals", "contact", "settings", "sidebar", "customize", "upgrade", "downloads", "api", "admin"}
 
 
@@ -20,6 +21,22 @@ class ClientCreate(BaseModel):
         return value
 
 
+class DomainIn(BaseModel):
+    custom_domain: str | None = None
+
+    @field_validator("custom_domain")
+    @classmethod
+    def check_domain(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip().lower()
+        if not value:
+            return None
+        if not DOMAIN.match(value):
+            raise ValueError("Enter a valid domain such as clinic.example.com")
+        return value
+
+
 class ClientOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -29,6 +46,7 @@ class ClientOut(BaseModel):
     status: str
     site_url: str | None = None
     last_published_at: datetime | None = None
+    custom_domain: str | None = None
     created_at: datetime
     updated_at: datetime
 

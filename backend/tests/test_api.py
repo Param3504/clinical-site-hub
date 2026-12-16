@@ -128,3 +128,30 @@ def test_list_reports_version_count_publish_time_and_site_url(api):
     assert rows["demo-meridian"]["version_count"] == 2
     assert rows["demo-meridian"]["last_published_at"] is not None and rows["demo-meridian"]["site_url"]
     assert empty["id"] != live["id"]
+
+
+def test_custom_domain_is_validated_normalised_and_cleared(api):
+    c = make(api, "domain-clinic")
+    url = f"/clients/{c['id']}/domain"
+    assert c["custom_domain"] is None
+    assert api.put(url, json={"custom_domain": "not a domain"}).status_code == 422
+    assert api.put(url, json={"custom_domain": "localhost"}).status_code == 422
+    ok = api.put(url, json={"custom_domain": "  Clinic.Example.com "})
+    assert ok.status_code == 200 and ok.json()["custom_domain"] == "clinic.example.com"
+    assert api.put(url, json={"custom_domain": ""}).json()["custom_domain"] is None
+    assert api.put("/clients/999/domain", json={"custom_domain": None}).status_code == 404
+
+
+def test_publish_writes_cname_only_when_domain_is_set(api):
+    from pathlib import Path
+    import os
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "cname-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    out = Path(os.environ["PUBLISHED_DIR"]) / "cname-clinic"
+    api.post(f"/clients/{c['id']}/publish")
+    assert not (out / "CNAME").exists()
+    api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "clinic.example.com"})
+    api.post(f"/clients/{c['id']}/publish")
+    assert (out / "CNAME").read_text() == "clinic.example.com\n"

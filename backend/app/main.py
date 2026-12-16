@@ -13,7 +13,7 @@ from .db import Base, engine, get_db
 from .images import ImageError, extract_images
 from .models import Client, ClinicVersion, now
 from .publisher import PublishError, get_publisher
-from .schemas import ClientCreate, ClientListItem, ClientOut, DraftOut, PublishOut, VersionOut
+from .schemas import ClientCreate, ClientListItem, DomainIn, ClientOut, DraftOut, PublishOut, VersionOut
 from .validation import problems, prune
 
 @asynccontextmanager
@@ -59,6 +59,13 @@ def list_clients(db: Session = Depends(get_db)) -> list[dict]:
 
 @admin.get("/clients/{client_id}", response_model=ClientOut)
 def read_client(client: Client = Depends(get_client)) -> Client:
+    return client
+
+
+@admin.put("/clients/{client_id}/domain", response_model=ClientOut)
+def set_domain(body: DomainIn, client: Client = Depends(get_client), db: Session = Depends(get_db)) -> Client:
+    client.custom_domain = body.custom_domain
+    db.commit()
     return client
 
 
@@ -110,6 +117,8 @@ def publish(client: Client = Depends(get_client), db: Session = Depends(get_db))
     except BuildError as e:
         raise HTTPException(500, str(e))
     files.update(assets)
+    if client.custom_domain:
+        files["CNAME"] = (client.custom_domain + "\n").encode()
     try:
         result = get_publisher().publish(client.slug, files)
     except PublishError as e:
