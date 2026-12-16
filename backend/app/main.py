@@ -13,7 +13,7 @@ from .db import Base, engine, get_db
 from .images import ImageError, extract_images
 from .models import Client, ClinicVersion, now
 from .publisher import PublishError, get_publisher
-from .schemas import ClientCreate, ClientOut, DraftOut, PublishOut, VersionOut
+from .schemas import ClientCreate, ClientListItem, ClientOut, DraftOut, PublishOut, VersionOut
 from .validation import problems, prune
 
 @asynccontextmanager
@@ -50,9 +50,11 @@ def create_client(body: ClientCreate, db: Session = Depends(get_db)) -> Client:
     return client
 
 
-@admin.get("/clients", response_model=list[ClientOut])
-def list_clients(db: Session = Depends(get_db)) -> list[Client]:
-    return list(db.scalars(select(Client).order_by(Client.updated_at.desc())))
+@admin.get("/clients", response_model=list[ClientListItem])
+def list_clients(db: Session = Depends(get_db)) -> list[dict]:
+    counts = dict(db.execute(select(ClinicVersion.client_id, func.count()).group_by(ClinicVersion.client_id)).all())
+    clients = db.scalars(select(Client).order_by(Client.updated_at.desc()))
+    return [{**ClientOut.model_validate(c).model_dump(), "version_count": counts.get(c.id, 0)} for c in clients]
 
 
 @admin.get("/clients/{client_id}", response_model=ClientOut)

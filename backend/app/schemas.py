@@ -33,6 +33,10 @@ class ClientOut(BaseModel):
     updated_at: datetime
 
 
+class ClientListItem(ClientOut):
+    version_count: int = 0
+
+
 class DraftOut(BaseModel):
     data: dict[str, Any]
     updated_at: datetime

@@ -113,3 +113,18 @@ def test_publish_writes_built_files_to_local_folder(api):
     api.post(f"/clients/{c['id']}/publish")
     out = Path(os.environ["PUBLISHED_DIR"]) / "demo-meridian"
     assert (out / "index.html").is_file() and (out / "site.config.js").is_file()
+
+
+def test_list_reports_version_count_publish_time_and_site_url(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    empty = make(api, "empty-clinic")
+    live = make(api, "demo-meridian")
+    api.put(f"/clients/{live['id']}/draft", json=sample)
+    api.post(f"/clients/{live['id']}/publish")
+    api.post(f"/clients/{live['id']}/publish")
+    rows = {row["slug"]: row for row in api.get("/clients").json()}
+    assert rows["empty-clinic"]["version_count"] == 0
+    assert rows["empty-clinic"]["last_published_at"] is None and rows["empty-clinic"]["site_url"] is None
+    assert rows["demo-meridian"]["version_count"] == 2
+    assert rows["demo-meridian"]["last_published_at"] is not None and rows["demo-meridian"]["site_url"]
+    assert empty["id"] != live["id"]

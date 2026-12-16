@@ -31,7 +31,7 @@ pytest
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | /clients | Create a client |
-| GET | /clients | List clients |
+| GET | /clients | List clients with version count, last published time and site URL |
 | GET, PUT | /clients/{id}/draft | Read or autosave the draft |
 | GET | /clients/{id}/validate | Check the draft against the schema |
 | POST | /clients/{id}/publish | Validate, build the site, publish it and create a new version |
