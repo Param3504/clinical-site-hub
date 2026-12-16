@@ -51,3 +51,24 @@ def test_unknown_client_and_image_stub(api):
     assert api.get("/clients/999").status_code == 404
     c = make(api)
     assert api.post(f"/clients/{c['id']}/images/upload-url?filename=a.jpg&content_type=image/jpeg").status_code == 501
+
+
+def test_missing_version_draft_validate_and_publish_return_404(api):
+    c = make(api)
+    assert api.get(f"/clients/{c['id']}/versions/1").status_code == 404
+    for path in ("draft", "validate", "versions"):
+        assert api.get(f"/clients/999/{path}").status_code == 404
+    assert api.post("/clients/999/publish").status_code == 404
+
+
+def test_draft_name_follows_brand_and_is_trimmed(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "  New Name  "}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "New Name"
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "   "}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "New Name"
+
+
+def test_slug_rules(api):
+    for bad in ("Upper", "-lead", "trail-", "dou--ble", "a", "has space"):
+        assert api.post("/clients", json={"name": "Clinic", "slug": bad}).status_code == 422
