@@ -1,0 +1,131 @@
+import base64
+import json
+
+import httpx
+import pytest
+
+from app import publisher
+from app.publisher import GitHubPublisher, LocalFolderPublisher, PublishError, get_publisher
+
+FILES = {"index.html": b"<h1>Hi</h1>", "assets/logo.png": b"\x89PNG"}
+
+
+def test_local_publisher_writes_files_and_replaces_old(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("demo", {"old.txt": b"x", "index.html": b"a"})
+    result = pub.publish("demo", FILES)
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"<h1>Hi</h1>"
+    assert (tmp_path / "demo" / "assets" / "logo.png").read_bytes() == b"\x89PNG"
+    assert not (tmp_path / "demo" / "old.txt").exists()
+    assert result.url.startswith("file://")
+
+
+@pytest.mark.parametrize("path", ["../x", "/etc/x", "a/../../x", "a\\b", ".git/config", ""])
+def test_local_publisher_rejects_bad_paths(tmp_path, path):
+    with pytest.raises(PublishError):
+        LocalFolderPublisher(tmp_path).publish("demo", {path: b"x"})
+
+
+@pytest.mark.parametrize("slug", ["../demo", "Demo", "a/b", "", "-a"])
+def test_rejects_bad_slug(tmp_path, slug):
+    with pytest.raises(PublishError):
+        LocalFolderPublisher(tmp_path).publish(slug, FILES)
+
+
+class FakeGitHub:
+    def __init__(self, repo_exists=False, org=True, pages_status=201, same_tree=False):
+        self.calls = []
+        self.blobs = []
+        self.repo_exists = repo_exists
+        self.org = org
+        self.pages_status = pages_status
+        self.same_tree = same_tree
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        self.calls.append((request.method, path))
+        assert request.headers["authorization"] == "Bearer secret-token"
+        body = json.loads(request.content) if request.content else {}
+        if request.method == "GET" and path == "/repos/acme/site-demo":
+            return httpx.Response(200 if self.repo_exists else 404, json={})
+        if request.method == "POST" and path == "/orgs/acme/repos":
+            if not self.org:
+                return httpx.Response(404, json={})
+            assert body["private"] is False and body["name"] == "site-demo"
+            return httpx.Response(201, json={})
+        if request.method == "POST" and path == "/user/repos":
+            return httpx.Response(201, json={})
+        if path.endswith("/git/ref/heads/main"):
+            return httpx.Response(200, json={"object": {"sha": "head1"}})
+        if path.endswith("/git/commits/head1"):
+            return httpx.Response(200, json={"tree": {"sha": "tree1"}})
+        if path.endswith("/git/blobs"):
+            self.blobs.append(base64.b64decode(body["content"]))
+            return httpx.Response(201, json={"sha": f"blob{len(self.blobs)}"})
+        if path.endswith("/git/trees"):
+            self.tree = body["tree"]
+            return httpx.Response(201, json={"sha": "tree1" if self.same_tree else "tree2"})
+        if path.endswith("/git/commits"):
+            assert body["parents"] == ["head1"] and body["tree"] == "tree2"
+            return httpx.Response(201, json={"sha": "commit2"})
+        if request.method == "PATCH" and path.endswith("/git/refs/heads/main"):
+            assert body == {"sha": "commit2", "force": False}
+            return httpx.Response(200, json={})
+        if path.endswith("/pages"):
+            assert body == {"source": {"branch": "main", "path": "/"}}
+            return httpx.Response(self.pages_status, json={})
+        return httpx.Response(500, json={})
+
+
+def make(fake):
+    return GitHubPublisher("secret-token", "acme", httpx.Client(transport=httpx.MockTransport(fake)))
+
+
+def test_github_publish_creates_repo_pushes_one_commit_and_enables_pages():
+    fake = FakeGitHub()
+    result = make(fake).publish("demo", FILES)
+    assert result.url == "https://acme.github.io/site-demo/"
+    assert result.commit == "commit2"
+    assert sorted(fake.blobs) == sorted(FILES.values())
+    assert sorted(entry["path"] for entry in fake.tree) == ["assets/logo.png", "index.html"]
+    assert [c for c in fake.calls if c[0] == "POST" and c[1].endswith("/git/commits")] == [("POST", "/repos/acme/site-demo/git/commits")]
+    assert ("POST", "/repos/acme/site-demo/pages") in fake.calls
+
+
+def test_github_existing_repo_is_not_recreated_and_existing_pages_ok():
+    fake = FakeGitHub(repo_exists=True, pages_status=409)
+    make(fake).publish("demo", FILES)
+    assert not any(c[1].endswith("/repos") for c in fake.calls)
+
+
+def test_github_falls_back_to_user_repo():
+    fake = FakeGitHub(org=False)
+    make(fake).publish("demo", FILES)
+    assert ("POST", "/user/repos") in fake.calls
+
+
+def test_github_unchanged_tree_makes_no_commit():
+    fake = FakeGitHub(repo_exists=True, same_tree=True)
+    result = make(fake).publish("demo", FILES)
+    assert result.commit == "head1"
+    assert not any(c[1].endswith("/git/commits") and c[0] == "POST" for c in fake.calls)
+
+
+def test_github_error_does_not_leak_token():
+    def deny(request):
+        return httpx.Response(401, json={"message": "Bad credentials"})
+
+    with pytest.raises(PublishError) as raised:
+        make(deny).publish("demo", FILES)
+    assert "secret-token" not in str(raised.value)
+    assert "401" in str(raised.value)
+
+
+def test_get_publisher_selects_by_env(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_OWNER", raising=False)
+    assert isinstance(get_publisher(), LocalFolderPublisher)
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    assert isinstance(get_publisher(), LocalFolderPublisher)
+    monkeypatch.setenv("GITHUB_OWNER", "acme")
+    assert isinstance(get_publisher(), GitHubPublisher)

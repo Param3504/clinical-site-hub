@@ -1,0 +1,133 @@
+import base64
+import os
+import re
+import shutil
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Protocol
+
+import httpx
+
+PUBLISHED_DIR = Path(os.getenv("PUBLISHED_DIR", Path(__file__).resolve().parents[1] / "published"))
+SLUG_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,60}[a-z0-9])?$")
+API = "https://api.github.com"
+BRANCH = "main"
+
+
+class PublishError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class PublishResult:
+    url: str
+    commit: str | None = None
+
+
+class Publisher(Protocol):
+    def publish(self, slug: str, files: dict[str, bytes]) -> PublishResult: ...
+
+
+def check_slug(slug: str) -> None:
+    if not SLUG_PATTERN.match(slug):
+        raise PublishError("Invalid site slug")
+
+
+def check_path(path: str) -> None:
+    pure = PurePosixPath(path)
+    if not path or pure.is_absolute() or ".." in pure.parts or "\\" in path or path.startswith("."):
+        raise PublishError("Invalid file path in site output")
+
+
+class LocalFolderPublisher:
+    def __init__(self, root: Path | None = None) -> None:
+        self.root = Path(root) if root else PUBLISHED_DIR
+
+    def publish(self, slug: str, files: dict[str, bytes]) -> PublishResult:
+        check_slug(slug)
+        for path in files:
+            check_path(path)
+        target = self.root / slug
+        if target.exists():
+            shutil.rmtree(target)
+        for path, content in files.items():
+            destination = target / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(content)
+        return PublishResult(url=target.resolve().as_uri())
+
+
+class GitHubPublisher:
+    def __init__(self, token: str, owner: str, client: httpx.Client | None = None) -> None:
+        self.owner = owner
+        self.http = client or httpx.Client(timeout=30)
+        self.headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+
+    def request(self, method: str, path: str, expected: tuple[int, ...], json: dict | None = None) -> httpx.Response:
+        response = self.http.request(method, f"{API}{path}", headers=self.headers, json=json)
+        if response.status_code not in expected:
+            raise PublishError(f"GitHub request {method} {path.split('/')[-1]} failed with status {response.status_code}")
+        return response
+
+    def ensure_repo(self, repo: str) -> None:
+        found = self.request("GET", f"/repos/{self.owner}/{repo}", (200, 404))
+        if found.status_code == 200:
+            return
+        body = {"name": repo, "private": False, "auto_init": True, "description": "Published clinic site"}
+        created = self.http.request("POST", f"{API}/orgs/{self.owner}/repos", headers=self.headers, json=body)
+        if created.status_code == 404:
+            created = self.http.request("POST", f"{API}/user/repos", headers=self.headers, json=body)
+        if created.status_code != 201:
+            raise PublishError(f"GitHub repository creation failed with status {created.status_code}")
+
+    def push_files(self, repo: str, files: dict[str, bytes], message: str) -> str:
+        base = f"/repos/{self.owner}/{repo}"
+        head = self.request("GET", f"{base}/git/ref/heads/{BRANCH}", (200,)).json()["object"]["sha"]
+        parent = self.request("GET", f"{base}/git/commits/{head}", (200,)).json()["tree"]["sha"]
+        entries = []
+        for path, content in sorted(files.items()):
+            blob = self.request(
+                "POST",
+                f"{base}/git/blobs",
+                (201,),
+                {"content": base64.b64encode(content).decode("ascii"), "encoding": "base64"},
+            ).json()["sha"]
+            entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob})
+        tree = self.request("POST", f"{base}/git/trees", (201,), {"tree": entries}).json()["sha"]
+        if tree == parent:
+            return head
+        commit = self.request(
+            "POST", f"{base}/git/commits", (201,), {"message": message, "tree": tree, "parents": [head]}
+        ).json()["sha"]
+        self.request("PATCH", f"{base}/git/refs/heads/{BRANCH}", (200,), {"sha": commit, "force": False})
+        return commit
+
+    def enable_pages(self, repo: str) -> None:
+        self.request(
+            "POST",
+            f"/repos/{self.owner}/{repo}/pages",
+            (201, 409),
+            {"source": {"branch": BRANCH, "path": "/"}},
+        )
+
+    def publish(self, slug: str, files: dict[str, bytes]) -> PublishResult:
+        check_slug(slug)
+        for path in files:
+            check_path(path)
+        repo = f"site-{slug}"
+        self.ensure_repo(repo)
+        commit = self.push_files(repo, files, "Publish site")
+        self.enable_pages(repo)
+        return PublishResult(url=f"https://{self.owner.lower()}.github.io/{repo}/", commit=commit)
+
+
+def get_publisher() -> Publisher:
+    token = os.getenv("GITHUB_TOKEN")
+    owner = os.getenv("GITHUB_OWNER")
+    if token and owner:
+        return GitHubPublisher(token, owner)
+    return LocalFolderPublisher()
