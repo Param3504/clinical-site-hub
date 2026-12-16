@@ -8,3 +8,4 @@
 2026-12-13: (h) validation.ts cleanup with no behaviour change: duplicate-name tracker is now a Set and the unused warning export is module-private; tests 16 passing, first-load JS unchanged at 225.23 kB.
 2026-12-16: backend tests for 404 paths, draft name trimming and slug rules; backend tests 6 passing to 9 passing, no app code change.
 2026-12-16: (1) backend admin auth: bearer ADMIN_TOKEN required on all /clients routes (503 if unset, /health open); backend tests 9 passing to 12 passing.
+2026-12-16: (2) backend/app/builder.py build_site() returns path to bytes (template files, template images, site.config.js via scripts/site-config.mjs); output verified byte-identical to scripts/build-site.mjs; backend tests 12 passing to 14 passing, root tests 16 passing, dashboard build ok.

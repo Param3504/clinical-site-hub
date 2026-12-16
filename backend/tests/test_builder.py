@@ -1,0 +1,44 @@
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from app.builder import ROOT, TEMPLATE_FILES, build_site
+from app.validation import prune
+
+SAMPLE = ROOT / "clients" / "demo-meridian" / "clinic.json"
+
+pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+
+
+def sample():
+    return prune(json.loads(SAMPLE.read_text(encoding="utf-8")))
+
+
+def test_build_contains_template_images_and_config():
+    files = build_site(sample())
+    assert set(TEMPLATE_FILES) <= set(files)
+    assert "site.config.js" in files
+    assert any(p.startswith("images/") for p in files)
+    assert all(isinstance(v, bytes) for v in files.values())
+    assert files["site.config.js"].startswith(b"window.SITE_CONFIG = {")
+
+
+def test_output_matches_build_script(tmp_path):
+    slug = "parity-check"
+    client_dir = ROOT / "clients" / slug
+    out = ROOT / "dist" / slug
+    client_dir.mkdir()
+    try:
+        (client_dir / "clinic.json").write_text(json.dumps(sample()), encoding="utf-8")
+        subprocess.run(["node", str(ROOT / "scripts" / "build-site.mjs"), slug], check=True, capture_output=True, cwd=ROOT)
+        files = build_site(sample())
+        for path, data in files.items():
+            assert (out / path).read_bytes() == data, path
+        built = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+        assert built == set(files)
+    finally:
+        shutil.rmtree(client_dir, ignore_errors=True)
+        shutil.rmtree(out, ignore_errors=True)
