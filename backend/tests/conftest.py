@@ -1,6 +1,7 @@
 import os
 import tempfile
 
+os.environ["ADMIN_TOKEN"] = "test-admin-token"
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
 
 import pytest
@@ -14,5 +15,5 @@ from app.main import app
 def api():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer test-admin-token"}) as client:
         yield client

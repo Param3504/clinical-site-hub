@@ -1,12 +1,13 @@
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import Body, Depends, FastAPI, HTTPException
+from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import storage
+from .auth import require_admin
 from .db import Base, engine, get_db
 from .models import Client, ClinicVersion
 from .schemas import ClientCreate, ClientOut, DraftOut, PublishOut, VersionOut
@@ -19,6 +20,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Clinical Site Hub API", version="0.1.0", lifespan=lifespan)
+admin = APIRouter(dependencies=[Depends(require_admin)])
 
 
 def get_client(client_id: int, db: Session = Depends(get_db)) -> Client:
@@ -33,7 +35,7 @@ def health() -> dict:
     return {"ok": True}
 
 
-@app.post("/clients", response_model=ClientOut, status_code=201)
+@admin.post("/clients", response_model=ClientOut, status_code=201)
 def create_client(body: ClientCreate, db: Session = Depends(get_db)) -> Client:
     client = Client(slug=body.slug, name=body.name, draft={})
     db.add(client)
@@ -45,22 +47,22 @@ def create_client(body: ClientCreate, db: Session = Depends(get_db)) -> Client:
     return client
 
 
-@app.get("/clients", response_model=list[ClientOut])
+@admin.get("/clients", response_model=list[ClientOut])
 def list_clients(db: Session = Depends(get_db)) -> list[Client]:
     return list(db.scalars(select(Client).order_by(Client.updated_at.desc())))
 
 
-@app.get("/clients/{client_id}", response_model=ClientOut)
+@admin.get("/clients/{client_id}", response_model=ClientOut)
 def read_client(client: Client = Depends(get_client)) -> Client:
     return client
 
 
-@app.get("/clients/{client_id}/draft", response_model=DraftOut)
+@admin.get("/clients/{client_id}/draft", response_model=DraftOut)
 def read_draft(client: Client = Depends(get_client)) -> dict:
     return {"data": client.draft or {}, "updated_at": client.updated_at}
 
 
-@app.put("/clients/{client_id}/draft", response_model=DraftOut)
+@admin.put("/clients/{client_id}/draft", response_model=DraftOut)
 def save_draft(data: dict[str, Any] = Body(...), client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
     client.draft = data
     brand = data.get("brand") if isinstance(data, dict) else None
@@ -70,18 +72,18 @@ def save_draft(data: dict[str, Any] = Body(...), client: Client = Depends(get_cl
     return {"data": client.draft, "updated_at": client.updated_at}
 
 
-@app.get("/clients/{client_id}/validate")
+@admin.get("/clients/{client_id}/validate")
 def validate_draft(client: Client = Depends(get_client)) -> dict:
     found = problems(prune(client.draft or {}))
     return {"valid": not found, "errors": found}
 
 
-@app.get("/clients/{client_id}/versions", response_model=list[VersionOut])
+@admin.get("/clients/{client_id}/versions", response_model=list[VersionOut])
 def list_versions(client: Client = Depends(get_client)) -> list[ClinicVersion]:
     return client.versions
 
 
-@app.get("/clients/{client_id}/versions/{version}")
+@admin.get("/clients/{client_id}/versions/{version}")
 def read_version(version: int, client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
     row = db.scalar(select(ClinicVersion).where(ClinicVersion.client_id == client.id, ClinicVersion.version == version))
     if not row:
@@ -89,7 +91,7 @@ def read_version(version: int, client: Client = Depends(get_client), db: Session
     return row.data
 
 
-@app.post("/clients/{client_id}/publish", response_model=PublishOut)
+@admin.post("/clients/{client_id}/publish", response_model=PublishOut)
 def publish(client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
     data = prune(client.draft or {})
     found = problems(data)
@@ -102,9 +104,12 @@ def publish(client: Client = Depends(get_client), db: Session = Depends(get_db))
     return {"client": client, "version": latest + 1}
 
 
-@app.post("/clients/{client_id}/images/upload-url")
+@admin.post("/clients/{client_id}/images/upload-url")
 def image_upload_url(filename: str, content_type: str, client: Client = Depends(get_client)) -> dict:
     try:
         return storage.store.upload_url(client.id, filename, content_type)
     except NotImplementedError as e:
         raise HTTPException(501, str(e))
+
+
+app.include_router(admin)

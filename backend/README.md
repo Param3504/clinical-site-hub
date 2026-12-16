@@ -8,10 +8,10 @@ FastAPI and Postgres API for storing clinic drafts. This is a standalone draft a
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-DATABASE_URL=postgresql+psycopg://user:pass@host/db uvicorn app.main:app --reload
+ADMIN_TOKEN=choose-a-long-random-value DATABASE_URL=postgresql+psycopg://user:pass@host/db uvicorn app.main:app --reload
 ```
 
-Without `DATABASE_URL` it uses a local SQLite file, which is fine for trying it out. Open `/docs` for the interactive API.
+Without `DATABASE_URL` it uses a local SQLite file, which is fine for trying it out. All `/clients` routes need `Authorization: Bearer <ADMIN_TOKEN>`; they return 503 while `ADMIN_TOKEN` is unset. `/health` stays open. Open `/docs` for the interactive API.
 
 ## Test
 
