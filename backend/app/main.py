@@ -2,7 +2,7 @@ import os
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException
+from fastapi import APIRouter, Body, Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from .builder import BuildError, build_site
 from .auth import require_admin
+from . import config
 from .db import Base, engine, get_db
 from .images import ImageError, extract_images
 from .models import Client, ClinicVersion, now
@@ -41,6 +42,11 @@ def get_client(client_id: int, db: Session = Depends(get_db)) -> Client:
     if not client:
         raise HTTPException(404, "Client not found")
     return client
+
+
+def limit_draft_size(content_length: int | None = Header(default=None)) -> None:
+    if content_length is not None and content_length > config.MAX_DRAFT_BYTES:
+        raise HTTPException(413, "Draft is too large")
 
 
 @app.get("/health")
@@ -85,7 +91,7 @@ def read_draft(client: Client = Depends(get_client)) -> dict:
 
 
 @admin.put("/clients/{client_id}/draft", response_model=DraftOut)
-def save_draft(data: dict[str, Any] = Body(...), client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
+def save_draft(data: dict[str, Any] = Body(...), _: None = Depends(limit_draft_size), client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
     client.draft = data
     brand = data.get("brand") if isinstance(data, dict) else None
     if isinstance(brand, dict) and isinstance(brand.get("name"), str) and brand["name"].strip():

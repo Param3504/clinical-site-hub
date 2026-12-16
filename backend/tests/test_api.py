@@ -155,3 +155,14 @@ def test_publish_writes_cname_only_when_domain_is_set(api):
     api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "clinic.example.com"})
     api.post(f"/clients/{c['id']}/publish")
     assert (out / "CNAME").read_text() == "clinic.example.com\n"
+
+
+def test_oversized_draft_is_rejected(api, monkeypatch):
+    from app import config
+
+    c = make(api)
+    monkeypatch.setattr(config, "MAX_DRAFT_BYTES", 100)
+    big = {"brand": {"name": "x" * 500}}
+    assert api.put(f"/clients/{c['id']}/draft", json=big).status_code == 413
+    monkeypatch.setattr(config, "MAX_DRAFT_BYTES", 10_000)
+    assert api.put(f"/clients/{c['id']}/draft", json=big).status_code == 200
