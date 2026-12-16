@@ -6,7 +6,6 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import storage
 from .builder import BuildError, build_site
 from .auth import require_admin
 from .db import Base, engine, get_db
@@ -130,14 +129,6 @@ def publish(client: Client = Depends(get_client), db: Session = Depends(get_db))
     client.last_published_at = now()
     db.commit()
     return {"client": client, "version": latest + 1}
-
-
-@admin.post("/clients/{client_id}/images/upload-url")
-def image_upload_url(filename: str, content_type: str, client: Client = Depends(get_client)) -> dict:
-    try:
-        return storage.store.upload_url(client.id, filename, content_type)
-    except NotImplementedError as e:
-        raise HTTPException(501, str(e))
 
 
 app.include_router(admin)

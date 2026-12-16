@@ -47,10 +47,10 @@ def test_publish_creates_versions(api):
     assert api.get(f"/clients/{c['id']}/versions/1").json()["slug"] == "demo-meridian"
 
 
-def test_unknown_client_and_image_stub(api):
+def test_unknown_client_and_removed_upload_route(api):
     assert api.get("/clients/999").status_code == 404
     c = make(api)
-    assert api.post(f"/clients/{c['id']}/images/upload-url?filename=a.jpg&content_type=image/jpeg").status_code == 501
+    assert api.post(f"/clients/{c['id']}/images/upload-url?filename=a.jpg&content_type=image/jpeg").status_code in (404, 405)
 
 
 def test_missing_version_draft_validate_and_publish_return_404(api):
