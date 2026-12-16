@@ -21,3 +21,25 @@ def test_unconfigured_token_blocks_everything(api, monkeypatch):
     monkeypatch.delenv("ADMIN_TOKEN")
     assert api.get("/clients").status_code == 503
     assert api.get("/health").status_code == 200
+
+
+def test_cors_only_for_configured_origins(monkeypatch):
+    from fastapi import FastAPI
+
+    from app.main import configure_cors
+
+    preflight = {"Origin": "https://dash.example.com", "Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "authorization"}
+
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    plain = FastAPI()
+    configure_cors(plain)
+    with TestClient(plain) as c:
+        assert "access-control-allow-origin" not in c.options("/x", headers=preflight).headers
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://dash.example.com")
+    open_app = FastAPI()
+    configure_cors(open_app)
+    with TestClient(open_app) as c:
+        assert c.options("/x", headers=preflight).headers["access-control-allow-origin"] == "https://dash.example.com"
+        other = {**preflight, "Origin": "https://evil.example.com"}
+        assert "access-control-allow-origin" not in c.options("/x", headers=other).headers

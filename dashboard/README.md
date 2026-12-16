@@ -18,3 +18,7 @@ npm run gen:types -w dashboard
 ```
 
 Listing, archiving and publishing clients is not built yet.
+
+## Backend mode
+
+Set `VITE_API_URL` to the backend address at build time to show a client list (admin token entered at sign in and kept for the browser session), autosave drafts to the API and publish from the editor. When it is unset the dashboard keeps the local browser draft mode.

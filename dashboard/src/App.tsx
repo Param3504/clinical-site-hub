@@ -1,7 +1,9 @@
 import { produce } from "immer";
 import { lazy, Suspense, type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HospitalSwitcher } from "./components/HospitalSwitcher";
+import { ClientList } from "./components/ClientList";
 import { Stepper } from "./components/Stepper";
+import { API_URL, ApiError, loadClientDraft, publishClient, saveClientDraft, type ClientRow } from "./lib/api";
 import { downloadText } from "./lib/download";
 import { prune } from "./lib/prune";
 import { sampleClinic } from "./lib/sample";
@@ -36,7 +38,50 @@ const STEP_VIEWS: Record<string, ComponentType<StepProps>> = {
 };
 
 export function App() {
-  const [clinic, setClinic] = useState<Clinic>(emptyClinic);
+  const [client, setClient] = useState<ClientRow | null>(null);
+  const [initial, setInitial] = useState<Clinic | null>(null);
+  const [loadError, setLoadError] = useState("");
+
+  async function open(row: ClientRow) {
+    setLoadError("");
+    try {
+      const { data } = await loadClientDraft(row.id);
+      setInitial({ ...emptyClinic(), ...data } as Clinic);
+      setClient(row);
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : "Could not open this client");
+    }
+  }
+
+  function close() {
+    setClient(null);
+    setInitial(null);
+  }
+
+  if (!API_URL) return <Editor />;
+  if (client && initial) return <Editor key={client.id} remote={{ client, initial, onBack: close }} />;
+  return (
+    <>
+      {loadError && (
+        <p className="err banner" role="alert">
+          {loadError}
+        </p>
+      )}
+      <ClientList onOpen={open} />
+    </>
+  );
+}
+
+interface Remote {
+  client: ClientRow;
+  initial: Clinic;
+  onBack: () => void;
+}
+
+function Editor({ remote }: { remote?: Remote }) {
+  const [clinic, setClinic] = useState<Clinic>(remote?.initial ?? emptyClinic());
+  const [publishMsg, setPublishMsg] = useState("");
+  const [publishing, setPublishing] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [furthest, setFurthest] = useState(0);
   const [hospitalIndex, setHospitalIndex] = useState(0);
@@ -48,6 +93,10 @@ export function App() {
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
+    if (remote) {
+      setReady(true);
+      return;
+    }
     loadDraft().then((d) => {
       if (d) {
         setClinic(d.clinic);
@@ -58,17 +107,42 @@ export function App() {
       }
       setReady(true);
     });
-  }, []);
+  }, [remote]);
 
   useEffect(() => {
     if (!ready) return;
     setSaved("saving");
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
+      if (remote) {
+        saveClientDraft(remote.client.id, clinic).then(
+          () => setSaved("saved"),
+          (e) => {
+            setSaved("idle");
+            setPublishMsg(e instanceof Error ? `Autosave failed: ${e.message}` : "Autosave failed");
+          }
+        );
+        return;
+      }
       saveDraft({ clinic, stepIndex, furthest, hospitalIndex, completed }).then(() => setSaved("saved"));
     }, 600);
     return () => clearTimeout(timer.current);
-  }, [ready, clinic, stepIndex, furthest, hospitalIndex, completed]);
+  }, [ready, remote, clinic, stepIndex, furthest, hospitalIndex, completed]);
+
+  async function publish() {
+    if (!remote) return;
+    setPublishing(true);
+    setPublishMsg("");
+    try {
+      await saveClientDraft(remote.client.id, clinic);
+      const out = await publishClient(remote.client.id);
+      setPublishMsg(out.client.site_url ? `Published version ${out.version}: ${out.client.site_url}` : `Published version ${out.version}`);
+    } catch (e) {
+      setPublishMsg(e instanceof ApiError || e instanceof Error ? e.message : "Publish failed");
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   const update: Update = useCallback((recipe) => setClinic((c) => produce(c, recipe)), []);
 
@@ -106,7 +180,7 @@ export function App() {
 
   async function reset() {
     if (!window.confirm("Start over? This clears everything you have entered.")) return;
-    await clearDraft();
+    if (!remote) await clearDraft();
     setClinic(emptyClinic());
     setStepIndex(0);
     setFurthest(0);
@@ -133,7 +207,18 @@ export function App() {
           <small>{clinic.brand.name.trim() || "New clinic"}</small>
         </div>
         <span className={`save ${saved}`}>{saved === "saving" ? "Saving…" : saved === "saved" ? "Draft saved" : ""}</span>
+        {publishMsg && <span className="publish-msg">{publishMsg}</span>}
         <div className="top-actions">
+          {remote && (
+            <>
+              <button type="button" className="btn ghost" onClick={remote.onBack}>
+                All clients
+              </button>
+              <button type="button" className="btn primary" disabled={publishing} onClick={publish}>
+                {publishing ? "Publishing…" : "Publish"}
+              </button>
+            </>
+          )}
           <button type="button" className="btn ghost" onClick={loadSample}>
             Load sample
           </button>

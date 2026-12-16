@@ -1,7 +1,9 @@
+import os
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -22,6 +24,15 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Clinical Site Hub API", version="0.1.0", lifespan=lifespan)
+
+
+def configure_cors(target: FastAPI) -> None:
+    origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+    if origins:
+        target.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["Authorization", "Content-Type"])
+
+
+configure_cors(app)
 admin = APIRouter(dependencies=[Depends(require_admin)])
 
 

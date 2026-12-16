@@ -161,3 +161,10 @@ button{font:inherit;cursor:pointer}
 .view-edit .side,.view-edit .form{display:flex}
 .view-edit .side{display:block}
 }
+.clients{max-width:860px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.clients-head{display:flex;align-items:center;justify-content:space-between}
+.clients-head h1{margin:0;font-size:22px}
+.client-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.client-table th,.client-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.client-table th{font-size:12px;color:var(--muted);font-weight:600}
+.publish-msg{font-size:12px;color:var(--muted)}
