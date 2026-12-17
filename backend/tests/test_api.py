@@ -215,3 +215,15 @@ def test_draft_must_be_a_json_object(api):
     for body in ([1, 2], "text", 5, None):
         assert api.put(f"/clients/{c['id']}/draft", json=body).status_code == 422
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {}
+
+
+def test_published_version_is_unchanged_by_later_draft_edits(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    edited = json.loads(json.dumps(sample))
+    edited["brand"]["name"] = "Changed After Publish"
+    api.put(f"/clients/{c['id']}/draft", json=edited)
+    assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == "Changed After Publish"
