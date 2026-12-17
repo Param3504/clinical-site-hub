@@ -67,8 +67,14 @@ class GitHubPublisher:
             "X-GitHub-Api-Version": "2022-11-28",
         }
 
+    def send(self, method: str, path: str, json: dict | None = None) -> httpx.Response:
+        try:
+            return self.http.request(method, f"{API}{path}", headers=self.headers, json=json)
+        except httpx.HTTPError as error:
+            raise PublishError(f"GitHub request {method} {path.split('/')[-1]} failed: {type(error).__name__}") from None
+
     def request(self, method: str, path: str, expected: tuple[int, ...], json: dict | None = None) -> httpx.Response:
-        response = self.http.request(method, f"{API}{path}", headers=self.headers, json=json)
+        response = self.send(method, path, json)
         if response.status_code not in expected:
             raise PublishError(f"GitHub request {method} {path.split('/')[-1]} failed with status {response.status_code}")
         return response
@@ -78,9 +84,9 @@ class GitHubPublisher:
         if found.status_code == 200:
             return
         body = {"name": repo, "private": False, "auto_init": True, "description": "Published clinic site"}
-        created = self.http.request("POST", f"{API}/orgs/{self.owner}/repos", headers=self.headers, json=body)
+        created = self.send("POST", f"/orgs/{self.owner}/repos", body)
         if created.status_code == 404:
-            created = self.http.request("POST", f"{API}/user/repos", headers=self.headers, json=body)
+            created = self.send("POST", "/user/repos", body)
         if created.status_code != 201:
             raise PublishError(f"GitHub repository creation failed with status {created.status_code}")
 

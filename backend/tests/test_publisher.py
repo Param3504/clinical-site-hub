@@ -121,6 +121,26 @@ def test_github_error_does_not_leak_token():
     assert "401" in str(raised.value)
 
 
+def test_github_network_failure_becomes_publish_error():
+    def broken(request):
+        raise httpx.ConnectTimeout("timed out", request=request)
+
+    with pytest.raises(PublishError) as raised:
+        make(broken).publish("demo", FILES)
+    assert "ConnectTimeout" in str(raised.value)
+    assert "secret-token" not in str(raised.value)
+
+
+def test_github_repo_creation_network_failure_becomes_publish_error():
+    def handler(request):
+        if request.method == "GET":
+            return httpx.Response(404, json={})
+        raise httpx.ConnectError("refused", request=request)
+
+    with pytest.raises(PublishError):
+        make(handler).publish("demo", FILES)
+
+
 def test_get_publisher_selects_by_env(monkeypatch, tmp_path):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GITHUB_OWNER", raising=False)
