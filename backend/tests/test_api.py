@@ -305,3 +305,7 @@ def test_build_failure_returns_500_and_creates_no_version(api, monkeypatch):
     assert api.post(f"/clients/{c['id']}/publish").status_code == 500
     assert api.get(f"/clients/{c['id']}/versions").json() == []
     assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"
+
+
+def test_domain_on_unknown_client_returns_404(api):
+    assert api.put("/clients/999/domain", json={"custom_domain": "clinic.example.com"}).status_code == 404
