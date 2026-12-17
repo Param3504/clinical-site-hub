@@ -208,3 +208,10 @@ def test_publish_with_unsupported_image_returns_422_and_creates_no_version(api):
     assert resp.status_code == 422
     assert api.get(f"/clients/{c['id']}/versions").json() == []
     assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"
+
+
+def test_draft_must_be_a_json_object(api):
+    c = make(api)
+    for body in ([1, 2], "text", 5, None):
+        assert api.put(f"/clients/{c['id']}/draft", json=body).status_code == 422
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {}
