@@ -28,3 +28,4 @@
 2026-12-17: hardening: API test that GET /clients is empty initially and lists the most recently updated client first; backend tests 54 passing to 55 passing, no app code change.
 2026-12-17: hardening: API test that wrong, empty and malformed Authorization headers return 401 with a Bearer challenge while a lowercase bearer scheme is accepted; backend tests 55 passing to 56 passing, no app code change.
 2026-12-17: hardening: API test that versions are scoped to their own client and unknown version numbers return 404; backend tests 56 passing to 57 passing, no app code change.
+2026-12-17: hardening: test that CORS_ORIGINS allows only listed origins and adds no middleware when unset; backend tests 57 passing to 58 passing, no app code change.

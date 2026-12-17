@@ -247,3 +247,28 @@ def test_versions_are_scoped_to_their_client_and_unknown_version_is_404(api):
     assert api.get(f"/clients/{b['id']}/versions/1").status_code == 404
     assert api.get(f"/clients/{a['id']}/versions/2").status_code == 404
     assert api.get(f"/clients/{a['id']}/versions/1").status_code == 200
+
+
+def test_cors_allows_only_configured_origins(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.main import configure_cors
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://dash.example.com, ")
+    target = FastAPI()
+    configure_cors(target)
+
+    @target.get("/ping")
+    def ping():
+        return {"ok": True}
+
+    with TestClient(target) as c:
+        allowed = c.get("/ping", headers={"Origin": "https://dash.example.com"})
+        denied = c.get("/ping", headers={"Origin": "https://evil.example.com"})
+    assert allowed.headers["access-control-allow-origin"] == "https://dash.example.com"
+    assert "access-control-allow-origin" not in denied.headers
+
+    monkeypatch.delenv("CORS_ORIGINS")
+    bare = FastAPI()
+    configure_cors(bare)
+    assert not bare.user_middleware
