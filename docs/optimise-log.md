@@ -20,3 +20,4 @@
 2026-12-17: hardening: GitHubPublisher turns network errors (timeouts, connection failures) into PublishError so publish returns 502 instead of 500; backend tests 45 passing to 47 passing.
 2026-12-17: hardening: test asserting every route except /health returns 401 without a token, derived from the OpenAPI paths so new routes are covered; backend tests 47 passing to 48 passing.
 2026-12-17: hardening: LocalFolderPublisher writes to a staging folder and swaps it in, so a failed write keeps the previous site and returns PublishError; backend tests 48 passing to 49 passing.
+2026-12-17: hardening: PUT /clients/{id}/domain returns 409 when another client already uses the domain; backend tests 49 passing to 50 passing.

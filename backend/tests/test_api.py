@@ -166,3 +166,12 @@ def test_oversized_draft_is_rejected(api, monkeypatch):
     assert api.put(f"/clients/{c['id']}/draft", json=big).status_code == 413
     monkeypatch.setattr(config, "MAX_DRAFT_BYTES", 10_000)
     assert api.put(f"/clients/{c['id']}/draft", json=big).status_code == 200
+
+
+def test_custom_domain_cannot_be_shared_between_clients(api):
+    a = make(api, "domain-one")
+    b = make(api, "domain-two")
+    body = {"custom_domain": "shared.example.com"}
+    assert api.put(f"/clients/{a['id']}/domain", json=body).status_code == 200
+    assert api.put(f"/clients/{b['id']}/domain", json=body).status_code == 409
+    assert api.put(f"/clients/{a['id']}/domain", json=body).status_code == 200

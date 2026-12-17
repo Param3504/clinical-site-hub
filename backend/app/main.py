@@ -80,6 +80,10 @@ def read_client(client: Client = Depends(get_client)) -> Client:
 
 @admin.put("/clients/{client_id}/domain", response_model=ClientOut)
 def set_domain(body: DomainIn, client: Client = Depends(get_client), db: Session = Depends(get_db)) -> Client:
+    if body.custom_domain:
+        taken = db.scalar(select(Client.id).where(Client.custom_domain == body.custom_domain, Client.id != client.id))
+        if taken:
+            raise HTTPException(409, "This domain is already used by another client")
     client.custom_domain = body.custom_domain
     db.commit()
     return client
