@@ -289,3 +289,19 @@ def test_publish_decodes_embedded_image_into_assets_and_removes_data_url(api):
     assert len(assets) == 1 and assets[0].read_bytes() == raw
     assert "data:image" not in (out / "site.config.js").read_text(encoding="utf-8")
     assert f"assets/{assets[0].name}" in (out / "site.config.js").read_text(encoding="utf-8")
+
+
+def test_build_failure_returns_500_and_creates_no_version(api, monkeypatch):
+    from app import main
+    from app.builder import BuildError
+
+    def broken(clinic):
+        raise BuildError("site config could not be generated")
+
+    monkeypatch.setattr(main, "build_site", broken)
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 500
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"

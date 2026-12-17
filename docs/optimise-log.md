@@ -31,3 +31,4 @@
 2026-12-17: hardening: test that CORS_ORIGINS allows only listed origins and adds no middleware when unset; backend tests 57 passing to 58 passing, no app code change.
 2026-12-17: hardening: API test that publishing a draft with an embedded PNG writes it to assets/ and leaves no data URL in site.config.js; backend tests 58 passing to 59 passing, no app code change.
 2026-12-17: hardening: test that identical embedded images share one asset file and extract_images does not mutate its input; backend tests 59 passing to 60 passing, no app code change.
+2026-12-17: hardening: API test that a site build failure returns 500 and leaves no version and status unchanged; backend tests 60 passing to 61 passing, no app code change.
