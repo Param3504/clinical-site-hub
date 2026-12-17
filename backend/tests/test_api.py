@@ -384,3 +384,11 @@ def test_version_list_exposes_site_url_matching_the_client(api):
     versions = api.get(f"/clients/{c['id']}/versions").json()
     assert versions[0]["site_url"] == published["client"]["site_url"]
     assert versions[0]["site_url"]
+
+
+def test_draft_brand_name_is_truncated_and_blank_name_keeps_client_name(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "n" * 150}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "n" * 120
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "   "}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "n" * 120
