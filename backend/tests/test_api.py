@@ -227,3 +227,11 @@ def test_published_version_is_unchanged_by_later_draft_edits(api):
     api.put(f"/clients/{c['id']}/draft", json=edited)
     assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
     assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == "Changed After Publish"
+
+
+def test_list_is_empty_initially_and_orders_most_recently_updated_first(api):
+    assert api.get("/clients").json() == []
+    first = make(api, "first-clinic")
+    make(api, "second-clinic")
+    api.put(f"/clients/{first['id']}/draft", json={"brand": {"name": "First Clinic"}})
+    assert [c["slug"] for c in api.get("/clients").json()] == ["first-clinic", "second-clinic"]

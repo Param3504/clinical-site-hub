@@ -25,3 +25,4 @@
 2026-12-17: hardening: API test that publishing a draft with an unsupported embedded image returns 422 and leaves no version and status unchanged; backend tests 51 passing to 52 passing, no app code change.
 2026-12-17: hardening: API test that PUT draft rejects non-object JSON bodies with 422 and leaves the stored draft unchanged; backend tests 52 passing to 53 passing, no app code change.
 2026-12-17: hardening: API test that a published version stays unchanged when the draft is edited afterwards; backend tests 53 passing to 54 passing, no app code change.
+2026-12-17: hardening: API test that GET /clients is empty initially and lists the most recently updated client first; backend tests 54 passing to 55 passing, no app code change.
