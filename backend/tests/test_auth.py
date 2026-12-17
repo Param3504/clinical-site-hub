@@ -43,3 +43,17 @@ def test_cors_only_for_configured_origins(monkeypatch):
         assert c.options("/x", headers=preflight).headers["access-control-allow-origin"] == "https://dash.example.com"
         other = {**preflight, "Origin": "https://evil.example.com"}
         assert "access-control-allow-origin" not in c.options("/x", headers=other).headers
+
+
+def test_every_route_except_health_requires_token(api):
+    operations = [
+        (method.upper(), path)
+        for path, item in app.openapi()["paths"].items()
+        if path != "/health"
+        for method in item
+    ]
+    assert len(operations) >= 10
+    with TestClient(app) as bare:
+        for method, path in operations:
+            url = path.replace("{client_id}", "1").replace("{version}", "1")
+            assert bare.request(method, url, json={}).status_code == 401, (method, path)

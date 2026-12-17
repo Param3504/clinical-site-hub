@@ -18,3 +18,4 @@
 2026-12-16: (9) dashboard client list, API autosave and Publish button behind VITE_API_URL (local mode unchanged when unset); backend gains CORS_ORIGINS support; backend tests 43 passing to 44 passing, root tests 16 passing, first-load JS 225.23 kB to 230.85 kB (70.27 kB gzip).
 2026-12-16: (10) hardening: PUT draft rejects bodies over MAX_DRAFT_BYTES (default 40 MB) with 413; backend tests 44 passing to 45 passing.
 2026-12-17: hardening: GitHubPublisher turns network errors (timeouts, connection failures) into PublishError so publish returns 502 instead of 500; backend tests 45 passing to 47 passing.
+2026-12-17: hardening: test asserting every route except /health returns 401 without a token, derived from the OpenAPI paths so new routes are covered; backend tests 47 passing to 48 passing.
