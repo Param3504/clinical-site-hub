@@ -197,3 +197,14 @@ def test_concurrent_publish_conflict_returns_409(api, monkeypatch):
     monkeypatch.setattr(main, "get_publisher", lambda: Racing())
     assert api.post(f"/clients/{c['id']}/publish").status_code == 409
     assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1
+
+
+def test_publish_with_unsupported_image_returns_422_and_creates_no_version(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["logo"] = "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    resp = api.post(f"/clients/{c['id']}/publish")
+    assert resp.status_code == 422
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"

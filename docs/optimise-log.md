@@ -22,3 +22,4 @@
 2026-12-17: hardening: LocalFolderPublisher writes to a staging folder and swaps it in, so a failed write keeps the previous site and returns PublishError; backend tests 48 passing to 49 passing.
 2026-12-17: hardening: PUT /clients/{id}/domain returns 409 when another client already uses the domain; backend tests 49 passing to 50 passing.
 2026-12-17: hardening: publish reads the latest version number before publishing and returns 409 when a concurrent publish took it, instead of a 500 on the unique constraint; backend tests 50 passing to 51 passing.
+2026-12-17: hardening: API test that publishing a draft with an unsupported embedded image returns 422 and leaves no version and status unchanged; backend tests 51 passing to 52 passing, no app code change.
