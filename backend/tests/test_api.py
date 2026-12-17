@@ -324,3 +324,11 @@ def test_clearing_domain_removes_cname_on_next_publish(api):
     api.put(f"/clients/{c['id']}/domain", json={"custom_domain": None})
     assert api.post(f"/clients/{c['id']}/publish").status_code == 200
     assert not (out / "CNAME").exists()
+
+
+def test_create_client_enforces_name_and_slug_length(api):
+    assert api.post("/clients", json={"name": "x", "slug": "ok-slug"}).status_code == 422
+    assert api.post("/clients", json={"name": "x" * 121, "slug": "ok-slug"}).status_code == 422
+    assert api.post("/clients", json={"name": "Okay", "slug": "a" * 61}).status_code == 422
+    assert api.post("/clients", json={"name": "x" * 120, "slug": "a" * 60}).status_code == 201
+    assert api.get("/clients").json()[0]["slug"] == "a" * 60
