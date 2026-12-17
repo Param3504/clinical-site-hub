@@ -175,3 +175,25 @@ def test_custom_domain_cannot_be_shared_between_clients(api):
     assert api.put(f"/clients/{a['id']}/domain", json=body).status_code == 200
     assert api.put(f"/clients/{b['id']}/domain", json=body).status_code == 409
     assert api.put(f"/clients/{a['id']}/domain", json=body).status_code == 200
+
+
+def test_concurrent_publish_conflict_returns_409(api, monkeypatch):
+    from app import main
+    from app.db import SessionLocal
+    from app.models import ClinicVersion
+    from app.publisher import PublishResult
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+
+    class Racing:
+        def publish(self, slug, files):
+            with SessionLocal() as other:
+                other.add(ClinicVersion(client_id=c["id"], version=1, data={}))
+                other.commit()
+            return PublishResult(url="https://example.test/site")
+
+    monkeypatch.setattr(main, "get_publisher", lambda: Racing())
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 409
+    assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1

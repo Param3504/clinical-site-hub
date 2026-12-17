@@ -139,16 +139,20 @@ def publish(client: Client = Depends(get_client), db: Session = Depends(get_db))
     files.update(assets)
     if client.custom_domain:
         files["CNAME"] = (client.custom_domain + "\n").encode()
+    latest = db.scalar(select(func.max(ClinicVersion.version)).where(ClinicVersion.client_id == client.id)) or 0
     try:
         result = get_publisher().publish(client.slug, files)
     except PublishError as e:
         raise HTTPException(502, str(e))
-    latest = db.scalar(select(func.max(ClinicVersion.version)).where(ClinicVersion.client_id == client.id)) or 0
     db.add(ClinicVersion(client_id=client.id, version=latest + 1, data=data, site_url=result.url))
     client.status = "published"
     client.site_url = result.url
     client.last_published_at = now()
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Another publish for this client just finished, try again")
     return {"client": client, "version": latest + 1}
 
 
