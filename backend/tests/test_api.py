@@ -392,3 +392,14 @@ def test_draft_brand_name_is_truncated_and_blank_name_keeps_client_name(api):
     assert api.get(f"/clients/{c['id']}").json()["name"] == "n" * 120
     api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "   "}})
     assert api.get(f"/clients/{c['id']}").json()["name"] == "n" * 120
+
+
+def test_every_reserved_slug_and_missing_fields_are_rejected(api):
+    from app.schemas import RESERVED
+
+    for word in sorted(RESERVED):
+        assert api.post("/clients", json={"name": "Clinic", "slug": word}).status_code == 422
+    assert api.post("/clients", json={"name": "Clinic"}).status_code == 422
+    assert api.post("/clients", json={"slug": "ok-slug"}).status_code == 422
+    assert api.post("/clients", json={}).status_code == 422
+    assert api.get("/clients").json() == []
