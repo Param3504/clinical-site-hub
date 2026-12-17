@@ -52,3 +52,14 @@ def test_total_limit(monkeypatch):
     clinic = {"a": {"src": data_url(PNG)}, "b": {"src": data_url(JPG)}}
     with pytest.raises(ImageError):
         extract_images(clinic)
+
+
+def test_identical_images_share_one_asset_and_input_is_not_mutated():
+    url = data_url(PNG)
+    clinic = {"brand": {"logo": {"src": url}}, "photos": [{"src": url}, {"src": url}]}
+    result, assets = extract_images(clinic)
+    assert len(assets) == 1
+    path = next(iter(assets))
+    assert result["brand"]["logo"]["src"] == path
+    assert [p["src"] for p in result["photos"]] == [path, path]
+    assert clinic["brand"]["logo"]["src"] == url
