@@ -57,3 +57,11 @@ def test_every_route_except_health_requires_token(api):
         for method, path in operations:
             url = path.replace("{client_id}", "1").replace("{version}", "1")
             assert bare.request(method, url, json={}).status_code == 401, (method, path)
+
+
+def test_wrong_or_malformed_tokens_are_rejected(api):
+    for value in ("Bearer wrong", "Bearer ", "Bearer", "Basic test-admin-token", "test-admin-token"):
+        r = api.get("/clients", headers={"Authorization": value})
+        assert r.status_code == 401
+        assert r.headers["www-authenticate"] == "Bearer"
+    assert api.get("/clients", headers={"Authorization": "bearer test-admin-token"}).status_code == 200
