@@ -272,3 +272,20 @@ def test_cors_allows_only_configured_origins(monkeypatch):
     bare = FastAPI()
     configure_cors(bare)
     assert not bare.user_middleware
+
+
+def test_publish_decodes_embedded_image_into_assets_and_removes_data_url(api):
+    import base64
+    import os
+
+    raw = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["logo"] = {"src": "data:image/png;base64," + base64.b64encode(raw).decode(), "alt": "Logo"}
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    out = Path(os.environ["PUBLISHED_DIR"]) / "demo-meridian"
+    assets = list((out / "assets").glob("*.png"))
+    assert len(assets) == 1 and assets[0].read_bytes() == raw
+    assert "data:image" not in (out / "site.config.js").read_text(encoding="utf-8")
+    assert f"assets/{assets[0].name}" in (out / "site.config.js").read_text(encoding="utf-8")
