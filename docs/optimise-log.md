@@ -36,3 +36,4 @@
 2026-12-17: hardening: API test that clearing the custom domain removes CNAME on the next publish; backend tests 62 passing to 63 passing, no app code change.
 2026-12-17: hardening: API test that client creation enforces name (2 to 120) and slug (2 to 60) length limits; backend tests 63 passing to 64 passing, no app code change.
 2026-12-17: hardening: API test that malformed custom domains (URLs, underscores, single label, bad hyphens, paths) return 422 and keep the existing domain; backend tests 64 passing to 65 passing, no app code change.
+2026-12-17: hardening: API test that a new client has an empty draft, fails validation, cannot publish and has no versions; backend tests 65 passing to 66 passing, no app code change.

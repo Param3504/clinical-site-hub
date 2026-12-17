@@ -340,3 +340,13 @@ def test_custom_domain_rejects_malformed_values_and_keeps_existing(api):
     for bad in ["https://clinic.example.com", "clinic", "bad_name.example.com", "-a.example.com", "a..example.com", "clinic.example.com/path", "clinic.e"]:
         assert api.put(f"/clients/{c['id']}/domain", json={"custom_domain": bad}).status_code == 422, bad
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_new_client_has_empty_draft_that_fails_validation_and_cannot_publish(api):
+    c = make(api)
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {}
+    result = api.get(f"/clients/{c['id']}/validate").json()
+    assert result["valid"] is False and result["errors"]
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 422
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"
