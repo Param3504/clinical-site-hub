@@ -38,3 +38,4 @@
 2026-12-17: hardening: API test that malformed custom domains (URLs, underscores, single label, bad hyphens, paths) return 422 and keep the existing domain; backend tests 64 passing to 65 passing, no app code change.
 2026-12-17: hardening: API test that a new client has an empty draft, fails validation, cannot publish and has no versions; backend tests 65 passing to 66 passing, no app code change.
 2026-12-17: hardening: API test that a failed re-publish keeps the earlier version, site URL, publish time and published status; backend tests 66 passing to 67 passing, no app code change.
+2026-12-17: hardening: API test that the version list exposes a site URL matching the client's after publish; backend tests 67 passing to 68 passing, no app code change.

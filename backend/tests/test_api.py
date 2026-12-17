@@ -374,3 +374,13 @@ def test_failed_republish_keeps_earlier_version_url_and_status(api, monkeypatch)
     assert after["last_published_at"] == before["last_published_at"]
     versions = api.get(f"/clients/{c['id']}/versions").json()
     assert [v["version"] for v in versions] == [1]
+
+
+def test_version_list_exposes_site_url_matching_the_client(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    published = api.post(f"/clients/{c['id']}/publish").json()
+    versions = api.get(f"/clients/{c['id']}/versions").json()
+    assert versions[0]["site_url"] == published["client"]["site_url"]
+    assert versions[0]["site_url"]
