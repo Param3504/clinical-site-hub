@@ -350,3 +350,27 @@ def test_new_client_has_empty_draft_that_fails_validation_and_cannot_publish(api
     assert api.post(f"/clients/{c['id']}/publish").status_code == 422
     assert api.get(f"/clients/{c['id']}/versions").json() == []
     assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"
+
+
+def test_failed_republish_keeps_earlier_version_url_and_status(api, monkeypatch):
+    from app import main
+    from app.publisher import PublishError
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    before = api.get(f"/clients/{c['id']}").json()
+
+    class Broken:
+        def publish(self, slug, files):
+            raise PublishError("boom")
+
+    monkeypatch.setattr(main, "get_publisher", lambda: Broken())
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 502
+    after = api.get(f"/clients/{c['id']}").json()
+    assert after["status"] == "published"
+    assert after["site_url"] == before["site_url"]
+    assert after["last_published_at"] == before["last_published_at"]
+    versions = api.get(f"/clients/{c['id']}/versions").json()
+    assert [v["version"] for v in versions] == [1]
