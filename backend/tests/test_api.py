@@ -309,3 +309,18 @@ def test_build_failure_returns_500_and_creates_no_version(api, monkeypatch):
 
 def test_domain_on_unknown_client_returns_404(api):
     assert api.put("/clients/999/domain", json={"custom_domain": "clinic.example.com"}).status_code == 404
+
+
+def test_clearing_domain_removes_cname_on_next_publish(api):
+    import os
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "uncname-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    out = Path(os.environ["PUBLISHED_DIR"]) / "uncname-clinic"
+    api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "clinic.example.com"})
+    api.post(f"/clients/{c['id']}/publish")
+    assert (out / "CNAME").exists()
+    api.put(f"/clients/{c['id']}/domain", json={"custom_domain": None})
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    assert not (out / "CNAME").exists()
