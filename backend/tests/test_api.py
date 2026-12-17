@@ -235,3 +235,15 @@ def test_list_is_empty_initially_and_orders_most_recently_updated_first(api):
     make(api, "second-clinic")
     api.put(f"/clients/{first['id']}/draft", json={"brand": {"name": "First Clinic"}})
     assert [c["slug"] for c in api.get("/clients").json()] == ["first-clinic", "second-clinic"]
+
+
+def test_versions_are_scoped_to_their_client_and_unknown_version_is_404(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    a = make(api, "demo-meridian")
+    b = make(api, "other-clinic")
+    api.put(f"/clients/{a['id']}/draft", json=sample)
+    api.post(f"/clients/{a['id']}/publish")
+    assert api.get(f"/clients/{b['id']}/versions").json() == []
+    assert api.get(f"/clients/{b['id']}/versions/1").status_code == 404
+    assert api.get(f"/clients/{a['id']}/versions/2").status_code == 404
+    assert api.get(f"/clients/{a['id']}/versions/1").status_code == 200
