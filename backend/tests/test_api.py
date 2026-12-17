@@ -332,3 +332,11 @@ def test_create_client_enforces_name_and_slug_length(api):
     assert api.post("/clients", json={"name": "Okay", "slug": "a" * 61}).status_code == 422
     assert api.post("/clients", json={"name": "x" * 120, "slug": "a" * 60}).status_code == 201
     assert api.get("/clients").json()[0]["slug"] == "a" * 60
+
+
+def test_custom_domain_rejects_malformed_values_and_keeps_existing(api):
+    c = make(api)
+    assert api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "clinic.example.com"}).status_code == 200
+    for bad in ["https://clinic.example.com", "clinic", "bad_name.example.com", "-a.example.com", "a..example.com", "clinic.example.com/path", "clinic.e"]:
+        assert api.put(f"/clients/{c['id']}/domain", json={"custom_domain": bad}).status_code == 422, bad
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
