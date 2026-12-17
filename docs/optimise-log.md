@@ -19,3 +19,4 @@
 2026-12-16: (10) hardening: PUT draft rejects bodies over MAX_DRAFT_BYTES (default 40 MB) with 413; backend tests 44 passing to 45 passing.
 2026-12-17: hardening: GitHubPublisher turns network errors (timeouts, connection failures) into PublishError so publish returns 502 instead of 500; backend tests 45 passing to 47 passing.
 2026-12-17: hardening: test asserting every route except /health returns 401 without a token, derived from the OpenAPI paths so new routes are covered; backend tests 47 passing to 48 passing.
+2026-12-17: hardening: LocalFolderPublisher writes to a staging folder and swaps it in, so a failed write keeps the previous site and returns PublishError; backend tests 48 passing to 49 passing.

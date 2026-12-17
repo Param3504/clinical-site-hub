@@ -2,6 +2,7 @@ import base64
 import os
 import re
 import shutil
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Protocol
@@ -48,12 +49,19 @@ class LocalFolderPublisher:
         for path in files:
             check_path(path)
         target = self.root / slug
-        if target.exists():
-            shutil.rmtree(target)
-        for path, content in files.items():
-            destination = target / path
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(content)
+        self.root.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=f".{slug}-", dir=self.root))
+        try:
+            for path, content in files.items():
+                destination = staging / path
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(content)
+            if target.exists():
+                shutil.rmtree(target)
+            staging.rename(target)
+        except OSError as error:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise PublishError(f"Could not write site files: {type(error).__name__}") from None
         return PublishResult(url=target.resolve().as_uri())
 
 

@@ -20,6 +20,22 @@ def test_local_publisher_writes_files_and_replaces_old(tmp_path):
     assert result.url.startswith("file://")
 
 
+def test_local_publisher_failure_keeps_previous_site_and_leaves_no_staging(tmp_path, monkeypatch):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("demo", {"index.html": b"old"})
+    original = type(tmp_path).write_bytes
+
+    def fail(self, data):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(type(tmp_path), "write_bytes", fail)
+    with pytest.raises(PublishError):
+        pub.publish("demo", {"index.html": b"new"})
+    monkeypatch.setattr(type(tmp_path), "write_bytes", original)
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"old"
+    assert [p.name for p in tmp_path.iterdir()] == ["demo"]
+
+
 @pytest.mark.parametrize("path", ["../x", "/etc/x", "a/../../x", "a\\b", ".git/config", ""])
 def test_local_publisher_rejects_bad_paths(tmp_path, path):
     with pytest.raises(PublishError):
