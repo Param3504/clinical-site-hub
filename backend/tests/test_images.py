@@ -104,3 +104,15 @@ def test_data_url_with_non_image_bytes_is_rejected_and_whitespace_in_payload_is_
     result, assets = extract_images({"a": {"src": spaced}})
     assert list(assets.values()) == [PNG]
     assert result["a"]["src"] in assets
+
+
+def test_only_src_keys_are_decoded_and_mime_free_data_url_is_accepted():
+    encoded = base64.b64encode(PNG).decode()
+    clinic = {
+        "a": {"src": "data:;base64," + encoded},
+        "b": {"href": data_url(PNG), "note": data_url(JPG)},
+    }
+    out, assets = extract_images(clinic)
+    assert list(assets.values()) == [PNG]
+    assert out["a"]["src"] in assets
+    assert out["b"] == clinic["b"]
