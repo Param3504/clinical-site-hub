@@ -49,3 +49,4 @@
 2026-12-18: hardening: publisher test that a rejected branch ref update raises PublishError without leaking the token and skips enabling Pages; backend tests 75 passing to 76 passing, no app code change.
 2026-12-18: hardening: images test that non-base64 data URLs (svg, text) are rejected with ImageError; backend tests 76 passing to 78 passing, no app code change.
 2026-12-18: hardening: images tests that an image exactly at the per-image limit is accepted (one byte over rejected) and duplicate images count once toward the total limit; backend tests 78 passing to 80 passing, no app code change.
+2026-12-18: hardening: images test that a data URL holding valid base64 of non-image bytes is rejected as unsupported and whitespace inside the base64 payload is accepted; backend tests 80 passing to 81 passing, no app code change.

@@ -94,3 +94,13 @@ def test_duplicate_images_do_not_count_twice_toward_total(monkeypatch):
     url = data_url(PNG)
     out, assets = extract_images({"a": {"src": url}, "b": {"src": url}, "c": [{"src": url}]})
     assert len(assets) == 1
+
+
+def test_data_url_with_non_image_bytes_is_rejected_and_whitespace_in_payload_is_accepted():
+    with pytest.raises(ImageError, match="Unsupported image type"):
+        extract_images({"a": {"src": data_url(b"just some text" * 10)}})
+    encoded = base64.b64encode(PNG).decode()
+    spaced = "data:image/png;base64," + encoded[:20] + "\n " + encoded[20:]
+    result, assets = extract_images({"a": {"src": spaced}})
+    assert list(assets.values()) == [PNG]
+    assert result["a"]["src"] in assets
