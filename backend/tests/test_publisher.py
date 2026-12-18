@@ -20,6 +20,16 @@ def test_local_publisher_writes_files_and_replaces_old(tmp_path):
     assert result.url.startswith("file://")
 
 
+def test_local_publisher_leaves_no_staging_folder_and_keeps_other_sites(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("one", {"index.html": b"1"})
+    pub.publish("two", {"index.html": b"2"})
+    pub.publish("one", {"index.html": b"3"})
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["one", "two"]
+    assert (tmp_path / "one" / "index.html").read_bytes() == b"3"
+    assert (tmp_path / "two" / "index.html").read_bytes() == b"2"
+
+
 def test_local_publisher_failure_keeps_previous_site_and_leaves_no_staging(tmp_path, monkeypatch):
     pub = LocalFolderPublisher(tmp_path)
     pub.publish("demo", {"index.html": b"old"})
