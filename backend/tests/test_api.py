@@ -229,6 +229,22 @@ def test_published_version_is_unchanged_by_later_draft_edits(api):
     assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == "Changed After Publish"
 
 
+def test_published_version_stores_pruned_data_without_blank_or_null_values(api):
+    from app.validation import prune
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["blank_probe"] = ""
+    sample["brand"]["null_probe"] = None
+    sample["empty_probe"] = {}
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    stored = api.get(f"/clients/{c['id']}/versions/1").json()
+    assert stored == prune(sample)
+    assert "blank_probe" not in stored["brand"] and "null_probe" not in stored["brand"]
+    assert "empty_probe" not in stored
+
+
 def test_list_is_empty_initially_and_orders_most_recently_updated_first(api):
     assert api.get("/clients").json() == []
     first = make(api, "first-clinic")
