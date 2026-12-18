@@ -215,3 +215,14 @@ def test_github_rejects_bad_slug_or_path_before_any_request(slug, path):
     with pytest.raises(PublishError):
         make(fake).publish(slug, {path: b"x"})
     assert fake.calls == []
+
+
+def test_get_publisher_stays_local_when_only_owner_or_blank_values_are_set(monkeypatch):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.setenv("GITHUB_OWNER", "acme")
+    assert isinstance(get_publisher(), LocalFolderPublisher)
+    monkeypatch.setenv("GITHUB_TOKEN", "")
+    assert isinstance(get_publisher(), LocalFolderPublisher)
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setenv("GITHUB_OWNER", "")
+    assert isinstance(get_publisher(), LocalFolderPublisher)

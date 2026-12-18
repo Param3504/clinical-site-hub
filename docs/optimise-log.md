@@ -58,3 +58,4 @@
 2026-12-18: hardening: API test that uppercase, padded, underscore and spaced slugs are rejected with 422 and create no client; backend tests 90 passing to 91 passing, no app code change.
 2026-12-18: hardening: API test that saving a draft after publish keeps the client status, site URL and version count unchanged; backend tests 91 passing to 92 passing, no app code change.
 2026-12-18: hardening: API test that a full draft with unicode text round-trips unchanged through PUT and GET draft; backend tests 92 passing to 93 passing, no app code change.
+2026-12-18: hardening: publisher test that get_publisher stays on the local folder when only GITHUB_OWNER is set or either value is blank; backend tests 93 passing to 94 passing, no app code change.
