@@ -79,3 +79,18 @@ def test_extension_follows_image_content_not_declared_mime():
 def test_non_base64_data_urls_are_rejected(src):
     with pytest.raises(ImageError):
         extract_images({"a": {"src": src}})
+
+
+def test_image_exactly_at_limit_is_accepted(monkeypatch):
+    monkeypatch.setattr(images, "MAX_IMAGE_BYTES", len(PNG))
+    out, assets = extract_images({"a": {"src": data_url(PNG)}})
+    assert list(assets.values()) == [PNG]
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": data_url(PNG + b"\x00")}})
+
+
+def test_duplicate_images_do_not_count_twice_toward_total(monkeypatch):
+    monkeypatch.setattr(images, "MAX_TOTAL_BYTES", len(PNG))
+    url = data_url(PNG)
+    out, assets = extract_images({"a": {"src": url}, "b": {"src": url}, "c": [{"src": url}]})
+    assert len(assets) == 1
