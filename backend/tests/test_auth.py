@@ -65,3 +65,13 @@ def test_wrong_or_malformed_tokens_are_rejected(api):
         assert r.status_code == 401
         assert r.headers["www-authenticate"] == "Bearer"
     assert api.get("/clients", headers={"Authorization": "bearer test-admin-token"}).status_code == 200
+
+
+def test_bearer_scheme_is_case_insensitive_and_empty_or_padded_tokens_fail(api):
+    with TestClient(app) as bare:
+        assert bare.get("/clients", headers={"Authorization": "bearer test-admin-token"}).status_code == 200
+        assert bare.get("/clients", headers={"Authorization": "BEARER test-admin-token"}).status_code == 200
+        assert bare.get("/clients", headers={"Authorization": "Bearer "}).status_code == 401
+        assert bare.get("/clients", headers={"Authorization": "Bearer"}).status_code == 401
+        assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token "}).status_code == 401
+        assert bare.get("/clients", headers={"Authorization": "test-admin-token"}).status_code == 401
