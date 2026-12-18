@@ -444,3 +444,9 @@ def test_custom_domain_rejects_trailing_dot_and_overlong_names(api):
     for bad in ["clinic.example.com.", long_name, "a.b", "clinic..example.com"]:
         assert api.put(url, json={"custom_domain": bad}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_slug_with_uppercase_padding_or_underscore_is_rejected_and_nothing_is_created(api):
+    for slug in ("Param-Clinic", " param-clinic", "param-clinic ", "param_clinic", "param clinic"):
+        assert api.post("/clients", json={"name": "Param Clinic", "slug": slug}).status_code == 422
+    assert api.get("/clients").json() == []
