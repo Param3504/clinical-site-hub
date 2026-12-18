@@ -47,3 +47,4 @@
 2026-12-18: hardening: API test that a client can re-set its own domain (case-insensitive) and a whitespace-only value clears it; backend tests 73 passing to 74 passing, no app code change.
 2026-12-18: hardening: publisher test that a failed git tree creation raises PublishError without moving the branch or enabling Pages; backend tests 74 passing to 75 passing, no app code change.
 2026-12-18: hardening: publisher test that a rejected branch ref update raises PublishError without leaking the token and skips enabling Pages; backend tests 75 passing to 76 passing, no app code change.
+2026-12-18: hardening: images test that non-base64 data URLs (svg, text) are rejected with ImageError; backend tests 76 passing to 78 passing, no app code change.

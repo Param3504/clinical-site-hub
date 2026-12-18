@@ -73,3 +73,9 @@ def test_extension_follows_image_content_not_declared_mime():
     paths = {k: out[k]["src"] for k in "abc"}
     assert paths["a"].endswith(".jpg") and paths["b"].endswith(".gif") and paths["c"].endswith(".webp")
     assert set(assets) == set(paths.values())
+
+
+@pytest.mark.parametrize("src", ["data:image/svg+xml,%3Csvg%3E%3C/svg%3E", "data:text/plain,hello"])
+def test_non_base64_data_urls_are_rejected(src):
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": src}})
