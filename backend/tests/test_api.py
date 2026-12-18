@@ -463,3 +463,11 @@ def test_saving_a_draft_after_publish_keeps_status_site_url_and_version_count(ap
     assert after["status"] == before["status"] == "published"
     assert after["site_url"] == before["site_url"]
     assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1
+
+
+def test_saved_draft_round_trips_unchanged_including_unicode(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["tagline"] = "Soins de santé – 診療所 – клиника"
+    c = make(api, "round-trip")
+    assert api.put(f"/clients/{c['id']}/draft", json=sample).json()["data"] == sample
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == sample
