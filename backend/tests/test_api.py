@@ -534,3 +534,24 @@ def test_second_publish_replaces_site_files_and_advances_last_published_time(api
     assert "Renamed Clinic" in (out / "site.config.js").read_text(encoding="utf-8")
     assert second["last_published_at"] >= first["last_published_at"]
     assert second["site_url"] == first["site_url"]
+
+
+def test_publishing_two_clients_keeps_sites_urls_and_versions_separate(api):
+    import os
+    from pathlib import Path
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    first = make(api, "first-clinic")
+    second = make(api, "second-clinic")
+    for c in (first, second):
+        api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{first['id']}/publish")
+    api.post(f"/clients/{second['id']}/publish")
+    api.post(f"/clients/{second['id']}/publish")
+    root = Path(os.environ["PUBLISHED_DIR"])
+    assert (root / "first-clinic" / "index.html").is_file()
+    assert (root / "second-clinic" / "index.html").is_file()
+    rows = {c["slug"]: c for c in api.get("/clients").json()}
+    assert rows["first-clinic"]["version_count"] == 1
+    assert rows["second-clinic"]["version_count"] == 2
+    assert rows["first-clinic"]["site_url"] != rows["second-clinic"]["site_url"]
