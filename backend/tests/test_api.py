@@ -434,3 +434,13 @@ def test_validate_prunes_blank_fields_and_reports_error_paths(api):
     result = api.get(f"/clients/{c['id']}/validate").json()
     assert result["valid"] is False
     assert all(e["path"].startswith("/") and e["message"] for e in result["errors"])
+
+
+def test_custom_domain_rejects_trailing_dot_and_overlong_names(api):
+    c = make(api)
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    long_name = ".".join(["a" * 60] * 5) + ".com"
+    for bad in ["clinic.example.com.", long_name, "a.b", "clinic..example.com"]:
+        assert api.put(url, json={"custom_domain": bad}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"

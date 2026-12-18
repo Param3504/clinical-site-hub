@@ -54,3 +54,4 @@
 2026-12-18: hardening: API test that validate ignores blank and null optional fields and reports missing sections with slash-prefixed error paths; backend tests 86 passing to 87 passing, no app code change.
 2026-12-18: hardening: publisher test that LocalFolderPublisher leaves no staging folder behind and re-publishing one slug does not touch another; backend tests 87 passing to 88 passing, no app code change.
 2026-12-18: hardening: images test that only src keys are decoded (href and other keys with data URLs are left alone) and a data URL without a MIME type is accepted; backend tests 88 passing to 89 passing, no app code change.
+2026-12-18: hardening: API test that custom domains with a trailing dot, empty labels, a single-character TLD or over 253 characters return 422 and keep the existing domain; backend tests 89 passing to 90 passing, no app code change.
