@@ -450,3 +450,16 @@ def test_slug_with_uppercase_padding_or_underscore_is_rejected_and_nothing_is_cr
     for slug in ("Param-Clinic", " param-clinic", "param-clinic ", "param_clinic", "param clinic"):
         assert api.post("/clients", json={"name": "Param Clinic", "slug": slug}).status_code == 422
     assert api.get("/clients").json() == []
+
+
+def test_saving_a_draft_after_publish_keeps_status_site_url_and_version_count(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "keep-state")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    before = api.get(f"/clients/{c['id']}").json()
+    assert api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Changed"}}).status_code == 200
+    after = api.get(f"/clients/{c['id']}").json()
+    assert after["status"] == before["status"] == "published"
+    assert after["site_url"] == before["site_url"]
+    assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1

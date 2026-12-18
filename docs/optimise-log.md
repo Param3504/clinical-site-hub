@@ -56,3 +56,4 @@
 2026-12-18: hardening: images test that only src keys are decoded (href and other keys with data URLs are left alone) and a data URL without a MIME type is accepted; backend tests 88 passing to 89 passing, no app code change.
 2026-12-18: hardening: API test that custom domains with a trailing dot, empty labels, a single-character TLD or over 253 characters return 422 and keep the existing domain; backend tests 89 passing to 90 passing, no app code change.
 2026-12-18: hardening: API test that uppercase, padded, underscore and spaced slugs are rejected with 422 and create no client; backend tests 90 passing to 91 passing, no app code change.
+2026-12-18: hardening: API test that saving a draft after publish keeps the client status, site URL and version count unchanged; backend tests 91 passing to 92 passing, no app code change.
