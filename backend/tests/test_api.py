@@ -479,3 +479,16 @@ def test_non_numeric_client_and_version_ids_return_422(api):
         assert api.get(path).status_code == 422
     assert api.post("/clients/abc/publish").status_code == 422
     assert api.put("/clients/abc/domain", json={"custom_domain": None}).status_code == 422
+
+
+def test_setting_domain_after_publish_keeps_status_site_url_and_version_count(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "domain-after")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    published = api.post(f"/clients/{c['id']}/publish").json()["client"]
+    updated = api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "clinic.example.com"}).json()
+    assert updated["custom_domain"] == "clinic.example.com"
+    assert updated["status"] == "published"
+    assert updated["site_url"] == published["site_url"]
+    assert updated["last_published_at"].rstrip("Z") == published["last_published_at"].rstrip("Z")
+    assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1

@@ -60,3 +60,4 @@
 2026-12-18: hardening: API test that a full draft with unicode text round-trips unchanged through PUT and GET draft; backend tests 92 passing to 93 passing, no app code change.
 2026-12-18: hardening: publisher test that get_publisher stays on the local folder when only GITHUB_OWNER is set or either value is blank; backend tests 93 passing to 94 passing, no app code change.
 2026-12-18: hardening: API test that non-numeric client and version ids return 422 on get, put and publish routes; backend tests 94 passing to 95 passing, no app code change.
+2026-12-18: hardening: API test that setting a custom domain after publish keeps status, site URL, publish time and version count; backend tests 95 passing to 96 passing, no app code change.
