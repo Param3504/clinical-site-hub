@@ -403,3 +403,10 @@ def test_every_reserved_slug_and_missing_fields_are_rejected(api):
     assert api.post("/clients", json={"slug": "ok-slug"}).status_code == 422
     assert api.post("/clients", json={}).status_code == 422
     assert api.get("/clients").json() == []
+
+
+def test_valid_slug_shapes_are_accepted(api):
+    for good in ("ab", "a1", "clinic-2", "9-to-5", "a" * 60):
+        response = api.post("/clients", json={"name": "Clinic", "slug": good})
+        assert response.status_code == 201, good
+        assert response.json()["slug"] == good

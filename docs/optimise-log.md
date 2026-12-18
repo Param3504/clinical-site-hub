@@ -41,3 +41,4 @@
 2026-12-17: hardening: API test that the version list exposes a site URL matching the client's after publish; backend tests 67 passing to 68 passing, no app code change.
 2026-12-17: hardening: API test that a brand name over 120 characters is truncated and a blank brand name keeps the client name; backend tests 68 passing to 69 passing, no app code change.
 2026-12-17: hardening: API test that every reserved slug and missing create fields return 422 and create no client; backend tests 69 passing to 70 passing, no app code change.
+2026-12-18: hardening: API test that valid slug shapes (two characters, digits, hyphenated, 60 characters) are accepted; backend tests 70 passing to 71 passing, no app code change.
