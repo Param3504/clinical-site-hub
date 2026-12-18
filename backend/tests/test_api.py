@@ -471,3 +471,11 @@ def test_saved_draft_round_trips_unchanged_including_unicode(api):
     c = make(api, "round-trip")
     assert api.put(f"/clients/{c['id']}/draft", json=sample).json()["data"] == sample
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == sample
+
+
+def test_non_numeric_client_and_version_ids_return_422(api):
+    c = make(api, "id-shapes")
+    for path in ("/clients/abc", "/clients/abc/draft", "/clients/abc/versions", f"/clients/{c['id']}/versions/latest"):
+        assert api.get(path).status_code == 422
+    assert api.post("/clients/abc/publish").status_code == 422
+    assert api.put("/clients/abc/domain", json={"custom_domain": None}).status_code == 422
