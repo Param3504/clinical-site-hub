@@ -63,3 +63,13 @@ def test_identical_images_share_one_asset_and_input_is_not_mutated():
     assert result["brand"]["logo"]["src"] == path
     assert [p["src"] for p in result["photos"]] == [path, path]
     assert clinic["brand"]["logo"]["src"] == url
+
+
+def test_extension_follows_image_content_not_declared_mime():
+    gif = b"GIF89a" + b"\x00" * 80
+    webp = b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 80
+    clinic = {k: {"src": v} for k, v in {"a": data_url(JPG, "image/png"), "b": data_url(gif, "image/jpeg"), "c": data_url(webp, "image/png")}.items()}
+    out, assets = extract_images(clinic)
+    paths = {k: out[k]["src"] for k in "abc"}
+    assert paths["a"].endswith(".jpg") and paths["b"].endswith(".gif") and paths["c"].endswith(".webp")
+    assert set(assets) == set(paths.values())
