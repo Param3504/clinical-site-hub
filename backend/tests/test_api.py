@@ -517,3 +517,20 @@ def test_client_responses_never_expose_draft_data(api):
     expected = {"id", "slug", "name", "status", "site_url", "last_published_at", "custom_domain", "created_at", "updated_at"}
     assert set(api.get(f"/clients/{c['id']}").json()) == expected
     assert set(api.get("/clients").json()[0]) == expected | {"version_count"}
+
+
+def test_second_publish_replaces_site_files_and_advances_last_published_time(api):
+    import os
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    first = api.post(f"/clients/{c['id']}/publish").json()["client"]
+    sample["brand"]["name"] = "Renamed Clinic"
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    second = api.post(f"/clients/{c['id']}/publish").json()["client"]
+    out = Path(os.environ["PUBLISHED_DIR"]) / "demo-meridian"
+    assert (out / "index.html").is_file()
+    assert "Renamed Clinic" in (out / "site.config.js").read_text(encoding="utf-8")
+    assert second["last_published_at"] >= first["last_published_at"]
+    assert second["site_url"] == first["site_url"]

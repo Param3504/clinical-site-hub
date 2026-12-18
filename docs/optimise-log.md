@@ -63,3 +63,4 @@
 2026-12-18: hardening: API test that setting a custom domain after publish keeps status, site URL, publish time and version count; backend tests 95 passing to 96 passing, no app code change.
 2026-12-18: hardening: API test that client get and list responses expose only the documented fields and never the draft; backend tests 96 passing to 97 passing, no app code change.
 2026-12-18: hardening: API test that the stored published version equals the pruned draft with blank, null and empty-object values removed; backend tests 97 passing to 98 passing, no app code change.
+2026-12-18: hardening: API test that a second publish replaces the site files with the edited draft, keeps the site URL and does not move last published time backwards; backend tests 98 passing to 99 passing, no app code change.
