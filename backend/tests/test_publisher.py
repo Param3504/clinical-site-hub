@@ -197,3 +197,11 @@ def test_github_rejected_ref_update_raises_and_skips_pages():
     assert "422" in str(raised.value)
     assert "secret-token" not in str(raised.value)
     assert not any(path.endswith("/pages") for _, path in fake.calls)
+
+
+@pytest.mark.parametrize("slug,path", [("Bad_Slug", "index.html"), ("-demo", "index.html"), ("demo", "../x"), ("demo", ".git/config"), ("demo", "/etc/x")])
+def test_github_rejects_bad_slug_or_path_before_any_request(slug, path):
+    fake = FakeGitHub()
+    with pytest.raises(PublishError):
+        make(fake).publish(slug, {path: b"x"})
+    assert fake.calls == []
