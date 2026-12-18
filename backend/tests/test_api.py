@@ -492,3 +492,12 @@ def test_setting_domain_after_publish_keeps_status_site_url_and_version_count(ap
     assert updated["site_url"] == published["site_url"]
     assert updated["last_published_at"].rstrip("Z") == published["last_published_at"].rstrip("Z")
     assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1
+
+
+def test_client_responses_never_expose_draft_data(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    expected = {"id", "slug", "name", "status", "site_url", "last_published_at", "custom_domain", "created_at", "updated_at"}
+    assert set(api.get(f"/clients/{c['id']}").json()) == expected
+    assert set(api.get("/clients").json()[0]) == expected | {"version_count"}
