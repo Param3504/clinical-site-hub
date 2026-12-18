@@ -181,3 +181,19 @@ def test_get_publisher_selects_by_env(monkeypatch, tmp_path):
     assert isinstance(get_publisher(), LocalFolderPublisher)
     monkeypatch.setenv("GITHUB_OWNER", "acme")
     assert isinstance(get_publisher(), GitHubPublisher)
+
+
+def test_github_rejected_ref_update_raises_and_skips_pages():
+    class Rejecting(FakeGitHub):
+        def __call__(self, request):
+            if request.method == "PATCH":
+                self.calls.append((request.method, request.url.path))
+                return httpx.Response(422, json={})
+            return super().__call__(request)
+
+    fake = Rejecting(repo_exists=True)
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "422" in str(raised.value)
+    assert "secret-token" not in str(raised.value)
+    assert not any(path.endswith("/pages") for _, path in fake.calls)

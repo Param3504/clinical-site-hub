@@ -46,3 +46,4 @@
 2026-12-18: hardening: auth test that the bearer scheme is case-insensitive and empty, padded or scheme-less tokens return 401; backend tests 72 passing to 73 passing, no app code change.
 2026-12-18: hardening: API test that a client can re-set its own domain (case-insensitive) and a whitespace-only value clears it; backend tests 73 passing to 74 passing, no app code change.
 2026-12-18: hardening: publisher test that a failed git tree creation raises PublishError without moving the branch or enabling Pages; backend tests 74 passing to 75 passing, no app code change.
+2026-12-18: hardening: publisher test that a rejected branch ref update raises PublishError without leaking the token and skips enabling Pages; backend tests 75 passing to 76 passing, no app code change.
