@@ -420,3 +420,17 @@ def test_same_client_can_reset_its_own_domain_and_blank_value_clears_it(api):
     assert again.status_code == 200 and again.json()["custom_domain"] == "reset.example.com"
     assert api.put(url, json={"custom_domain": "   "}).json()["custom_domain"] is None
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None
+
+
+def test_validate_prunes_blank_fields_and_reports_error_paths(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    sample["contact"]["whatsapp"] = ""
+    sample["contact"]["fax"] = None
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.get(f"/clients/{c['id']}/validate").json() == {"valid": True, "errors": []}
+    sample.pop("brand")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    result = api.get(f"/clients/{c['id']}/validate").json()
+    assert result["valid"] is False
+    assert all(e["path"].startswith("/") and e["message"] for e in result["errors"])

@@ -51,3 +51,4 @@
 2026-12-18: hardening: images tests that an image exactly at the per-image limit is accepted (one byte over rejected) and duplicate images count once toward the total limit; backend tests 78 passing to 80 passing, no app code change.
 2026-12-18: hardening: images test that a data URL holding valid base64 of non-image bytes is rejected as unsupported and whitespace inside the base64 payload is accepted; backend tests 80 passing to 81 passing, no app code change.
 2026-12-18: hardening: publisher test that GitHubPublisher rejects bad slugs and unsafe file paths before making any GitHub request; backend tests 81 passing to 86 passing, no app code change.
+2026-12-18: hardening: API test that validate ignores blank and null optional fields and reports missing sections with slash-prefixed error paths; backend tests 86 passing to 87 passing, no app code change.
