@@ -410,3 +410,13 @@ def test_valid_slug_shapes_are_accepted(api):
         response = api.post("/clients", json={"name": "Clinic", "slug": good})
         assert response.status_code == 201, good
         assert response.json()["slug"] == good
+
+
+def test_same_client_can_reset_its_own_domain_and_blank_value_clears_it(api):
+    c = make(api, "reset-domain")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "reset.example.com"}).status_code == 200
+    again = api.put(url, json={"custom_domain": "RESET.example.com"})
+    assert again.status_code == 200 and again.json()["custom_domain"] == "reset.example.com"
+    assert api.put(url, json={"custom_domain": "   "}).json()["custom_domain"] is None
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None

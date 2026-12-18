@@ -44,3 +44,4 @@
 2026-12-18: hardening: API test that valid slug shapes (two characters, digits, hyphenated, 60 characters) are accepted; backend tests 70 passing to 71 passing, no app code change.
 2026-12-18: hardening: test that asset file extensions follow the decoded image content (jpg, gif, webp) rather than the declared data-URL MIME type; backend tests 71 passing to 72 passing, no app code change.
 2026-12-18: hardening: auth test that the bearer scheme is case-insensitive and empty, padded or scheme-less tokens return 401; backend tests 72 passing to 73 passing, no app code change.
+2026-12-18: hardening: API test that a client can re-set its own domain (case-insensitive) and a whitespace-only value clears it; backend tests 73 passing to 74 passing, no app code change.
