@@ -183,6 +183,23 @@ def test_github_failed_tree_creation_never_moves_the_branch():
     assert not any(path.endswith("/pages") for _, path in fake.calls)
 
 
+def test_github_failed_commit_creation_never_moves_the_branch():
+    class Failing(FakeGitHub):
+        def __call__(self, request):
+            if request.method == "POST" and request.url.path.endswith("/git/commits"):
+                self.calls.append((request.method, request.url.path))
+                return httpx.Response(500, json={})
+            return super().__call__(request)
+
+    fake = Failing(repo_exists=True)
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "500" in str(raised.value)
+    assert "secret-token" not in str(raised.value)
+    assert not any(method in ("PATCH", "PUT") for method, _ in fake.calls)
+    assert not any(path.endswith("/pages") for _, path in fake.calls)
+
+
 def test_get_publisher_selects_by_env(monkeypatch, tmp_path):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GITHUB_OWNER", raising=False)

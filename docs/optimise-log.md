@@ -75,3 +75,4 @@
 2026-12-19: hardening: API test that an unpublished client lists no versions, version 1 is 404 and the client list shows count 0 with no site URL or publish time; backend tests 107 passing to 108 passing, no app code change.
 2026-12-19: hardening: API test that non-integer client and version ids return 422 and a valid id still works; backend tests 108 passing to 109 passing, no app code change.
 2026-12-19: hardening: API test that a rejected oversized draft keeps the stored draft and client name; backend tests 109 passing to 110 passing, no app code change.
+2026-12-19: hardening: publisher test that a failed git commit creation raises PublishError without leaking the token and never moves the branch or enables Pages; backend tests 110 passing to 111 passing, no app code change.
