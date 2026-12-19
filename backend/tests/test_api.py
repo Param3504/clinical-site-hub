@@ -555,3 +555,14 @@ def test_publishing_two_clients_keeps_sites_urls_and_versions_separate(api):
     assert rows["first-clinic"]["version_count"] == 1
     assert rows["second-clinic"]["version_count"] == 2
     assert rows["first-clinic"]["site_url"] != rows["second-clinic"]["site_url"]
+
+
+def test_publish_with_empty_draft_is_rejected_and_leaves_client_unpublished(api):
+    c = make(api)
+    response = api.post(f"/clients/{c['id']}/publish")
+    assert response.status_code == 422
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    after = api.get(f"/clients/{c['id']}").json()
+    assert after["status"] == "draft"
+    assert after["site_url"] is None
+    assert after["last_published_at"] is None

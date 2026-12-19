@@ -65,3 +65,4 @@
 2026-12-18: hardening: API test that the stored published version equals the pruned draft with blank, null and empty-object values removed; backend tests 97 passing to 98 passing, no app code change.
 2026-12-18: hardening: API test that a second publish replaces the site files with the edited draft, keeps the site URL and does not move last published time backwards; backend tests 98 passing to 99 passing, no app code change.
 2026-12-18: hardening: API test that publishing two clients keeps their site folders, site URLs and version counts separate; backend tests 99 passing to 100 passing, no app code change.
+2026-12-19: hardening: API test that publishing a client with an empty draft returns 422 and leaves status, site URL, last published time and versions untouched; backend tests 100 passing to 101 passing, no app code change.
