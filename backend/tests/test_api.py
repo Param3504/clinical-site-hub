@@ -587,3 +587,13 @@ def test_duplicate_slug_create_is_rejected_and_keeps_original_client(api):
     listed = api.get("/clients").json()
     assert [(c["id"], c["name"]) for c in listed] == [(first["id"], "Param Clinic")]
     assert api.post("/clients", json={"name": "Second", "slug": "second-clinic"}).status_code == 201
+
+
+def test_three_publishes_number_versions_in_order_and_list_counts_them(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    numbers = [api.post(f"/clients/{c['id']}/publish").json()["version"] for _ in range(3)]
+    assert numbers == [1, 2, 3]
+    assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [3, 2, 1]
+    assert api.get("/clients").json()[0]["version_count"] == 3
