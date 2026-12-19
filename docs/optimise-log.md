@@ -67,3 +67,4 @@
 2026-12-18: hardening: API test that publishing two clients keeps their site folders, site URLs and version counts separate; backend tests 99 passing to 100 passing, no app code change.
 2026-12-19: hardening: API test that publishing a client with an empty draft returns 422 and leaves status, site URL, last published time and versions untouched; backend tests 100 passing to 101 passing, no app code change.
 2026-12-19: hardening: API test that republishing an edited draft keeps the earlier version's data intact while the new version holds the edit; backend tests 101 passing to 102 passing, no app code change.
+2026-12-19: hardening: API test that a rejected duplicate-slug create leaves the original client unchanged and a different slug is still accepted; backend tests 102 passing to 103 passing, no app code change.

@@ -579,3 +579,11 @@ def test_republishing_an_edited_draft_keeps_earlier_version_data_intact(api):
     assert api.post(f"/clients/{c['id']}/publish").json()["version"] == 2
     assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
     assert api.get(f"/clients/{c['id']}/versions/2").json()["brand"]["name"] == "Renamed Clinic"
+
+
+def test_duplicate_slug_create_is_rejected_and_keeps_original_client(api):
+    first = make(api)
+    assert api.post("/clients", json={"name": "Impostor", "slug": "param-clinic"}).status_code == 409
+    listed = api.get("/clients").json()
+    assert [(c["id"], c["name"]) for c in listed] == [(first["id"], "Param Clinic")]
+    assert api.post("/clients", json={"name": "Second", "slug": "second-clinic"}).status_code == 201
