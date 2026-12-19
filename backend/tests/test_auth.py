@@ -75,3 +75,10 @@ def test_bearer_scheme_is_case_insensitive_and_empty_or_padded_tokens_fail(api):
         assert bare.get("/clients", headers={"Authorization": "Bearer"}).status_code == 401
         assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token "}).status_code == 401
         assert bare.get("/clients", headers={"Authorization": "test-admin-token"}).status_code == 401
+
+
+def test_token_with_non_ascii_or_longer_value_is_rejected_not_errored(api):
+    with TestClient(app) as bare:
+        for value in ("Bearer tökén", "Bearer " + "x" * 5000, "Bearer test-admin-token-extra"):
+            r = bare.get("/clients", headers={"Authorization": value.encode("latin-1", "ignore").decode("latin-1")})
+            assert r.status_code == 401
