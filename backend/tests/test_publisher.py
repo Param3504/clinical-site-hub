@@ -284,3 +284,13 @@ def test_github_failed_pages_enable_raises_without_leaking_token_after_the_commi
     assert "secret-token" not in str(raised.value)
     assert "500" in str(raised.value)
     assert ("PATCH", "/repos/acme/site-demo/git/refs/heads/main") in fake.calls
+
+
+def test_local_publisher_bad_path_keeps_existing_site_and_creates_no_staging(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("demo", {"index.html": b"old"})
+    with pytest.raises(PublishError):
+        pub.publish("demo", {"index.html": b"new", "../escape.txt": b"x"})
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"old"
+    assert [p.name for p in tmp_path.iterdir()] == ["demo"]
+    assert not (tmp_path.parent / "escape.txt").exists()

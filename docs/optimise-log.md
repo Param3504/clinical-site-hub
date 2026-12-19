@@ -81,3 +81,4 @@
 2026-12-19: hardening: draft size limit now also applies to chunked bodies without Content-Length (serialized size checked in save_draft, 413 and draft unchanged); backend tests 113 passing to 114 passing.
 2026-12-19: hardening: builder tests that missing node or a failing config script raises BuildError and that building leaves the input clinic unchanged; backend tests 114 passing to 116 passing, no app code change.
 2026-12-19: hardening: auth test that non-ASCII, very long and extended tokens return 401 instead of erroring; backend tests 116 passing to 117 passing, no app code change.
+2026-12-19: hardening: publisher test that a rejected bad path leaves the existing published site intact with no staging folder or escaped file; backend tests 117 passing to 118 passing, no app code change.
