@@ -632,3 +632,16 @@ def test_rejected_oversized_draft_keeps_stored_draft_and_name(api, monkeypatch):
     assert api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "y" * 500}}).status_code == 413
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept Name"}}
     assert api.get(f"/clients/{c['id']}").json()["name"] == "Kept Name"
+
+
+def test_validate_does_not_modify_the_stored_draft_or_publish_state(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    sample["contact"]["fax"] = None
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    before = api.get(f"/clients/{c['id']}/draft").json()
+    api.get(f"/clients/{c['id']}/validate")
+    assert api.get(f"/clients/{c['id']}/draft").json() == before
+    client = api.get(f"/clients/{c['id']}").json()
+    assert client["status"] == "draft" and client["site_url"] is None
+    assert api.get(f"/clients/{c['id']}/versions").json() == []

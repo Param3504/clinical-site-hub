@@ -77,3 +77,4 @@
 2026-12-19: hardening: API test that a rejected oversized draft keeps the stored draft and client name; backend tests 109 passing to 110 passing, no app code change.
 2026-12-19: hardening: publisher test that a failed git commit creation raises PublishError without leaking the token and never moves the branch or enables Pages; backend tests 110 passing to 111 passing, no app code change.
 2026-12-19: hardening: publisher test that a failed Pages enable (500) raises PublishError without leaking the token after the commit has been pushed; backend tests 111 passing to 112 passing, no app code change.
+2026-12-19: hardening: API test that GET validate is read-only and leaves the stored draft, status, site URL and versions unchanged; backend tests 112 passing to 113 passing, no app code change.
