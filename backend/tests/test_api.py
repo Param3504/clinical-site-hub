@@ -613,3 +613,11 @@ def test_unpublished_client_has_no_versions_and_zero_count(api):
     assert api.get(f"/clients/{c['id']}/versions/1").status_code == 404
     item = api.get("/clients").json()[0]
     assert item["version_count"] == 0 and item["site_url"] is None and item["last_published_at"] is None
+
+
+def test_non_integer_client_and_version_ids_return_422(api):
+    c = api.post("/clients", json={"name": "A Clinic", "slug": "a-clinic"}).json()
+    assert api.get("/clients/abc").status_code == 422
+    assert api.post("/clients/abc/publish").status_code == 422
+    assert api.get(f"/clients/{c['id']}/versions/x").status_code == 422
+    assert api.get(f"/clients/{c['id']}").status_code == 200
