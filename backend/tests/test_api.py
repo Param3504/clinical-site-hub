@@ -605,3 +605,11 @@ def test_draft_brand_name_renames_client_but_blank_name_does_not(api):
     assert api.get(f"/clients/{c['id']}").json()["name"] == "Renamed Clinic"
     api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "   "}})
     assert api.get(f"/clients/{c['id']}").json()["name"] == "Renamed Clinic"
+
+
+def test_unpublished_client_has_no_versions_and_zero_count(api):
+    c = make(api)
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    assert api.get(f"/clients/{c['id']}/versions/1").status_code == 404
+    item = api.get("/clients").json()[0]
+    assert item["version_count"] == 0 and item["site_url"] is None and item["last_published_at"] is None

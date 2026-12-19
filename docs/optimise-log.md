@@ -72,3 +72,4 @@
 2026-12-19: hardening: publisher test that a failed blob upload raises PublishError without leaking the token and creates no tree, commit, branch update or Pages call; backend tests 104 passing to 105 passing, no app code change.
 2026-12-19: hardening: publisher test that a rejected repo creation (403) raises PublishError without leaking the token, never falls back to the user endpoint and makes no git or Pages call; backend tests 105 passing to 106 passing, no app code change.
 2026-12-19: hardening: API test that a draft brand name renames the client (trimmed) and a blank brand name leaves it unchanged; backend tests 106 passing to 107 passing, no app code change.
+2026-12-19: hardening: API test that an unpublished client lists no versions, version 1 is 404 and the client list shows count 0 with no site URL or publish time; backend tests 107 passing to 108 passing, no app code change.
