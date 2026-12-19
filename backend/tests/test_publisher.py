@@ -242,3 +242,19 @@ def test_github_failed_blob_creation_creates_no_tree_commit_or_pages():
     assert "500" in str(raised.value) and "secret-token" not in str(raised.value)
     assert not any(path.endswith(("/git/trees", "/git/commits", "/pages")) for _, path in fake.calls)
     assert not any(method == "PATCH" for method, _ in fake.calls)
+
+
+def test_github_rejected_repo_creation_raises_and_pushes_nothing():
+    class Rejecting(FakeGitHub):
+        def __call__(self, request):
+            if request.method == "POST" and request.url.path == "/orgs/acme/repos":
+                self.calls.append((request.method, request.url.path))
+                return httpx.Response(403, json={"message": "forbidden"})
+            return super().__call__(request)
+
+    fake = Rejecting()
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "403" in str(raised.value) and "secret-token" not in str(raised.value)
+    assert not any("/git/" in path or path.endswith("/pages") for _, path in fake.calls)
+    assert ("POST", "/user/repos") not in fake.calls
