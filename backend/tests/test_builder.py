@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from app.builder import ROOT, TEMPLATE_FILES, build_site
+from app import builder
+from app.builder import ROOT, TEMPLATE_FILES, BuildError, build_site
 from app.validation import prune
 
 SAMPLE = ROOT / "clients" / "demo-meridian" / "clinic.json"
@@ -42,3 +43,20 @@ def test_output_matches_build_script(tmp_path):
     finally:
         shutil.rmtree(client_dir, ignore_errors=True)
         shutil.rmtree(out, ignore_errors=True)
+
+
+def test_missing_node_or_failing_script_raises_build_error(monkeypatch):
+    monkeypatch.setattr(builder.shutil, "which", lambda name: None)
+    with pytest.raises(BuildError, match="node is required"):
+        build_site(sample())
+    monkeypatch.undo()
+    monkeypatch.setattr(builder, "CONFIG_SCRIPT", ROOT / "scripts" / "does-not-exist.mjs")
+    with pytest.raises(BuildError, match="could not be generated"):
+        build_site(sample())
+
+
+def test_build_does_not_mutate_input():
+    clinic = sample()
+    before = json.dumps(clinic, sort_keys=True)
+    build_site(clinic)
+    assert json.dumps(clinic, sort_keys=True) == before

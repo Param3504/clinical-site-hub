@@ -79,3 +79,4 @@
 2026-12-19: hardening: publisher test that a failed Pages enable (500) raises PublishError without leaking the token after the commit has been pushed; backend tests 111 passing to 112 passing, no app code change.
 2026-12-19: hardening: API test that GET validate is read-only and leaves the stored draft, status, site URL and versions unchanged; backend tests 112 passing to 113 passing, no app code change.
 2026-12-19: hardening: draft size limit now also applies to chunked bodies without Content-Length (serialized size checked in save_draft, 413 and draft unchanged); backend tests 113 passing to 114 passing.
+2026-12-19: hardening: builder tests that missing node or a failing config script raises BuildError and that building leaves the input clinic unchanged; backend tests 114 passing to 116 passing, no app code change.
