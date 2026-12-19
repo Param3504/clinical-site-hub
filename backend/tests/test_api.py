@@ -597,3 +597,11 @@ def test_three_publishes_number_versions_in_order_and_list_counts_them(api):
     assert numbers == [1, 2, 3]
     assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [3, 2, 1]
     assert api.get("/clients").json()[0]["version_count"] == 3
+
+
+def test_draft_brand_name_renames_client_but_blank_name_does_not(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "  Renamed Clinic  "}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "Renamed Clinic"
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "   "}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "Renamed Clinic"
