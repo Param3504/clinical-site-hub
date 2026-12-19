@@ -645,3 +645,15 @@ def test_validate_does_not_modify_the_stored_draft_or_publish_state(api):
     client = api.get(f"/clients/{c['id']}").json()
     assert client["status"] == "draft" and client["site_url"] is None
     assert api.get(f"/clients/{c['id']}/versions").json() == []
+
+
+def test_chunked_oversized_draft_without_content_length_is_rejected(api, monkeypatch):
+    from app import config
+
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Kept Name"}})
+    monkeypatch.setattr(config, "MAX_DRAFT_BYTES", 100)
+    body = json.dumps({"brand": {"name": "y" * 500}}).encode()
+    r = api.put(f"/clients/{c['id']}/draft", content=iter([body[:50], body[50:]]), headers={"Content-Type": "application/json"})
+    assert r.status_code == 413
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept Name"}}

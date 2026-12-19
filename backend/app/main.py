@@ -1,3 +1,4 @@
+import json
 import os
 from contextlib import asynccontextmanager
 from typing import Any
@@ -96,6 +97,8 @@ def read_draft(client: Client = Depends(get_client)) -> dict:
 
 @admin.put("/clients/{client_id}/draft", response_model=DraftOut)
 def save_draft(data: dict[str, Any] = Body(...), _: None = Depends(limit_draft_size), client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
+    if len(json.dumps(data, ensure_ascii=False).encode()) > config.MAX_DRAFT_BYTES:
+        raise HTTPException(413, "Draft is too large")
     client.draft = data
     brand = data.get("brand") if isinstance(data, dict) else None
     if isinstance(brand, dict) and isinstance(brand.get("name"), str) and brand["name"].strip():
