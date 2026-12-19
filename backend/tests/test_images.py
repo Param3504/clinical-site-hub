@@ -135,3 +135,10 @@ def test_webp_and_gif_are_decoded_and_empty_payload_is_rejected():
     assert set(assets.values()) == {webp, gif}
     with pytest.raises(ImageError):
         extract_images({"a": {"src": "data:image/png;base64,"}})
+
+
+def test_non_string_src_and_short_base64_strings_are_left_untouched():
+    clinic = {"a": {"src": 5}, "b": {"src": None}, "c": {"src": ["x"]}, "d": {"src": "iVBORw0KGgo="}}
+    result, assets = extract_images(clinic)
+    assert result == clinic
+    assert assets == {}
