@@ -621,3 +621,14 @@ def test_non_integer_client_and_version_ids_return_422(api):
     assert api.post("/clients/abc/publish").status_code == 422
     assert api.get(f"/clients/{c['id']}/versions/x").status_code == 422
     assert api.get(f"/clients/{c['id']}").status_code == 200
+
+
+def test_rejected_oversized_draft_keeps_stored_draft_and_name(api, monkeypatch):
+    from app import config
+
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Kept Name"}})
+    monkeypatch.setattr(config, "MAX_DRAFT_BYTES", 100)
+    assert api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "y" * 500}}).status_code == 413
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept Name"}}
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "Kept Name"
