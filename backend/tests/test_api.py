@@ -566,3 +566,16 @@ def test_publish_with_empty_draft_is_rejected_and_leaves_client_unpublished(api)
     assert after["status"] == "draft"
     assert after["site_url"] is None
     assert after["last_published_at"] is None
+
+
+def test_republishing_an_edited_draft_keeps_earlier_version_data_intact(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    edited = json.loads(json.dumps(sample))
+    edited["brand"]["name"] = "Renamed Clinic"
+    api.put(f"/clients/{c['id']}/draft", json=edited)
+    assert api.post(f"/clients/{c['id']}/publish").json()["version"] == 2
+    assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
+    assert api.get(f"/clients/{c['id']}/versions/2").json()["brand"]["name"] == "Renamed Clinic"
