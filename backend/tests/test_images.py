@@ -116,3 +116,12 @@ def test_only_src_keys_are_decoded_and_mime_free_data_url_is_accepted():
     assert list(assets.values()) == [PNG]
     assert out["a"]["src"] in assets
     assert out["b"] == clinic["b"]
+
+
+def test_invalid_base64_data_url_is_rejected_and_bare_non_image_base64_is_left_alone():
+    with pytest.raises(ImageError):
+        extract_images({"logo": {"src": "data:image/png;base64,@@@@not-base64@@@@"}})
+    text = base64.b64encode(b"plain text that is not an image " * 4).decode()
+    out, assets = extract_images({"logo": {"src": text}})
+    assert out["logo"]["src"] == text
+    assert assets == {}
