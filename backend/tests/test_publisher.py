@@ -294,3 +294,14 @@ def test_local_publisher_bad_path_keeps_existing_site_and_creates_no_staging(tmp
     assert (tmp_path / "demo" / "index.html").read_bytes() == b"old"
     assert [p.name for p in tmp_path.iterdir()] == ["demo"]
     assert not (tmp_path.parent / "escape.txt").exists()
+
+
+def test_github_pages_url_uses_lowercased_owner():
+    fake = FakeGitHub(repo_exists=True)
+
+    def lowered(request: httpx.Request) -> httpx.Response:
+        return fake(httpx.Request(request.method, str(request.url).replace("/Acme/", "/acme/"), headers=request.headers, content=request.content))
+
+    http = httpx.Client(transport=httpx.MockTransport(lowered))
+    result = GitHubPublisher("secret-token", "Acme", http).publish("demo", FILES)
+    assert result.url == "https://acme.github.io/site-demo/"

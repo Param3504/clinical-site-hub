@@ -84,3 +84,4 @@
 2026-12-19: hardening: publisher test that a rejected bad path leaves the existing published site intact with no staging folder or escaped file; backend tests 117 passing to 118 passing, no app code change.
 2026-12-19: hardening: API test that null and non-string client name or slug return 422 and create nothing; backend tests 118 passing to 119 passing, no app code change.
 2026-12-19: hardening: auth test that the bearer scheme is case-insensitive and empty, truncated or extended tokens return 401; backend tests 119 passing to 120 passing, no app code change.
+2026-12-19: hardening: publisher test that the GitHub Pages URL uses a lowercased owner even when GITHUB_OWNER has capitals; backend tests 120 passing to 121 passing, no app code change.
