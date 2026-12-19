@@ -664,3 +664,12 @@ def test_create_client_rejects_non_string_and_null_fields(api):
     assert api.post("/clients", json={"name": "Okay", "slug": 123}).status_code == 422
     assert api.post("/clients", json={"name": ["Okay"], "slug": "ok-slug"}).status_code == 422
     assert api.get("/clients").json() == []
+
+
+def test_custom_domain_rejects_ip_wildcard_numeric_tld_and_non_string_values(api):
+    c = make(api)
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    for bad in ["192.168.0.1", "*.example.com", "clinic.example.123", "clinic.example.com:8080", "cli nic.example.com", 123, ["a.example.com"]]:
+        assert api.put(url, json={"custom_domain": bad}).status_code == 422, bad
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
