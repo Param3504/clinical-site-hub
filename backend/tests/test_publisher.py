@@ -275,3 +275,12 @@ def test_github_rejected_repo_creation_raises_and_pushes_nothing():
     assert "403" in str(raised.value) and "secret-token" not in str(raised.value)
     assert not any("/git/" in path or path.endswith("/pages") for _, path in fake.calls)
     assert ("POST", "/user/repos") not in fake.calls
+
+
+def test_github_failed_pages_enable_raises_without_leaking_token_after_the_commit():
+    fake = FakeGitHub(pages_status=500)
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "secret-token" not in str(raised.value)
+    assert "500" in str(raised.value)
+    assert ("PATCH", "/repos/acme/site-demo/git/refs/heads/main") in fake.calls
