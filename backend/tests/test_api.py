@@ -657,3 +657,10 @@ def test_chunked_oversized_draft_without_content_length_is_rejected(api, monkeyp
     r = api.put(f"/clients/{c['id']}/draft", content=iter([body[:50], body[50:]]), headers={"Content-Type": "application/json"})
     assert r.status_code == 413
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept Name"}}
+
+
+def test_create_client_rejects_non_string_and_null_fields(api):
+    assert api.post("/clients", json={"name": None, "slug": "ok-slug"}).status_code == 422
+    assert api.post("/clients", json={"name": "Okay", "slug": 123}).status_code == 422
+    assert api.post("/clients", json={"name": ["Okay"], "slug": "ok-slug"}).status_code == 422
+    assert api.get("/clients").json() == []

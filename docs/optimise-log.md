@@ -82,3 +82,4 @@
 2026-12-19: hardening: builder tests that missing node or a failing config script raises BuildError and that building leaves the input clinic unchanged; backend tests 114 passing to 116 passing, no app code change.
 2026-12-19: hardening: auth test that non-ASCII, very long and extended tokens return 401 instead of erroring; backend tests 116 passing to 117 passing, no app code change.
 2026-12-19: hardening: publisher test that a rejected bad path leaves the existing published site intact with no staging folder or escaped file; backend tests 117 passing to 118 passing, no app code change.
+2026-12-19: hardening: API test that null and non-string client name or slug return 422 and create nothing; backend tests 118 passing to 119 passing, no app code change.
