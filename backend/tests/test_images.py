@@ -125,3 +125,13 @@ def test_invalid_base64_data_url_is_rejected_and_bare_non_image_base64_is_left_a
     out, assets = extract_images({"logo": {"src": text}})
     assert out["logo"]["src"] == text
     assert assets == {}
+
+
+def test_webp_and_gif_are_decoded_and_empty_payload_is_rejected():
+    webp = b"RIFF" + b"\x00\x00\x00\x00" + b"WEBP" + b"\x00" * 40
+    gif = b"GIF89a" + b"\x00" * 40
+    out, assets = extract_images({"a": {"src": data_url(webp, "image/webp")}, "b": {"src": data_url(gif, "image/gif")}})
+    assert out["a"]["src"].endswith(".webp") and out["b"]["src"].endswith(".gif")
+    assert set(assets.values()) == {webp, gif}
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": "data:image/png;base64,"}})

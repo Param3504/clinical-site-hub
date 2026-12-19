@@ -87,3 +87,4 @@
 2026-12-19: hardening: publisher test that the GitHub Pages URL uses a lowercased owner even when GITHUB_OWNER has capitals; backend tests 120 passing to 121 passing, no app code change.
 2026-12-19: hardening: API test that IP addresses, wildcards, numeric TLDs, ports, spaces and non-string values are rejected as custom domains and the existing domain is kept; backend tests 121 passing to 122 passing, no app code change.
 2026-12-19: hardening: images test that a data URL with invalid base64 is rejected and a bare base64 string that is not an image is left untouched; backend tests 122 passing to 123 passing, no app code change.
+2026-12-19: hardening: images test that WebP and GIF data URLs decode with the right extension and an empty data URL payload is rejected; backend tests 123 passing to 124 passing, no app code change.
