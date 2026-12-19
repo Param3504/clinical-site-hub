@@ -69,3 +69,4 @@
 2026-12-19: hardening: API test that republishing an edited draft keeps the earlier version's data intact while the new version holds the edit; backend tests 101 passing to 102 passing, no app code change.
 2026-12-19: hardening: API test that a rejected duplicate-slug create leaves the original client unchanged and a different slug is still accepted; backend tests 102 passing to 103 passing, no app code change.
 2026-12-19: hardening: API test that three publishes number versions 1 to 3, the version list shows newest first and the client list reports a count of 3; backend tests 103 passing to 104 passing, no app code change.
+2026-12-19: hardening: publisher test that a failed blob upload raises PublishError without leaking the token and creates no tree, commit, branch update or Pages call; backend tests 104 passing to 105 passing, no app code change.

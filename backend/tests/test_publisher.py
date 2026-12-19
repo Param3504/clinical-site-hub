@@ -226,3 +226,19 @@ def test_get_publisher_stays_local_when_only_owner_or_blank_values_are_set(monke
     monkeypatch.setenv("GITHUB_TOKEN", "t")
     monkeypatch.setenv("GITHUB_OWNER", "")
     assert isinstance(get_publisher(), LocalFolderPublisher)
+
+
+def test_github_failed_blob_creation_creates_no_tree_commit_or_pages():
+    class Failing(FakeGitHub):
+        def __call__(self, request):
+            if request.url.path.endswith("/git/blobs"):
+                self.calls.append((request.method, request.url.path))
+                return httpx.Response(500, json={})
+            return super().__call__(request)
+
+    fake = Failing(repo_exists=True)
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "500" in str(raised.value) and "secret-token" not in str(raised.value)
+    assert not any(path.endswith(("/git/trees", "/git/commits", "/pages")) for _, path in fake.calls)
+    assert not any(method == "PATCH" for method, _ in fake.calls)
