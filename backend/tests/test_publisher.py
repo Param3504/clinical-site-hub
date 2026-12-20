@@ -320,3 +320,13 @@ def test_github_missing_branch_ref_raises_without_leaking_token_and_uploads_noth
         make(fake).publish("demo", FILES)
     assert "404" in str(raised.value) and "secret-token" not in str(raised.value)
     assert not any(path.endswith(("/git/blobs", "/git/trees", "/git/commits", "/pages")) for _, path in fake.calls)
+
+
+def test_github_tree_entries_are_regular_blobs_mapped_to_their_own_content():
+    fake = FakeGitHub(repo_exists=True)
+    make(fake).publish("demo", FILES)
+    assert all(entry["mode"] == "100644" and entry["type"] == "blob" for entry in fake.tree)
+    by_path = {entry["path"]: entry["sha"] for entry in fake.tree}
+    assert len(set(by_path.values())) == len(FILES)
+    for path, content in FILES.items():
+        assert fake.blobs[int(by_path[path].removeprefix("blob")) - 1] == content

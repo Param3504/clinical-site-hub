@@ -91,3 +91,4 @@
 2026-12-19: hardening: images test that non-string src values and short base64 strings are left untouched; backend tests 124 passing to 125 passing, no app code change.
 2026-12-20: hardening: publisher test that a missing main branch ref raises PublishError without leaking the token and uploads no blobs, tree, commit or Pages call; backend tests 125 passing to 126 passing, no app code change.
 2026-12-20: hardening: images test that a clinic without images is returned as an equal copy with no assets and deeply nested src values are decoded; backend tests 126 passing to 127 passing, no app code change.
+2026-12-20: hardening: publisher test that git tree entries are regular blobs (mode 100644) mapped to the matching file content; backend tests 127 passing to 128 passing, no app code change.
