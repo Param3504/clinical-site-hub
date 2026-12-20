@@ -735,3 +735,12 @@ def test_publish_with_undecodable_image_returns_422_and_changes_nothing(api):
     after = api.get(f"/clients/{c['id']}").json()
     assert after["status"] == "draft" and after["site_url"] is None and after["last_published_at"] is None
     assert not (Path(os.environ["PUBLISHED_DIR"]) / "bad-image-clinic").exists()
+
+
+def test_domain_conflict_is_detected_case_insensitively_and_leaves_other_client_alone(api):
+    a = make(api, "first-clinic")
+    b = make(api, "second-clinic")
+    assert api.put(f"/clients/{a['id']}/domain", json={"custom_domain": "clinic.example.com"}).status_code == 200
+    assert api.put(f"/clients/{b['id']}/domain", json={"custom_domain": "  Clinic.Example.COM "}).status_code == 409
+    assert api.get(f"/clients/{b['id']}").json()["custom_domain"] is None
+    assert api.get(f"/clients/{a['id']}").json()["custom_domain"] == "clinic.example.com"
