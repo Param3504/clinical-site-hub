@@ -111,3 +111,4 @@
 2026-12-20: hardening: images test that asset paths are stable across runs and distinct per image with the right extensions; backend tests 151 passing to 152 passing, no app code change.
 2026-12-20: hardening: API test that a custom domain already used by another client is rejected with 409 regardless of case and padding, leaving both clients' domains unchanged; backend tests 152 passing to 153 passing, no app code change.
 2026-12-20: hardening: publisher test that every GitHub request carries the Accept and API version headers; backend tests 153 passing to 154 passing, no app code change.
+2026-12-20: hardening: images test that a data URL with extra parameters before ;base64 is decoded into an asset; backend tests 154 passing to 155 passing, no app code change.

@@ -164,3 +164,11 @@ def test_asset_paths_are_stable_across_runs_and_distinct_for_different_images():
     assert first["a"]["src"] != first["b"]["src"]
     assert first["a"]["src"].endswith(".png") and first["b"]["src"].endswith(".jpg")
     assert len(assets_first) == 2
+
+
+def test_data_url_with_extra_parameters_before_base64_is_decoded():
+    payload = base64.b64encode(PNG).decode()
+    clinic = {"logo": {"src": f"data:image/png;name=a.png;charset=utf-8;base64,{payload}"}}
+    out, assets = extract_images(clinic)
+    assert list(assets.values()) == [PNG]
+    assert out["logo"]["src"] in assets
