@@ -52,6 +52,13 @@ def test_local_publisher_rejects_bad_paths(tmp_path, path):
         LocalFolderPublisher(tmp_path).publish("demo", {path: b"x"})
 
 
+@pytest.mark.parametrize("path", ["a//b", "a/./b", "a/", "assets/\x00x.png"])
+def test_local_publisher_rejects_empty_dot_and_nul_path_segments(tmp_path, path):
+    with pytest.raises(PublishError):
+        LocalFolderPublisher(tmp_path).publish("demo", {"index.html": b"ok", path: b"x"})
+    assert not (tmp_path / "demo").exists()
+
+
 @pytest.mark.parametrize("slug", ["../demo", "Demo", "a/b", "", "-a"])
 def test_rejects_bad_slug(tmp_path, slug):
     with pytest.raises(PublishError):

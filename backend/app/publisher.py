@@ -36,7 +36,16 @@ def check_slug(slug: str) -> None:
 
 def check_path(path: str) -> None:
     pure = PurePosixPath(path)
-    if not path or pure.is_absolute() or ".." in pure.parts or "\\" in path or path.startswith("."):
+    segments = path.split("/")
+    if (
+        not path
+        or pure.is_absolute()
+        or ".." in pure.parts
+        or "\\" in path
+        or "\x00" in path
+        or path.startswith(".")
+        or any(segment in ("", ".") for segment in segments)
+    ):
         raise PublishError("Invalid file path in site output")
 
 
