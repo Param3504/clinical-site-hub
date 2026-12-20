@@ -330,3 +330,10 @@ def test_github_tree_entries_are_regular_blobs_mapped_to_their_own_content():
     assert len(set(by_path.values())) == len(FILES)
     for path, content in FILES.items():
         assert fake.blobs[int(by_path[path].removeprefix("blob")) - 1] == content
+
+
+def test_local_publisher_preserves_binary_and_empty_files_byte_for_byte(tmp_path):
+    binary = bytes(range(256)) * 4
+    LocalFolderPublisher(tmp_path).publish("demo", {"assets/a/b/photo.bin": binary, "empty.txt": b""})
+    assert (tmp_path / "demo" / "assets" / "a" / "b" / "photo.bin").read_bytes() == binary
+    assert (tmp_path / "demo" / "empty.txt").read_bytes() == b""
