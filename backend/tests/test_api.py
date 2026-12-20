@@ -705,3 +705,19 @@ def test_validate_reports_wrong_typed_values_with_sorted_paths_instead_of_failin
     assert "/brand" in paths
     assert paths == sorted(paths, key=lambda p: p.split("/")[1:])
     assert api.post(f"/clients/{c['id']}/publish").status_code == 422
+
+
+def test_publish_with_undecodable_image_returns_422_and_changes_nothing(api):
+    from pathlib import Path
+    import os
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["logo"] = "data:image/png;base64,!!!notbase64!!!"
+    c = make(api, "bad-image-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    response = api.post(f"/clients/{c['id']}/publish")
+    assert response.status_code == 422
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    after = api.get(f"/clients/{c['id']}").json()
+    assert after["status"] == "draft" and after["site_url"] is None and after["last_published_at"] is None
+    assert not (Path(os.environ["PUBLISHED_DIR"]) / "bad-image-clinic").exists()
