@@ -337,3 +337,18 @@ def test_local_publisher_preserves_binary_and_empty_files_byte_for_byte(tmp_path
     LocalFolderPublisher(tmp_path).publish("demo", {"assets/a/b/photo.bin": binary, "empty.txt": b""})
     assert (tmp_path / "demo" / "assets" / "a" / "b" / "photo.bin").read_bytes() == binary
     assert (tmp_path / "demo" / "empty.txt").read_bytes() == b""
+
+
+def test_github_unexpected_repo_lookup_status_raises_and_creates_nothing():
+    class Denied(FakeGitHub):
+        def __call__(self, request):
+            if request.method == "GET" and request.url.path == "/repos/acme/site-demo":
+                self.calls.append((request.method, request.url.path))
+                return httpx.Response(403, json={"message": "forbidden"})
+            return super().__call__(request)
+
+    fake = Denied()
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "403" in str(raised.value) and "secret-token" not in str(raised.value)
+    assert fake.calls == [("GET", "/repos/acme/site-demo")]

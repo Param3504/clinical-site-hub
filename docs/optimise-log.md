@@ -95,3 +95,4 @@
 2026-12-20: hardening: API test that version 0 and negative version numbers return 404 while version 1 stays readable; backend tests 128 passing to 129 passing, no app code change.
 2026-12-20: hardening: auth test that a blank ADMIN_TOKEN returns 503 on every /clients route even with a blank bearer value while /health stays open; backend tests 129 passing to 130 passing, no app code change.
 2026-12-20: hardening: publisher test that the local publisher keeps binary and empty files byte for byte in nested asset folders; backend tests 130 passing to 131 passing, no app code change.
+2026-12-20: hardening: publisher test that an unexpected repo lookup status (403) raises without leaking the token and makes no repo, git or Pages request; backend tests 131 passing to 132 passing, no app code change.
