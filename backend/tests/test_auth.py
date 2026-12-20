@@ -23,6 +23,14 @@ def test_unconfigured_token_blocks_everything(api, monkeypatch):
     assert api.get("/health").status_code == 200
 
 
+def test_blank_token_config_blocks_everything_even_with_blank_bearer(api, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "")
+    assert api.get("/clients").status_code == 503
+    assert api.get("/clients", headers={"Authorization": "Bearer "}).status_code == 503
+    assert api.post("/clients", json={"name": "A Clinic", "slug": "a-clinic"}).status_code == 503
+    assert api.get("/health").status_code == 200
+
+
 def test_cors_only_for_configured_origins(monkeypatch):
     from fastapi import FastAPI
 
