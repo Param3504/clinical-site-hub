@@ -172,3 +172,10 @@ def test_data_url_with_extra_parameters_before_base64_is_decoded():
     out, assets = extract_images(clinic)
     assert list(assets.values()) == [PNG]
     assert out["logo"]["src"] in assets
+
+
+def test_http_and_relative_src_values_are_left_untouched_with_no_assets():
+    clinic = {"brand": {"logo": {"src": "https://example.com/logo.png"}}, "gallery": [{"src": "assets/existing.png"}, {"src": "images/a.jpg"}]}
+    out, assets = extract_images(clinic)
+    assert out == clinic
+    assert assets == {}
