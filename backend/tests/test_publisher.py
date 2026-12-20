@@ -305,3 +305,18 @@ def test_github_pages_url_uses_lowercased_owner():
     http = httpx.Client(transport=httpx.MockTransport(lowered))
     result = GitHubPublisher("secret-token", "Acme", http).publish("demo", FILES)
     assert result.url == "https://acme.github.io/site-demo/"
+
+
+def test_github_missing_branch_ref_raises_without_leaking_token_and_uploads_nothing():
+    class NoRef(FakeGitHub):
+        def __call__(self, request):
+            if request.url.path.endswith("/git/ref/heads/main"):
+                self.calls.append((request.method, request.url.path))
+                return httpx.Response(404, json={"message": "Not Found"})
+            return super().__call__(request)
+
+    fake = NoRef(repo_exists=True)
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "404" in str(raised.value) and "secret-token" not in str(raised.value)
+    assert not any(path.endswith(("/git/blobs", "/git/trees", "/git/commits", "/pages")) for _, path in fake.calls)

@@ -89,3 +89,4 @@
 2026-12-19: hardening: images test that a data URL with invalid base64 is rejected and a bare base64 string that is not an image is left untouched; backend tests 122 passing to 123 passing, no app code change.
 2026-12-19: hardening: images test that WebP and GIF data URLs decode with the right extension and an empty data URL payload is rejected; backend tests 123 passing to 124 passing, no app code change.
 2026-12-19: hardening: images test that non-string src values and short base64 strings are left untouched; backend tests 124 passing to 125 passing, no app code change.
+2026-12-20: hardening: publisher test that a missing main branch ref raises PublishError without leaking the token and uploads no blobs, tree, commit or Pages call; backend tests 125 passing to 126 passing, no app code change.
