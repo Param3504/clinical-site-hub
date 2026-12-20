@@ -673,3 +673,13 @@ def test_custom_domain_rejects_ip_wildcard_numeric_tld_and_non_string_values(api
     for bad in ["192.168.0.1", "*.example.com", "clinic.example.123", "clinic.example.com:8080", "cli nic.example.com", 123, ["a.example.com"]]:
         assert api.put(url, json={"custom_domain": bad}).status_code == 422, bad
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_zero_and_negative_version_numbers_return_404_for_a_published_client(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    for number in (0, -1):
+        assert api.get(f"/clients/{c['id']}/versions/{number}").status_code == 404
+    assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
