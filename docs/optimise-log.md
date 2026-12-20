@@ -104,3 +104,4 @@
 2026-12-20: hardening: auth test that a rejected write returns the Bearer challenge header and leaves the draft and publish state unchanged; backend tests 144 passing to 145 passing, no app code change.
 2026-12-20: hardening: builder test that quotes, backslashes, </script> and U+2028 in brand text survive as valid data in site.config.js; backend tests 145 passing to 146 passing, no app code change.
 2026-12-20: hardening: API test that DELETE and PUT on a client, GET on publish and POST on draft return 405 and leave the client list unchanged; backend tests 146 passing to 147 passing, no app code change.
+2026-12-20: hardening: API test that wrong-typed draft values (string brand, object doctors) validate with 200, sorted error paths and block publish with 422; backend tests 147 passing to 148 passing, no app code change.

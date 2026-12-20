@@ -692,3 +692,16 @@ def test_unsupported_methods_return_405_and_change_nothing(api):
     assert api.get(f"/clients/{c['id']}/publish").status_code == 405
     assert api.post(f"/clients/{c['id']}/draft", json={}).status_code == 405
     assert [x["slug"] for x in api.get("/clients").json()] == ["param-clinic"]
+
+
+def test_validate_reports_wrong_typed_values_with_sorted_paths_instead_of_failing(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": "not an object", "doctors": {"a": 1}})
+    response = api.get(f"/clients/{c['id']}/validate")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["valid"] is False
+    paths = [e["path"] for e in body["errors"]]
+    assert "/brand" in paths
+    assert paths == sorted(paths, key=lambda p: p.split("/")[1:])
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 422
