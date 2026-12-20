@@ -388,3 +388,16 @@ def test_local_publisher_accepts_cname_and_dotted_nested_asset_names(tmp_path):
     LocalFolderPublisher(tmp_path).publish("demo", files)
     for path, content in files.items():
         assert (tmp_path / "demo" / path).read_bytes() == content
+
+
+def test_github_requests_send_api_version_and_accept_headers():
+    seen = []
+    fake = FakeGitHub()
+
+    def spy(request):
+        seen.append((request.headers["accept"], request.headers["x-github-api-version"]))
+        return fake(request)
+
+    make(spy).publish("demo", FILES)
+    assert seen
+    assert set(seen) == {("application/vnd.github+json", "2022-11-28")}
