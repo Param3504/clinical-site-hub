@@ -99,3 +99,4 @@
 2026-12-20: hardening: both publishers reject an empty file set with PublishError (previously the local publisher would wipe an existing site); backend tests 132 passing to 134 passing.
 2026-12-20: hardening: unit tests for prune (keeps 0, false and whitespace, drops null, blank and emptied objects recursively, cleans list items, does not mutate input); backend tests 134 passing to 138 passing, no app code change.
 2026-12-20: hardening: site file paths with empty, dot or NUL segments (a//b, a/./b, trailing slash) are rejected by both publishers before any write or GitHub request; backend tests 138 passing to 142 passing.
+2026-12-20: hardening: publisher test that the local publisher accepts CNAME and dotted nested asset names while still rejecting unsafe paths; backend tests 142 passing to 143 passing, no app code change.

@@ -381,3 +381,10 @@ def test_github_rejects_empty_file_set_before_any_request():
     with pytest.raises(PublishError):
         pub.publish("demo", {})
     assert calls == []
+
+
+def test_local_publisher_accepts_cname_and_dotted_nested_asset_names(tmp_path):
+    files = {"index.html": b"ok", "CNAME": b"clinic.example.com\n", "assets/a.b.c.png": b"x", "assets/deep/img-1_v2.webp": b"y"}
+    LocalFolderPublisher(tmp_path).publish("demo", files)
+    for path, content in files.items():
+        assert (tmp_path / "demo" / path).read_bytes() == content
