@@ -108,3 +108,4 @@
 2026-12-20: hardening: API test that publishing a draft with an undecodable image returns 422 and leaves versions, status, site URL, last published time and the output folder unchanged; backend tests 148 passing to 149 passing, no app code change.
 2026-12-20: hardening: API test that publishing an embedded image leaves the stored draft and the version data holding the original data URL; backend tests 149 passing to 150 passing, no app code change.
 2026-12-20: hardening: unit test that problems() returns slash-prefixed sorted paths with messages for an empty or wrong-typed clinic; backend tests 150 passing to 151 passing, no app code change.
+2026-12-20: hardening: images test that asset paths are stable across runs and distinct per image with the right extensions; backend tests 151 passing to 152 passing, no app code change.

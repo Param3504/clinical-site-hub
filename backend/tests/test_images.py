@@ -153,3 +153,14 @@ def test_clinic_without_images_and_deeply_nested_images_are_handled():
     out, assets = extract_images(nested)
     path = out["a"][0]["b"]["c"][0]["d"]["src"]
     assert assets == {path: PNG}
+
+
+def test_asset_paths_are_stable_across_runs_and_distinct_for_different_images():
+    clinic = {"a": {"src": data_url(PNG)}, "b": {"src": data_url(JPG, "image/jpeg")}}
+    first, assets_first = extract_images(clinic)
+    second, assets_second = extract_images(clinic)
+    assert first == second
+    assert assets_first == assets_second
+    assert first["a"]["src"] != first["b"]["src"]
+    assert first["a"]["src"].endswith(".png") and first["b"]["src"].endswith(".jpg")
+    assert len(assets_first) == 2
