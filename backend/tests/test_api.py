@@ -307,6 +307,20 @@ def test_publish_decodes_embedded_image_into_assets_and_removes_data_url(api):
     assert f"assets/{assets[0].name}" in (out / "site.config.js").read_text(encoding="utf-8")
 
 
+def test_publish_keeps_embedded_image_in_stored_draft_and_version(api):
+    import base64
+
+    raw = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    data_url = "data:image/png;base64," + base64.b64encode(raw).decode()
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["logo"] = {"src": data_url, "alt": "Logo"}
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["logo"]["src"] == data_url
+    assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["logo"]["src"] == data_url
+
+
 def test_build_failure_returns_500_and_creates_no_version(api, monkeypatch):
     from app import main
     from app.builder import BuildError
