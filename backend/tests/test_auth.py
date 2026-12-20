@@ -99,3 +99,14 @@ def test_scheme_is_case_insensitive_and_empty_or_partial_tokens_are_rejected(api
         assert bare.get("/clients", headers={"Authorization": "Bearer "}).status_code == 401
         assert bare.get("/clients", headers={"Authorization": "Bearer test-admin"}).status_code == 401
         assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token-extra"}).status_code == 401
+
+
+def test_rejected_requests_carry_challenge_header_and_change_nothing(api):
+    created = api.post("/clients", json={"name": "A Clinic", "slug": "a-clinic"}).json()
+    with TestClient(app) as bare:
+        denied = bare.put(f"/clients/{created['id']}/draft", json={"brand": {"name": "Hacked"}})
+        assert denied.status_code == 401
+        assert denied.headers["www-authenticate"] == "Bearer"
+        assert bare.post(f"/clients/{created['id']}/publish").status_code == 401
+    assert api.get(f"/clients/{created['id']}/draft").json()["data"] == {}
+    assert api.get(f"/clients/{created['id']}").json()["status"] != "published"
