@@ -97,3 +97,4 @@
 2026-12-20: hardening: publisher test that the local publisher keeps binary and empty files byte for byte in nested asset folders; backend tests 130 passing to 131 passing, no app code change.
 2026-12-20: hardening: publisher test that an unexpected repo lookup status (403) raises without leaking the token and makes no repo, git or Pages request; backend tests 131 passing to 132 passing, no app code change.
 2026-12-20: hardening: both publishers reject an empty file set with PublishError (previously the local publisher would wipe an existing site); backend tests 132 passing to 134 passing.
+2026-12-20: hardening: unit tests for prune (keeps 0, false and whitespace, drops null, blank and emptied objects recursively, cleans list items, does not mutate input); backend tests 134 passing to 138 passing, no app code change.
