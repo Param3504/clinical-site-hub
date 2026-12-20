@@ -46,6 +46,8 @@ class LocalFolderPublisher:
 
     def publish(self, slug: str, files: dict[str, bytes]) -> PublishResult:
         check_slug(slug)
+        if not files:
+            raise PublishError("No files to publish")
         for path in files:
             check_path(path)
         target = self.root / slug
@@ -130,6 +132,8 @@ class GitHubPublisher:
 
     def publish(self, slug: str, files: dict[str, bytes]) -> PublishResult:
         check_slug(slug)
+        if not files:
+            raise PublishError("No files to publish")
         for path in files:
             check_path(path)
         repo = f"site-{slug}"

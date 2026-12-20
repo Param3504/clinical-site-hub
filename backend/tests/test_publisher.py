@@ -352,3 +352,25 @@ def test_github_unexpected_repo_lookup_status_raises_and_creates_nothing():
         make(fake).publish("demo", FILES)
     assert "403" in str(raised.value) and "secret-token" not in str(raised.value)
     assert fake.calls == [("GET", "/repos/acme/site-demo")]
+
+
+def test_local_publisher_rejects_empty_file_set_and_keeps_existing_site(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("demo", {"index.html": b"keep"})
+    with pytest.raises(PublishError):
+        pub.publish("demo", {})
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"keep"
+    assert [p.name for p in tmp_path.iterdir()] == ["demo"]
+
+
+def test_github_rejects_empty_file_set_before_any_request():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(500)
+
+    pub = GitHubPublisher("tok", "owner", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    with pytest.raises(PublishError):
+        pub.publish("demo", {})
+    assert calls == []
