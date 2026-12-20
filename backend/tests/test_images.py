@@ -142,3 +142,14 @@ def test_non_string_src_and_short_base64_strings_are_left_untouched():
     result, assets = extract_images(clinic)
     assert result == clinic
     assert assets == {}
+
+
+def test_clinic_without_images_and_deeply_nested_images_are_handled():
+    plain = {"brand": {"name": "Clinic"}, "services": [{"title": "Care", "tags": ["a", "b"]}]}
+    out, assets = extract_images(plain)
+    assert out == plain and out is not plain
+    assert assets == {}
+    nested = {"a": [{"b": {"c": [{"d": {"src": data_url(PNG)}}]}}]}
+    out, assets = extract_images(nested)
+    path = out["a"][0]["b"]["c"][0]["d"]["src"]
+    assert assets == {path: PNG}
