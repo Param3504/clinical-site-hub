@@ -102,3 +102,4 @@
 2026-12-20: hardening: publisher test that the local publisher accepts CNAME and dotted nested asset names while still rejecting unsafe paths; backend tests 142 passing to 143 passing, no app code change.
 2026-12-20: hardening: builder test that building the same clinic twice returns byte-identical files; backend tests 143 passing to 144 passing, no app code change.
 2026-12-20: hardening: auth test that a rejected write returns the Bearer challenge header and leaves the draft and publish state unchanged; backend tests 144 passing to 145 passing, no app code change.
+2026-12-20: hardening: builder test that quotes, backslashes, </script> and U+2028 in brand text survive as valid data in site.config.js; backend tests 145 passing to 146 passing, no app code change.

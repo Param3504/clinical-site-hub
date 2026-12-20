@@ -64,3 +64,25 @@ def test_build_does_not_mutate_input():
 
 def test_build_is_deterministic():
     assert build_site(sample()) == build_site(sample())
+
+
+def test_special_characters_survive_in_site_config():
+    clinic = sample()
+    name = 'Dr. "Q" </script><b>& \\ \u2028 Clinic'
+    clinic["brand"]["name"] = name
+    text = build_site(clinic)["site.config.js"].decode("utf-8")
+    prefix = "window.SITE_CONFIG = "
+    assert text.startswith(prefix) and text.endswith(";\n")
+    config = json.loads(text[len(prefix):-2])
+
+    def strings(node):
+        if isinstance(node, str):
+            yield node
+        elif isinstance(node, dict):
+            for v in node.values():
+                yield from strings(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from strings(v)
+
+    assert any(name in s for s in strings(config))
