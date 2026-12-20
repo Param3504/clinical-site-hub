@@ -60,3 +60,7 @@ def test_build_does_not_mutate_input():
     before = json.dumps(clinic, sort_keys=True)
     build_site(clinic)
     assert json.dumps(clinic, sort_keys=True) == before
+
+
+def test_build_is_deterministic():
+    assert build_site(sample()) == build_site(sample())
