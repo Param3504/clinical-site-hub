@@ -683,3 +683,12 @@ def test_zero_and_negative_version_numbers_return_404_for_a_published_client(api
     for number in (0, -1):
         assert api.get(f"/clients/{c['id']}/versions/{number}").status_code == 404
     assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
+
+
+def test_unsupported_methods_return_405_and_change_nothing(api):
+    c = make(api)
+    assert api.delete(f"/clients/{c['id']}").status_code == 405
+    assert api.put(f"/clients/{c['id']}").status_code == 405
+    assert api.get(f"/clients/{c['id']}/publish").status_code == 405
+    assert api.post(f"/clients/{c['id']}/draft", json={}).status_code == 405
+    assert [x["slug"] for x in api.get("/clients").json()] == ["param-clinic"]

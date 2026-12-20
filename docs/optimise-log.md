@@ -103,3 +103,4 @@
 2026-12-20: hardening: builder test that building the same clinic twice returns byte-identical files; backend tests 143 passing to 144 passing, no app code change.
 2026-12-20: hardening: auth test that a rejected write returns the Bearer challenge header and leaves the draft and publish state unchanged; backend tests 144 passing to 145 passing, no app code change.
 2026-12-20: hardening: builder test that quotes, backslashes, </script> and U+2028 in brand text survive as valid data in site.config.js; backend tests 145 passing to 146 passing, no app code change.
+2026-12-20: hardening: API test that DELETE and PUT on a client, GET on publish and POST on draft return 405 and leave the client list unchanged; backend tests 146 passing to 147 passing, no app code change.
