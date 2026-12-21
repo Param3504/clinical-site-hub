@@ -124,3 +124,4 @@
 2026-12-21: hardening: PUT draft rejects nesting deeper than 32 levels with 422 (previously a 500, and a 500-level draft was stored and could no longer be read back); backend tests 174 passing to 175 passing.
 2026-12-21: hardening: surrounding whitespace in GITHUB_TOKEN and GITHUB_OWNER (such as a trailing newline from a secrets file) is stripped, and whitespace-only values count as unset; backend tests 175 passing to 177 passing.
 2026-12-21: hardening: github.io addresses are rejected as custom domains with 422 (they would have been written to CNAME); backend tests 177 passing to 178 passing.
+2026-12-21: hardening: GitHubPublisher closes the HTTP client it creates after each publish, including failed ones (previously left open); backend tests 178 passing to 180 passing.

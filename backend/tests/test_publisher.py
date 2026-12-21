@@ -446,3 +446,24 @@ def test_get_publisher_treats_whitespace_only_settings_as_unset(monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "  \n")
     monkeypatch.setenv("GITHUB_OWNER", "acme")
     assert isinstance(get_publisher(), LocalFolderPublisher)
+
+
+@pytest.mark.parametrize("pages_status", [201, 500])
+def test_github_publisher_closes_the_http_client_it_creates(monkeypatch, pages_status):
+    fake = FakeGitHub(pages_status=pages_status)
+    created = []
+    real_client = httpx.Client
+
+    def factory(**kwargs):
+        created.append(real_client(transport=httpx.MockTransport(fake), **kwargs))
+        return created[-1]
+
+    monkeypatch.setattr(httpx, "Client", factory)
+    publisher = GitHubPublisher("secret-token", "acme")
+    if pages_status == 201:
+        publisher.publish("demo", FILES)
+    else:
+        with pytest.raises(PublishError):
+            publisher.publish("demo", FILES)
+    assert len(created) == 1
+    assert created[0].is_closed

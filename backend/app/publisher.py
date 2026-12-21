@@ -79,7 +79,7 @@ class LocalFolderPublisher:
 class GitHubPublisher:
     def __init__(self, token: str, owner: str, client: httpx.Client | None = None) -> None:
         self.owner = owner
-        self.http = client or httpx.Client(timeout=30)
+        self.http = client
         self.headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
@@ -160,7 +160,16 @@ class GitHubPublisher:
             raise PublishError("No files to publish")
         for path in files:
             check_path(path)
-        repo = f"site-{slug}"
+        if self.http is not None:
+            return self.deploy(f"site-{slug}", files)
+        with httpx.Client(timeout=30) as http:
+            self.http = http
+            try:
+                return self.deploy(f"site-{slug}", files)
+            finally:
+                self.http = None
+
+    def deploy(self, repo: str, files: dict[str, bytes]) -> PublishResult:
         self.ensure_repo(repo)
         commit = self.push_files(repo, files, "Publish site")
         self.enable_pages(repo)
