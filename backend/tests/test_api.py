@@ -763,3 +763,13 @@ def test_draft_with_unstorable_values_is_rejected_and_kept_unchanged(api):
 def test_slug_with_trailing_newline_is_rejected(api, slug):
     assert api.post("/clients", json={"name": "Other", "slug": slug}).status_code == 422
     assert api.get("/clients").json() == []
+
+
+@pytest.mark.parametrize("huge", [2**31, 10**20, -(10**20)])
+def test_out_of_range_ids_return_404(api, huge):
+    c = make(api)
+    assert api.get(f"/clients/{huge}").status_code == 404
+    assert api.get(f"/clients/{huge}/draft").status_code == 404
+    assert api.put(f"/clients/{huge}/draft", json={}).status_code == 404
+    assert api.post(f"/clients/{huge}/publish").status_code == 404
+    assert api.get(f"/clients/{c['id']}/versions/{huge}").status_code == 404

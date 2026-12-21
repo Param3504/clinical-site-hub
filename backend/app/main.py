@@ -19,6 +19,9 @@ from .publisher import PublishError, get_publisher
 from .schemas import ClientCreate, ClientListItem, DomainIn, ClientOut, DraftOut, PublishOut, VersionOut
 from .validation import problems, prune
 
+MAX_ID = 2**31 - 1
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
@@ -39,7 +42,7 @@ admin = APIRouter(dependencies=[Depends(require_admin)])
 
 
 def get_client(client_id: int, db: Session = Depends(get_db)) -> Client:
-    client = db.get(Client, client_id)
+    client = db.get(Client, client_id) if 0 < client_id <= MAX_ID else None
     if not client:
         raise HTTPException(404, "Client not found")
     return client
@@ -124,7 +127,9 @@ def list_versions(client: Client = Depends(get_client)) -> list[ClinicVersion]:
 
 @admin.get("/clients/{client_id}/versions/{version}")
 def read_version(version: int, client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
-    row = db.scalar(select(ClinicVersion).where(ClinicVersion.client_id == client.id, ClinicVersion.version == version))
+    row = None
+    if 0 < version <= MAX_ID:
+        row = db.scalar(select(ClinicVersion).where(ClinicVersion.client_id == client.id, ClinicVersion.version == version))
     if not row:
         raise HTTPException(404, "Version not found")
     return row.data
