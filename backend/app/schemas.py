@@ -41,6 +41,8 @@ class DomainIn(BaseModel):
             return None
         if not DOMAIN.match(value):
             raise ValueError("Enter a valid domain such as clinic.example.com")
+        if value == "github.io" or value.endswith(".github.io"):
+            raise ValueError("Enter your own domain, not a github.io address")
         return value
 
 

@@ -806,3 +806,13 @@ def test_deeply_nested_draft_is_rejected_and_kept_unchanged(api):
         assert api.put(url, content=body, headers={"Content-Type": "application/json"}).status_code == 422
     assert api.get(url).json()["data"] == kept
     assert api.get(f"/clients/{client_id}/validate").status_code == 200
+
+
+def test_github_io_addresses_are_rejected_as_custom_domains(api):
+    created = api.post("/clients", json={"name": "Pages Domain", "slug": "pages-domain"}).json()
+    url = f"/clients/{created['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    for value in ("owner.github.io", " Owner.GitHub.IO ", "a.owner.github.io"):
+        assert api.put(url, json={"custom_domain": value}).status_code == 422
+    assert api.get(f"/clients/{created['id']}").json()["custom_domain"] == "clinic.example.com"
+    assert api.put(url, json={"custom_domain": "mygithub.io"}).status_code == 200
