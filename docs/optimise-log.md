@@ -116,3 +116,4 @@
 2026-12-21: hardening: GitHubPublisher turns an unreadable or incomplete GitHub success response into PublishError so publish returns 502 instead of 500; backend tests 156 passing to 161 passing.
 2026-12-21: hardening: a site config script that times out or cannot start raises BuildError instead of an unhandled error, so publish returns its normal build failure; backend tests 161 passing to 163 passing.
 2026-12-21: hardening: PUT draft rejects lone surrogates and non-finite numbers with 422 (previously a 500 or stored as invalid JSON values) and keeps the stored draft; backend tests 163 passing to 164 passing.
+2026-12-21: hardening: client slugs with a trailing newline (including reserved words) are now rejected with 422 and by both publishers; backend tests 164 passing to 168 passing.

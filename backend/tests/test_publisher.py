@@ -59,7 +59,7 @@ def test_local_publisher_rejects_empty_dot_and_nul_path_segments(tmp_path, path)
     assert not (tmp_path / "demo").exists()
 
 
-@pytest.mark.parametrize("slug", ["../demo", "Demo", "a/b", "", "-a"])
+@pytest.mark.parametrize("slug", ["../demo", "Demo", "a/b", "", "-a", "demo\n"])
 def test_rejects_bad_slug(tmp_path, slug):
     with pytest.raises(PublishError):
         LocalFolderPublisher(tmp_path).publish(slug, FILES)

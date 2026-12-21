@@ -16,7 +16,7 @@ class ClientCreate(BaseModel):
     @field_validator("slug")
     @classmethod
     def check_slug(cls, value: str) -> str:
-        if not SLUG.match(value) or value in RESERVED:
+        if not SLUG.fullmatch(value) or value in RESERVED:
             raise ValueError("Use lowercase letters, numbers and hyphens, and avoid reserved words")
         return value
 

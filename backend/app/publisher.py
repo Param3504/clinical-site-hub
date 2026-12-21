@@ -30,7 +30,7 @@ class Publisher(Protocol):
 
 
 def check_slug(slug: str) -> None:
-    if not SLUG_PATTERN.match(slug):
+    if not SLUG_PATTERN.fullmatch(slug):
         raise PublishError("Invalid site slug")
 
 

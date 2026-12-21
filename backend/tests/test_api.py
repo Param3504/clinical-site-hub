@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 SAMPLE = Path(__file__).resolve().parents[2] / "clients" / "demo-meridian" / "clinic.json"
 
 
@@ -755,3 +757,9 @@ def test_draft_with_unstorable_values_is_rejected_and_kept_unchanged(api):
         assert response.status_code == 422, body
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept"}}
     assert api.get(f"/clients/{c['id']}").json()["name"] == "Kept"
+
+
+@pytest.mark.parametrize("slug", ["param-clinic\n", "settings\n", "admin\n"])
+def test_slug_with_trailing_newline_is_rejected(api, slug):
+    assert api.post("/clients", json={"name": "Other", "slug": slug}).status_code == 422
+    assert api.get("/clients").json() == []
