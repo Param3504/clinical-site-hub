@@ -5,7 +5,7 @@ from fastapi import Header, HTTPException
 
 
 def require_admin(authorization: str | None = Header(default=None)) -> None:
-    expected = os.getenv("ADMIN_TOKEN", "")
+    expected = os.getenv("ADMIN_TOKEN", "").strip()
     if not expected:
         raise HTTPException(503, "Admin token is not configured")
     scheme, _, supplied = (authorization or "").partition(" ")

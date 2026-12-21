@@ -124,3 +124,10 @@ def test_cors_origin_with_trailing_slash_still_matches(monkeypatch):
         for origin in ("https://dash.example.com", "http://localhost:5173"):
             headers = {"Origin": origin, "Access-Control-Request-Method": "PUT"}
             assert c.options("/x", headers=headers).headers["access-control-allow-origin"] == origin
+
+
+def test_admin_token_surrounding_whitespace_is_stripped_and_whitespace_only_counts_as_unset(api, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "test-admin-token\n")
+    assert api.get("/clients").status_code == 200
+    monkeypatch.setenv("ADMIN_TOKEN", "  \n")
+    assert api.get("/clients").status_code == 503
