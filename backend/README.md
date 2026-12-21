@@ -1,6 +1,6 @@
 # Backend draft
 
-FastAPI and Postgres API for storing clinic drafts. This is a standalone draft and is not connected to the dashboard yet.
+FastAPI and Postgres API for storing clinic drafts and publishing client sites. The dashboard uses it when built with `VITE_API_URL`.
 
 ## Run
 
@@ -12,6 +12,17 @@ ADMIN_TOKEN=choose-a-long-random-value DATABASE_URL=postgresql+psycopg://user:pa
 ```
 
 Without `DATABASE_URL` it uses a local SQLite file, which is fine for trying it out. All `/clients` routes need `Authorization: Bearer <ADMIN_TOKEN>`; they return 503 while `ADMIN_TOKEN` is unset. `/health` stays open. Set `CORS_ORIGINS` (comma separated) to the dashboard origin when the dashboard runs on another host. Draft saves larger than `MAX_DRAFT_BYTES` (default 40 MB) are rejected with 413. Open `/docs` for the interactive API.
+
+## Upgrading an existing database
+
+Missing tables are created on startup, but columns are not added to tables that already exist. A database created before publishing was added needs these once:
+
+```sql
+ALTER TABLE clients ADD COLUMN site_url VARCHAR(300);
+ALTER TABLE clients ADD COLUMN last_published_at TIMESTAMP WITH TIME ZONE;
+ALTER TABLE clients ADD COLUMN custom_domain VARCHAR(253);
+ALTER TABLE clinic_versions ADD COLUMN site_url VARCHAR(300);
+```
 
 ## Test
 

@@ -125,3 +125,4 @@
 2026-12-21: hardening: surrounding whitespace in GITHUB_TOKEN and GITHUB_OWNER (such as a trailing newline from a secrets file) is stripped, and whitespace-only values count as unset; backend tests 175 passing to 177 passing.
 2026-12-21: hardening: github.io addresses are rejected as custom domains with 422 (they would have been written to CNAME); backend tests 177 passing to 178 passing.
 2026-12-21: hardening: GitHubPublisher closes the HTTP client it creates after each publish, including failed ones (previously left open); backend tests 178 passing to 180 passing.
+2026-12-21: docs: backend README now gives the SQL to upgrade a database created before publishing (4 columns; checked against the main schema on SQLite) and no longer says the dashboard is unconnected; backend tests 180 passing to 180 passing, root tests 16 passing, dashboard build ok, no app code change.
