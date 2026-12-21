@@ -492,3 +492,17 @@ def test_local_publisher_failed_swap_restores_previous_site(tmp_path, monkeypatc
         pub.publish("demo", {"index.html": b"new"})
     assert (tmp_path / "demo" / "index.html").read_bytes() == b"old"
     assert [p.name for p in tmp_path.iterdir()] == ["demo"]
+
+
+@pytest.mark.parametrize("owner", ["acme/other", "../x", "acme?x=1", "-acme", "acme-", "a" * 40, "ac me"])
+def test_github_rejects_unsafe_owner_before_any_request(owner):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(500)
+
+    pub = GitHubPublisher("tok", owner, client=httpx.Client(transport=httpx.MockTransport(handler)))
+    with pytest.raises(PublishError):
+        pub.publish("demo", FILES)
+    assert calls == []

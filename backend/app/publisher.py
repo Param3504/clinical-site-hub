@@ -13,6 +13,7 @@ PUBLISHED_DIR = Path(os.getenv("PUBLISHED_DIR", Path(__file__).resolve().parents
 SLUG_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,60}[a-z0-9])?$")
 API = "https://api.github.com"
 BRANCH = "main"
+OWNER_PATTERN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 
 
 class PublishError(RuntimeError):
@@ -162,6 +163,8 @@ class GitHubPublisher:
 
     def publish(self, slug: str, files: dict[str, bytes]) -> PublishResult:
         check_slug(slug)
+        if not OWNER_PATTERN.fullmatch(self.owner):
+            raise PublishError("GITHUB_OWNER is not a valid GitHub account name")
         if not files:
             raise PublishError("No files to publish")
         for path in files:

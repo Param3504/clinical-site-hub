@@ -136,3 +136,4 @@
 2026-12-21: hardening: SVG logos and icons (which the dashboard uploads as SVG data URLs) are now published as assets/*.svg instead of being rejected with 422; backend tests 200 passing to 207 passing.
 2026-12-21: hardening: surrounding whitespace in ADMIN_TOKEN (such as a trailing newline from a secrets file) is stripped and whitespace-only values count as unset, so a correct bearer token is not rejected; backend tests 207 passing to 208 passing.
 2026-12-21: hardening: SVG logos and icons containing scripts, event handlers, javascript: links or embedded content (foreignObject, iframe, object, embed) are rejected with 422 instead of being published as assets; backend tests 208 passing to 214 passing.
+2026-12-21: hardening: GITHUB_OWNER is validated as a GitHub account name before any request, so a value with slashes or query characters can no longer alter the API paths (publish returns 502); backend tests 214 passing to 221 passing.
