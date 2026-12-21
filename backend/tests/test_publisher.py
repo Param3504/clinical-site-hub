@@ -467,3 +467,11 @@ def test_github_publisher_closes_the_http_client_it_creates(monkeypatch, pages_s
             publisher.publish("demo", FILES)
     assert len(created) == 1
     assert created[0].is_closed
+
+
+def test_local_publisher_reports_unusable_output_folder(tmp_path):
+    blocker = tmp_path / "published"
+    blocker.write_bytes(b"keep")
+    with pytest.raises(PublishError):
+        LocalFolderPublisher(blocker).publish("demo", {"index.html": b"x"})
+    assert blocker.read_bytes() == b"keep"

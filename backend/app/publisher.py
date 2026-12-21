@@ -60,9 +60,10 @@ class LocalFolderPublisher:
         for path in files:
             check_path(path)
         target = self.root / slug
-        self.root.mkdir(parents=True, exist_ok=True)
-        staging = Path(tempfile.mkdtemp(prefix=f".{slug}-", dir=self.root))
+        staging = None
         try:
+            self.root.mkdir(parents=True, exist_ok=True)
+            staging = Path(tempfile.mkdtemp(prefix=f".{slug}-", dir=self.root))
             for path, content in files.items():
                 destination = staging / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -71,7 +72,8 @@ class LocalFolderPublisher:
                 shutil.rmtree(target)
             staging.rename(target)
         except OSError as error:
-            shutil.rmtree(staging, ignore_errors=True)
+            if staging:
+                shutil.rmtree(staging, ignore_errors=True)
             raise PublishError(f"Could not write site files: {type(error).__name__}") from None
         return PublishResult(url=target.resolve().as_uri())
 
