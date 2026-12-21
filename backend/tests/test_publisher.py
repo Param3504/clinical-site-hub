@@ -475,3 +475,20 @@ def test_local_publisher_reports_unusable_output_folder(tmp_path):
     with pytest.raises(PublishError):
         LocalFolderPublisher(blocker).publish("demo", {"index.html": b"x"})
     assert blocker.read_bytes() == b"keep"
+
+
+def test_local_publisher_failed_swap_restores_previous_site(tmp_path, monkeypatch):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("demo", {"index.html": b"old"})
+    original = type(tmp_path).rename
+
+    def fail_new_site(self, target):
+        if self.name.startswith(".demo-") and not self.name.endswith(".old"):
+            raise OSError("cannot rename")
+        return original(self, target)
+
+    monkeypatch.setattr(type(tmp_path), "rename", fail_new_site)
+    with pytest.raises(PublishError):
+        pub.publish("demo", {"index.html": b"new"})
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"old"
+    assert [p.name for p in tmp_path.iterdir()] == ["demo"]
