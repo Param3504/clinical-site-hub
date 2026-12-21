@@ -118,3 +118,4 @@
 2026-12-21: hardening: PUT draft rejects lone surrogates and non-finite numbers with 422 (previously a 500 or stored as invalid JSON values) and keeps the stored draft; backend tests 163 passing to 164 passing.
 2026-12-21: hardening: client slugs with a trailing newline (including reserved words) are now rejected with 422 and by both publishers; backend tests 164 passing to 168 passing.
 2026-12-21: hardening: client ids and version numbers outside the database integer range now return 404 instead of 500; backend tests 168 passing to 171 passing.
+2026-12-21: hardening: client names are trimmed on create and whitespace-only names are rejected with 422 (previously stored blank); backend tests 171 passing to 172 passing.

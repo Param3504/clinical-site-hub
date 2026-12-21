@@ -773,3 +773,12 @@ def test_out_of_range_ids_return_404(api, huge):
     assert api.put(f"/clients/{huge}/draft", json={}).status_code == 404
     assert api.post(f"/clients/{huge}/publish").status_code == 404
     assert api.get(f"/clients/{c['id']}/versions/{huge}").status_code == 404
+
+
+def test_client_name_is_trimmed_and_blank_names_are_rejected(api):
+    for name in ("  ", "\t\n ", " a "):
+        assert api.post("/clients", json={"name": name, "slug": "blank-name"}).status_code == 422
+    assert api.get("/clients").json() == []
+    created = api.post("/clients", json={"name": "  Param Clinic \n", "slug": "padded-name"})
+    assert created.status_code == 201
+    assert created.json()["name"] == "Param Clinic"

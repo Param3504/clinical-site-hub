@@ -1,8 +1,8 @@
 import re
 from datetime import datetime
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DOMAIN = re.compile(r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
@@ -10,7 +10,7 @@ RESERVED = {"home", "services", "hospitals", "contact", "settings", "sidebar", "
 
 
 class ClientCreate(BaseModel):
-    name: str = Field(min_length=2, max_length=120)
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
     slug: str = Field(min_length=2, max_length=60)
 
     @field_validator("slug")
