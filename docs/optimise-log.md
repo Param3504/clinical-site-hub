@@ -121,3 +121,4 @@
 2026-12-21: hardening: client names are trimmed on create and whitespace-only names are rejected with 422 (previously stored blank); backend tests 171 passing to 172 passing.
 2026-12-21: hardening: NUL characters in drafts and client names are rejected with 422 (PostgreSQL cannot store them, which would have been a 500); backend tests 172 passing to 173 passing.
 2026-12-21: hardening: GitHubPublisher only falls back to creating the repo under the token's account when that account is GITHUB_OWNER, so a site repo is never created in the wrong account; backend tests 173 passing to 174 passing.
+2026-12-21: hardening: PUT draft rejects nesting deeper than 32 levels with 422 (previously a 500, and a 500-level draft was stored and could no longer be read back); backend tests 174 passing to 175 passing.

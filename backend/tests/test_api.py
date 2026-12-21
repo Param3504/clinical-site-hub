@@ -794,3 +794,15 @@ def test_nul_characters_are_rejected(api):
     for bad in ({"brand": {"name": "A\u0000B"}}, {"items": [{"text": "\u0000"}]}, {"a\u0000b": 1}):
         assert api.put(url, json=bad).status_code == 422
     assert api.get(url).json()["data"] == kept
+
+
+def test_deeply_nested_draft_is_rejected_and_kept_unchanged(api):
+    client_id = make(api)["id"]
+    url = f"/clients/{client_id}/draft"
+    kept = json.loads('{"a":' + "[" * 31 + "]" * 31 + "}")
+    assert api.put(url, json=kept).status_code == 200
+    for depth in (32, 500, 5000):
+        body = '{"a":' + "[" * depth + "]" * depth + "}"
+        assert api.put(url, content=body, headers={"Content-Type": "application/json"}).status_code == 422
+    assert api.get(url).json()["data"] == kept
+    assert api.get(f"/clients/{client_id}/validate").status_code == 200

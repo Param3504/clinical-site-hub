@@ -6,6 +6,8 @@ from jsonschema import Draft7Validator, FormatChecker
 
 from .config import SCHEMA_PATH
 
+MAX_DEPTH = 32
+
 
 @lru_cache
 def validator() -> Draft7Validator:
@@ -41,6 +43,22 @@ def has_nul(value: Any) -> bool:
             pending.extend(item.values())
         elif isinstance(item, list):
             pending.extend(item)
+    return False
+
+
+def too_deep(value: Any) -> bool:
+    pending = [(value, 1)]
+    while pending:
+        item, depth = pending.pop()
+        if isinstance(item, dict):
+            children = item.values()
+        elif isinstance(item, list):
+            children = item
+        else:
+            continue
+        if depth > MAX_DEPTH:
+            return True
+        pending.extend((child, depth + 1) for child in children)
     return False
 
 

@@ -17,7 +17,7 @@ from .images import ImageError, extract_images
 from .models import Client, ClinicVersion, now
 from .publisher import PublishError, get_publisher
 from .schemas import ClientCreate, ClientListItem, DomainIn, ClientOut, DraftOut, PublishOut, VersionOut
-from .validation import has_nul, problems, prune
+from .validation import has_nul, problems, prune, too_deep
 
 MAX_ID = 2**31 - 1
 
@@ -100,6 +100,8 @@ def read_draft(client: Client = Depends(get_client)) -> dict:
 
 @admin.put("/clients/{client_id}/draft", response_model=DraftOut)
 def save_draft(data: dict[str, Any] = Body(...), _: None = Depends(limit_draft_size), client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
+    if too_deep(data):
+        raise HTTPException(422, "Draft is nested too deeply")
     try:
         size = len(json.dumps(data, ensure_ascii=False, allow_nan=False).encode())
     except ValueError:
