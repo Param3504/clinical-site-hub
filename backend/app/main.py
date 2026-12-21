@@ -97,7 +97,11 @@ def read_draft(client: Client = Depends(get_client)) -> dict:
 
 @admin.put("/clients/{client_id}/draft", response_model=DraftOut)
 def save_draft(data: dict[str, Any] = Body(...), _: None = Depends(limit_draft_size), client: Client = Depends(get_client), db: Session = Depends(get_db)) -> dict:
-    if len(json.dumps(data, ensure_ascii=False).encode()) > config.MAX_DRAFT_BYTES:
+    try:
+        size = len(json.dumps(data, ensure_ascii=False, allow_nan=False).encode())
+    except ValueError:
+        raise HTTPException(422, "Draft contains text or numbers that cannot be stored") from None
+    if size > config.MAX_DRAFT_BYTES:
         raise HTTPException(413, "Draft is too large")
     client.draft = data
     brand = data.get("brand") if isinstance(data, dict) else None

@@ -744,3 +744,14 @@ def test_domain_conflict_is_detected_case_insensitively_and_leaves_other_client_
     assert api.put(f"/clients/{b['id']}/domain", json={"custom_domain": "  Clinic.Example.COM "}).status_code == 409
     assert api.get(f"/clients/{b['id']}").json()["custom_domain"] is None
     assert api.get(f"/clients/{a['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_draft_with_unstorable_values_is_rejected_and_kept_unchanged(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Kept"}})
+    headers = {"Content-Type": "application/json"}
+    for body in (b'{"a":"\\ud800"}', b'{"brand":{"name":"x\\udfff"}}', b'{"a":NaN}', b'{"a":-Infinity}', b'{"a":1e999}'):
+        response = api.put(f"/clients/{c['id']}/draft", content=body, headers=headers)
+        assert response.status_code == 422, body
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept"}}
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "Kept"

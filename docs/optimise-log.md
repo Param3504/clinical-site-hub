@@ -115,3 +115,4 @@
 2026-12-20: hardening: images test that http(s) and relative src values are left untouched with no assets; backend tests 155 passing to 156 passing, no app code change.
 2026-12-21: hardening: GitHubPublisher turns an unreadable or incomplete GitHub success response into PublishError so publish returns 502 instead of 500; backend tests 156 passing to 161 passing.
 2026-12-21: hardening: a site config script that times out or cannot start raises BuildError instead of an unhandled error, so publish returns its normal build failure; backend tests 161 passing to 163 passing.
+2026-12-21: hardening: PUT draft rejects lone surrogates and non-finite numbers with 422 (previously a 500 or stored as invalid JSON values) and keeps the stored draft; backend tests 163 passing to 164 passing.
