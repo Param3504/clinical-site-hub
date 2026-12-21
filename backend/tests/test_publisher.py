@@ -66,13 +66,14 @@ def test_rejects_bad_slug(tmp_path, slug):
 
 
 class FakeGitHub:
-    def __init__(self, repo_exists=False, org=True, pages_status=201, same_tree=False):
+    def __init__(self, repo_exists=False, org=True, pages_status=201, same_tree=False, login="Acme"):
         self.calls = []
         self.blobs = []
         self.repo_exists = repo_exists
         self.org = org
         self.pages_status = pages_status
         self.same_tree = same_tree
+        self.login = login
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
@@ -86,6 +87,8 @@ class FakeGitHub:
                 return httpx.Response(404, json={})
             assert body["private"] is False and body["name"] == "site-demo"
             return httpx.Response(201, json={})
+        if request.method == "GET" and path == "/user":
+            return httpx.Response(200, json={"login": self.login})
         if request.method == "POST" and path == "/user/repos":
             return httpx.Response(201, json={})
         if path.endswith("/git/ref/heads/main"):
@@ -135,6 +138,15 @@ def test_github_falls_back_to_user_repo():
     fake = FakeGitHub(org=False)
     make(fake).publish("demo", FILES)
     assert ("POST", "/user/repos") in fake.calls
+
+
+def test_github_never_creates_the_repo_under_a_different_account():
+    fake = FakeGitHub(org=False, login="someone-else")
+    with pytest.raises(PublishError) as raised:
+        make(fake).publish("demo", FILES)
+    assert "secret-token" not in str(raised.value)
+    assert ("POST", "/user/repos") not in fake.calls
+    assert not any("/git/" in path or path.endswith("/pages") for _, path in fake.calls)
 
 
 def test_github_unchanged_tree_makes_no_commit():

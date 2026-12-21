@@ -117,6 +117,8 @@ class GitHubPublisher:
         body = {"name": repo, "private": False, "auto_init": True, "description": "Published clinic site"}
         created = self.send("POST", f"/orgs/{self.owner}/repos", body)
         if created.status_code == 404:
+            if self.sha("GET", "/user", (200,), "login").lower() != self.owner.lower():
+                raise PublishError("GITHUB_OWNER is neither an organization the token can use nor the token's own account")
             created = self.send("POST", "/user/repos", body)
         if created.status_code != 201:
             raise PublishError(f"GitHub repository creation failed with status {created.status_code}")
