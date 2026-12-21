@@ -17,7 +17,7 @@ from .images import ImageError, extract_images
 from .models import Client, ClinicVersion, now
 from .publisher import PublishError, get_publisher
 from .schemas import ClientCreate, ClientListItem, DomainIn, ClientOut, DraftOut, PublishOut, VersionOut
-from .validation import problems, prune
+from .validation import has_nul, problems, prune
 
 MAX_ID = 2**31 - 1
 
@@ -104,6 +104,8 @@ def save_draft(data: dict[str, Any] = Body(...), _: None = Depends(limit_draft_s
         size = len(json.dumps(data, ensure_ascii=False, allow_nan=False).encode())
     except ValueError:
         raise HTTPException(422, "Draft contains text or numbers that cannot be stored") from None
+    if has_nul(data):
+        raise HTTPException(422, "Draft contains text or numbers that cannot be stored")
     if size > config.MAX_DRAFT_BYTES:
         raise HTTPException(413, "Draft is too large")
     client.draft = data

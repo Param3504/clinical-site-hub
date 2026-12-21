@@ -13,6 +13,13 @@ class ClientCreate(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
     slug: str = Field(min_length=2, max_length=60)
 
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("Name contains characters that cannot be stored")
+        return value
+
     @field_validator("slug")
     @classmethod
     def check_slug(cls, value: str) -> str:

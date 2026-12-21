@@ -29,6 +29,21 @@ def prune(value: Any) -> Any:
     return value
 
 
+def has_nul(value: Any) -> bool:
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            if "\x00" in item:
+                return True
+        elif isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    return False
+
+
 def problems(data: dict) -> list[dict]:
     found = []
     for error in sorted(validator().iter_errors(data), key=lambda e: list(e.absolute_path)):

@@ -119,3 +119,4 @@
 2026-12-21: hardening: client slugs with a trailing newline (including reserved words) are now rejected with 422 and by both publishers; backend tests 164 passing to 168 passing.
 2026-12-21: hardening: client ids and version numbers outside the database integer range now return 404 instead of 500; backend tests 168 passing to 171 passing.
 2026-12-21: hardening: client names are trimmed on create and whitespace-only names are rejected with 422 (previously stored blank); backend tests 171 passing to 172 passing.
+2026-12-21: hardening: NUL characters in drafts and client names are rejected with 422 (PostgreSQL cannot store them, which would have been a 500); backend tests 172 passing to 173 passing.

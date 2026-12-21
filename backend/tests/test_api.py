@@ -782,3 +782,15 @@ def test_client_name_is_trimmed_and_blank_names_are_rejected(api):
     created = api.post("/clients", json={"name": "  Param Clinic \n", "slug": "padded-name"})
     assert created.status_code == 201
     assert created.json()["name"] == "Param Clinic"
+
+
+def test_nul_characters_are_rejected(api):
+    assert api.post("/clients", json={"name": "Bad\u0000Name", "slug": "nul-clinic"}).status_code == 422
+    assert api.get("/clients").json() == []
+    client_id = make(api)["id"]
+    url = f"/clients/{client_id}/draft"
+    kept = {"brand": {"name": "Kept Name"}, "note": "literal \\u0000 text"}
+    assert api.put(url, json=kept).status_code == 200
+    for bad in ({"brand": {"name": "A\u0000B"}}, {"items": [{"text": "\u0000"}]}, {"a\u0000b": 1}):
+        assert api.put(url, json=bad).status_code == 422
+    assert api.get(url).json()["data"] == kept
