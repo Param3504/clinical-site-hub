@@ -130,3 +130,4 @@
 2026-12-21: hardening: data URL scheme and base64 marker are matched case-insensitively (an uppercase DATA: URL was left in site.config.js, skipping decoding and size limits); backend tests 181 passing to 184 passing.
 2026-12-21: hardening: data URLs with leading whitespace are now decoded (they were left in site.config.js, skipping decoding and size limits); backend tests 184 passing to 187 passing.
 2026-12-21: hardening: malformed data URLs (space before base64 or in a parameter, no comma, no slash in the MIME type) are rejected with 422 (they were left in site.config.js, skipping decoding and size limits); backend tests 187 passing to 191 passing.
+2026-12-21: hardening: invalid requests carrying a lone surrogate or NaN now return 422 instead of 500 (the error response could not be encoded); backend tests 191 passing to 198 passing.

@@ -3,8 +3,11 @@ import os
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, FastAPI, Header, HTTPException
+from fastapi import APIRouter, Body, Depends, FastAPI, Header, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -38,6 +41,18 @@ def configure_cors(target: FastAPI) -> None:
 
 
 configure_cors(app)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
+    detail = jsonable_encoder(error.errors())
+    try:
+        json.dumps(detail, ensure_ascii=False, allow_nan=False).encode()
+    except ValueError:
+        detail = [{"type": item["type"], "loc": item["loc"], "msg": item["msg"]} for item in detail]
+    return JSONResponse({"detail": detail}, status_code=422)
+
+
 admin = APIRouter(dependencies=[Depends(require_admin)])
 
 

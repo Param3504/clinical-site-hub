@@ -816,3 +816,25 @@ def test_github_io_addresses_are_rejected_as_custom_domains(api):
         assert api.put(url, json={"custom_domain": value}).status_code == 422
     assert api.get(f"/clients/{created['id']}").json()["custom_domain"] == "clinic.example.com"
     assert api.put(url, json={"custom_domain": "mygithub.io"}).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "method,url,body",
+    [
+        ("post", "/clients", '{"name": "a\\ud800b", "slug": "cd"}'),
+        ("post", "/clients", '{"name": NaN, "slug": "cd"}'),
+        ("post", "/clients", '{"name": "cd", "slug": "\\ud800x"}'),
+        ("put", "/clients/1/draft", "[Infinity]"),
+        ("put", "/clients/1/draft", '"\\ud800"'),
+        ("put", "/clients/1/domain", '{"custom_domain": "\\ud800"}'),
+        ("put", "/clients/1/domain", '{"custom_domain": NaN}'),
+    ],
+)
+def test_invalid_request_with_unencodable_input_returns_422(api, method, url, body):
+    api.post("/clients", json={"name": "Alpha", "slug": "alpha"})
+    before = api.get("/clients").json()
+    headers = {"Content-Type": "application/json"}
+    response = api.request(method, url, content=body, headers=headers)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["msg"]
+    assert api.get("/clients").json() == before
