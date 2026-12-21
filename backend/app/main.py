@@ -35,7 +35,7 @@ app = FastAPI(title="Clinical Site Hub API", version="0.1.0", lifespan=lifespan)
 
 
 def configure_cors(target: FastAPI) -> None:
-    origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+    origins = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
     if origins:
         target.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["Authorization", "Content-Type"])
 

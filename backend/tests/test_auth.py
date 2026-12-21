@@ -110,3 +110,17 @@ def test_rejected_requests_carry_challenge_header_and_change_nothing(api):
         assert bare.post(f"/clients/{created['id']}/publish").status_code == 401
     assert api.get(f"/clients/{created['id']}/draft").json()["data"] == {}
     assert api.get(f"/clients/{created['id']}").json()["status"] != "published"
+
+
+def test_cors_origin_with_trailing_slash_still_matches(monkeypatch):
+    from fastapi import FastAPI
+
+    from app.main import configure_cors
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://dash.example.com/, http://localhost:5173/")
+    target = FastAPI()
+    configure_cors(target)
+    with TestClient(target) as c:
+        for origin in ("https://dash.example.com", "http://localhost:5173"):
+            headers = {"Origin": origin, "Access-Control-Request-Method": "PUT"}
+            assert c.options("/x", headers=headers).headers["access-control-allow-origin"] == origin
