@@ -98,6 +98,18 @@ class GitHubPublisher:
             raise PublishError(f"GitHub request {method} {path.split('/')[-1]} failed with status {response.status_code}")
         return response
 
+    def sha(self, method: str, path: str, expected: tuple[int, ...], *keys: str, json: dict | None = None) -> str:
+        response = self.request(method, path, expected, json)
+        try:
+            value = response.json()
+            for key in keys:
+                value = value[key]
+        except (ValueError, KeyError, TypeError):
+            value = None
+        if not isinstance(value, str):
+            raise PublishError(f"GitHub request {method} {path.split('/')[-1]} returned an unexpected response")
+        return value
+
     def ensure_repo(self, repo: str) -> None:
         found = self.request("GET", f"/repos/{self.owner}/{repo}", (200, 404))
         if found.status_code == 200:
@@ -111,23 +123,24 @@ class GitHubPublisher:
 
     def push_files(self, repo: str, files: dict[str, bytes], message: str) -> str:
         base = f"/repos/{self.owner}/{repo}"
-        head = self.request("GET", f"{base}/git/ref/heads/{BRANCH}", (200,)).json()["object"]["sha"]
-        parent = self.request("GET", f"{base}/git/commits/{head}", (200,)).json()["tree"]["sha"]
+        head = self.sha("GET", f"{base}/git/ref/heads/{BRANCH}", (200,), "object", "sha")
+        parent = self.sha("GET", f"{base}/git/commits/{head}", (200,), "tree", "sha")
         entries = []
         for path, content in sorted(files.items()):
-            blob = self.request(
+            blob = self.sha(
                 "POST",
                 f"{base}/git/blobs",
                 (201,),
-                {"content": base64.b64encode(content).decode("ascii"), "encoding": "base64"},
-            ).json()["sha"]
+                "sha",
+                json={"content": base64.b64encode(content).decode("ascii"), "encoding": "base64"},
+            )
             entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob})
-        tree = self.request("POST", f"{base}/git/trees", (201,), {"tree": entries}).json()["sha"]
+        tree = self.sha("POST", f"{base}/git/trees", (201,), "sha", json={"tree": entries})
         if tree == parent:
             return head
-        commit = self.request(
-            "POST", f"{base}/git/commits", (201,), {"message": message, "tree": tree, "parents": [head]}
-        ).json()["sha"]
+        commit = self.sha(
+            "POST", f"{base}/git/commits", (201,), "sha", json={"message": message, "tree": tree, "parents": [head]}
+        )
         self.request("PATCH", f"{base}/git/refs/heads/{BRANCH}", (200,), {"sha": commit, "force": False})
         return commit
 

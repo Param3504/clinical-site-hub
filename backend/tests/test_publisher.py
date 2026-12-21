@@ -401,3 +401,21 @@ def test_github_requests_send_api_version_and_accept_headers():
     make(spy).publish("demo", FILES)
     assert seen
     assert set(seen) == {("application/vnd.github+json", "2022-11-28")}
+
+
+@pytest.mark.parametrize("body", [b"<html>", b"{}", b"[]", b'{"object": null}', b'{"object": {"sha": 1}}'])
+def test_github_publisher_turns_unexpected_responses_into_publish_error(body):
+    calls = []
+
+    def handler(request):
+        calls.append(request.method)
+        if request.url.path.endswith("/git/ref/heads/main"):
+            return httpx.Response(200, content=body)
+        return httpx.Response(200, json={})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(PublishError) as raised:
+        GitHubPublisher("secret-token", "owner", client).publish("demo", FILES)
+    assert "unexpected response" in str(raised.value)
+    assert "secret-token" not in str(raised.value)
+    assert calls == ["GET", "GET"]

@@ -113,3 +113,4 @@
 2026-12-20: hardening: publisher test that every GitHub request carries the Accept and API version headers; backend tests 153 passing to 154 passing, no app code change.
 2026-12-20: hardening: images test that a data URL with extra parameters before ;base64 is decoded into an asset; backend tests 154 passing to 155 passing, no app code change.
 2026-12-20: hardening: images test that http(s) and relative src values are left untouched with no assets; backend tests 155 passing to 156 passing, no app code change.
+2026-12-21: hardening: GitHubPublisher turns an unreadable or incomplete GitHub success response into PublishError so publish returns 502 instead of 500; backend tests 156 passing to 161 passing.
