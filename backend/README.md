@@ -34,7 +34,7 @@ pytest
 
 - A draft is stored as JSON and may be incomplete, so autosave never fails on a half filled form.
 - Publishing validates the pruned draft against `schema/clinic.schema.json` and then writes an immutable numbered version.
-- Images stay inside the draft as data URLs or base64. On publish they are decoded into `assets/` files (5 MB each, 25 MB total) and references are rewritten.
+- Images stay inside the draft as data URLs or base64. On publish they are decoded into `assets/` files (png, jpg, gif, webp or svg; 5 MB each, 25 MB total) and references are rewritten.
 - Publishing builds static files with `app/builder.py` and hands them to a publisher. With `GITHUB_TOKEN` and `GITHUB_OWNER` set, `GitHubPublisher` creates the public repo `site-<slug>`, pushes one commit and enables GitHub Pages. Without them, `LocalFolderPublisher` writes to `backend/published/<slug>/`.
 - A client may have a `custom_domain`; publishing then adds a `CNAME` file.
 - Admin access uses a single bearer token from `ADMIN_TOKEN`.

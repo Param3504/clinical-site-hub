@@ -15,10 +15,19 @@ SIGNATURES = (
     (b"GIF87a", "gif"),
     (b"GIF89a", "gif"),
 )
+SVG_PROLOG = re.compile(rb"\s+|<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>\[]*(?:\[.*?\]\s*)?>", re.DOTALL)
+SVG_ROOT = re.compile(rb"<svg[\s/>]")
 
 
 class ImageError(ValueError):
     pass
+
+
+def is_svg(data: bytes) -> bool:
+    position = 3 if data.startswith(b"\xef\xbb\xbf") else 0
+    while match := SVG_PROLOG.match(data, position):
+        position = match.end()
+    return SVG_ROOT.match(data, position) is not None
 
 
 def sniff(data: bytes) -> str | None:
@@ -27,6 +36,8 @@ def sniff(data: bytes) -> str | None:
             return ext
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "webp"
+    if is_svg(data):
+        return "svg"
     return None
 
 

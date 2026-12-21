@@ -40,7 +40,7 @@ def test_rejects_oversized_unsupported_and_invalid():
     with pytest.raises(ImageError):
         extract_images({"a": {"src": data_url(PNG + b"\x00" * images.MAX_IMAGE_BYTES)}})
     with pytest.raises(ImageError):
-        extract_images({"a": {"src": data_url(b"<svg></svg>" * 10, "image/svg+xml")}})
+        extract_images({"a": {"src": data_url(b"<html></html>" * 10, "image/svg+xml")}})
     with pytest.raises(ImageError):
         extract_images({"a": {"src": "data:image/png;base64,@@@"}})
     with pytest.raises(ImageError):
@@ -210,3 +210,26 @@ def test_data_url_with_leading_whitespace_is_decoded(prefix):
 def test_malformed_data_url_is_rejected(src):
     with pytest.raises(ImageError):
         extract_images({"hero": {"src": src}})
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        b'<svg xmlns="http://www.w3.org/2000/svg"/>',
+        b'\xef\xbb\xbf<?xml version="1.0"?>\n<!-- logo -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "svg11.dtd">\n<svg></svg>',
+        b'<!DOCTYPE svg [ <!ENTITY a "b"> ]>\n<svg></svg>',
+    ],
+)
+def test_svg_data_urls_become_svg_assets(markup):
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    result, assets = extract_images({"brand": {"logo": {"src": src}}})
+    path = result["brand"]["logo"]["src"]
+    assert path.startswith("assets/") and path.endswith(".svg")
+    assert assets == {path: markup}
+
+
+@pytest.mark.parametrize("markup", [b"<html><svg/></html>", b"<svgx></svgx>", b"<!-- <svg> -->", b"<?xml <svg>"])
+def test_non_svg_markup_is_still_rejected(markup):
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    with pytest.raises(ImageError):
+        extract_images({"logo": {"src": src}})

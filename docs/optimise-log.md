@@ -133,3 +133,4 @@
 2026-12-21: hardening: invalid requests carrying a lone surrogate or NaN now return 422 instead of 500 (the error response could not be encoded); backend tests 191 passing to 198 passing.
 2026-12-21: hardening: LocalFolderPublisher moves the old site aside and restores it if putting the new one in place fails (previously the old site was deleted first); backend tests 198 passing to 199 passing.
 2026-12-21: hardening: CORS_ORIGINS entries with a trailing slash (as copied from a browser address bar) now match the dashboard origin instead of being silently blocked; backend tests 199 passing to 200 passing.
+2026-12-21: hardening: SVG logos and icons (which the dashboard uploads as SVG data URLs) are now published as assets/*.svg instead of being rejected with 422; backend tests 200 passing to 207 passing.
