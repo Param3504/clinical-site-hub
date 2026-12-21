@@ -127,3 +127,4 @@
 2026-12-21: hardening: GitHubPublisher closes the HTTP client it creates after each publish, including failed ones (previously left open); backend tests 178 passing to 180 passing.
 2026-12-21: docs: backend README now gives the SQL to upgrade a database created before publishing (4 columns; checked against the main schema on SQLite) and no longer says the dashboard is unconnected; backend tests 180 passing to 180 passing, root tests 16 passing, dashboard build ok, no app code change.
 2026-12-21: hardening: LocalFolderPublisher turns an unusable output folder (a file in its place, no permission to create) into PublishError so publish returns 502 instead of 500; backend tests 180 passing to 181 passing.
+2026-12-21: hardening: data URL scheme and base64 marker are matched case-insensitively (an uppercase DATA: URL was left in site.config.js, skipping decoding and size limits); backend tests 181 passing to 184 passing.

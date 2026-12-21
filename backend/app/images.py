@@ -7,7 +7,7 @@ from typing import Any
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_TOTAL_BYTES = 25 * 1024 * 1024
-DATA_URL = re.compile(r"^data:([\w.+-]+/[\w.+-]+)?((?:;[\w.+=-]+)*?)(;base64)?,(.*)$", re.DOTALL)
+DATA_URL = re.compile(r"^data:([\w.+-]+/[\w.+-]+)?((?:;[\w.+=-]+)*?)(;base64)?,(.*)$", re.DOTALL | re.IGNORECASE)
 BARE_BASE64 = re.compile(r"^[A-Za-z0-9+/\r\n]{64,}={0,2}$")
 SIGNATURES = (
     (b"\x89PNG\r\n\x1a\n", "png"),

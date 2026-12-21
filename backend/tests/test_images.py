@@ -179,3 +179,11 @@ def test_http_and_relative_src_values_are_left_untouched_with_no_assets():
     out, assets = extract_images(clinic)
     assert out == clinic
     assert assets == {}
+
+
+@pytest.mark.parametrize("prefix", ["DATA:image/png;base64,", "data:image/png;BASE64,", "Data:Image/PNG;Base64,"])
+def test_data_url_keywords_are_case_insensitive(prefix):
+    raw = b"\x89PNG\r\n\x1a\n" + b"case" * 4
+    result, assets = extract_images({"logo": {"src": prefix + base64.b64encode(raw).decode()}})
+    assert list(assets.values()) == [raw]
+    assert result["logo"]["src"] in assets
