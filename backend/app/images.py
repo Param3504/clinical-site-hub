@@ -31,7 +31,10 @@ def sniff(data: bytes) -> str | None:
 
 
 def decode(src: str) -> bytes | None:
-    match = DATA_URL.match(src.lstrip())
+    text = src.lstrip()
+    match = DATA_URL.match(text)
+    if not match and text[:5].lower() == "data:":
+        raise ImageError("Image data URL is malformed")
     if match:
         if not match.group(3):
             raise ImageError("Only base64 data URLs are supported")

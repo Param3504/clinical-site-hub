@@ -196,3 +196,17 @@ def test_data_url_with_leading_whitespace_is_decoded(prefix):
     result, assets = extract_images({"logo": {"src": src}})
     assert list(assets.values()) == [data]
     assert result["logo"]["src"] in assets
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "data:image/png; base64,aGVsbG8=",
+        "data:image/png;name=my photo.png;base64,aGVsbG8=",
+        "DATA:image/png;base64",
+        "  data:png;base64,aGVsbG8=",
+    ],
+)
+def test_malformed_data_url_is_rejected(src):
+    with pytest.raises(ImageError):
+        extract_images({"hero": {"src": src}})
