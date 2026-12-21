@@ -18,13 +18,16 @@ def render_site_config(clinic: dict[str, Any]) -> bytes:
     node = shutil.which("node")
     if not node:
         raise BuildError("node is required to build sites")
-    result = subprocess.run(
-        [node, str(CONFIG_SCRIPT)],
-        input=json.dumps(clinic).encode("utf-8"),
-        capture_output=True,
-        timeout=30,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            [node, str(CONFIG_SCRIPT)],
+            input=json.dumps(clinic).encode("utf-8"),
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        raise BuildError("site config could not be generated") from None
     if result.returncode != 0:
         raise BuildError("site config could not be generated")
     return result.stdout

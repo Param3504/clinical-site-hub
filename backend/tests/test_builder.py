@@ -86,3 +86,13 @@ def test_special_characters_survive_in_site_config():
                 yield from strings(v)
 
     assert any(name in s for s in strings(config))
+
+
+@pytest.mark.parametrize("failure", [subprocess.TimeoutExpired("node", 30), OSError("cannot execute")])
+def test_node_that_hangs_or_cannot_start_raises_build_error(monkeypatch, failure):
+    def fail(*args, **kwargs):
+        raise failure
+
+    monkeypatch.setattr(builder.subprocess, "run", fail)
+    with pytest.raises(BuildError, match="could not be generated"):
+        build_site(sample())
