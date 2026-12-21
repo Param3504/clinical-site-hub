@@ -431,3 +431,18 @@ def test_github_publisher_turns_unexpected_responses_into_publish_error(body):
     assert "unexpected response" in str(raised.value)
     assert "secret-token" not in str(raised.value)
     assert calls == ["GET", "GET"]
+
+
+def test_get_publisher_ignores_whitespace_around_github_settings(monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", " secret-token\n")
+    monkeypatch.setenv("GITHUB_OWNER", " acme \r\n")
+    publisher = get_publisher()
+    assert isinstance(publisher, GitHubPublisher)
+    assert publisher.owner == "acme"
+    assert publisher.headers["Authorization"] == "Bearer secret-token"
+
+
+def test_get_publisher_treats_whitespace_only_settings_as_unset(monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "  \n")
+    monkeypatch.setenv("GITHUB_OWNER", "acme")
+    assert isinstance(get_publisher(), LocalFolderPublisher)

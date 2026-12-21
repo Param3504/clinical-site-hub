@@ -168,8 +168,8 @@ class GitHubPublisher:
 
 
 def get_publisher() -> Publisher:
-    token = os.getenv("GITHUB_TOKEN")
-    owner = os.getenv("GITHUB_OWNER")
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    owner = os.getenv("GITHUB_OWNER", "").strip()
     if token and owner:
         return GitHubPublisher(token, owner)
     return LocalFolderPublisher()
