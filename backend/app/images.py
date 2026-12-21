@@ -31,7 +31,7 @@ def sniff(data: bytes) -> str | None:
 
 
 def decode(src: str) -> bytes | None:
-    match = DATA_URL.match(src)
+    match = DATA_URL.match(src.lstrip())
     if match:
         if not match.group(3):
             raise ImageError("Only base64 data URLs are supported")

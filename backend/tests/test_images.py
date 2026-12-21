@@ -187,3 +187,12 @@ def test_data_url_keywords_are_case_insensitive(prefix):
     result, assets = extract_images({"logo": {"src": prefix + base64.b64encode(raw).decode()}})
     assert list(assets.values()) == [raw]
     assert result["logo"]["src"] in assets
+
+
+@pytest.mark.parametrize("prefix", [" ", "\n", "\t  "])
+def test_data_url_with_leading_whitespace_is_decoded(prefix):
+    data = b"\x89PNG\r\n\x1a\n" + b"0" * 16
+    src = prefix + "data:image/png;base64," + base64.b64encode(data).decode()
+    result, assets = extract_images({"logo": {"src": src}})
+    assert list(assets.values()) == [data]
+    assert result["logo"]["src"] in assets
