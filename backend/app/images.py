@@ -17,6 +17,7 @@ SIGNATURES = (
 )
 SVG_PROLOG = re.compile(rb"\s+|<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>\[]*(?:\[.*?\]\s*)?>", re.DOTALL)
 SVG_ROOT = re.compile(rb"<svg[\s/>]")
+SVG_ACTIVE = re.compile(rb"<\s*(?:script|foreignObject|iframe|object|embed)\b|\bon[a-z]+\s*=|javascript\s*:", re.IGNORECASE)
 
 
 class ImageError(ValueError):
@@ -82,6 +83,8 @@ def extract_images(clinic: dict[str, Any]) -> tuple[dict[str, Any], dict[str, by
                     ext = sniff(data)
                     if ext is None:
                         raise ImageError("Unsupported image type")
+                    if ext == "svg" and SVG_ACTIVE.search(data):
+                        raise ImageError("SVG images cannot contain scripts or embedded content")
                     path = f"assets/{hashlib.sha256(data).hexdigest()[:16]}.{ext}"
                     if path not in assets:
                         total += len(data)

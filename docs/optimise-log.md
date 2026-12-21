@@ -135,3 +135,4 @@
 2026-12-21: hardening: CORS_ORIGINS entries with a trailing slash (as copied from a browser address bar) now match the dashboard origin instead of being silently blocked; backend tests 199 passing to 200 passing.
 2026-12-21: hardening: SVG logos and icons (which the dashboard uploads as SVG data URLs) are now published as assets/*.svg instead of being rejected with 422; backend tests 200 passing to 207 passing.
 2026-12-21: hardening: surrounding whitespace in ADMIN_TOKEN (such as a trailing newline from a secrets file) is stripped and whitespace-only values count as unset, so a correct bearer token is not rejected; backend tests 207 passing to 208 passing.
+2026-12-21: hardening: SVG logos and icons containing scripts, event handlers, javascript: links or embedded content (foreignObject, iframe, object, embed) are rejected with 422 instead of being published as assets; backend tests 208 passing to 214 passing.

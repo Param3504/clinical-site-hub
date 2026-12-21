@@ -233,3 +233,26 @@ def test_non_svg_markup_is_still_rejected(markup):
     src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
     with pytest.raises(ImageError):
         extract_images({"logo": {"src": src}})
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        b"<svg><script>alert(1)</script></svg>",
+        b'<svg onload="alert(1)"></svg>',
+        b'<svg><a href="javascript:alert(1)"><rect/></a></svg>',
+        b"<svg><foreignObject><div/></foreignObject></svg>",
+        b"<svg><SCRIPT>x</SCRIPT></svg>",
+    ],
+)
+def test_svg_with_active_content_is_rejected(markup):
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    with pytest.raises(ImageError):
+        extract_images({"logo": {"src": src}})
+
+
+def test_plain_svg_shapes_are_still_accepted():
+    markup = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10z" fill="#123"/></svg>'
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    _, assets = extract_images({"logo": {"src": src}})
+    assert list(assets.values()) == [markup]
