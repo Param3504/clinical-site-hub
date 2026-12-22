@@ -956,3 +956,13 @@ def test_version_list_entries_carry_only_version_url_and_time(api):
     assert len(entries) == 1
     assert set(entries[0]) == {"version", "site_url", "created_at"}
     assert entries[0]["site_url"] == published["site_url"]
+
+
+def test_every_client_route_returns_404_for_an_unknown_client_and_creates_nothing(api):
+    assert api.get("/clients/4242").status_code == 404
+    assert api.get("/clients/4242/draft").status_code == 404
+    assert api.get("/clients/4242/validate").status_code == 404
+    assert api.get("/clients/4242/versions").status_code == 404
+    assert api.get("/clients/4242/versions/1").status_code == 404
+    assert api.post("/clients/4242/publish").status_code == 404
+    assert api.get("/clients").json() == []
