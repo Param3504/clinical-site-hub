@@ -131,3 +131,10 @@ def test_admin_token_surrounding_whitespace_is_stripped_and_whitespace_only_coun
     assert api.get("/clients").status_code == 200
     monkeypatch.setenv("ADMIN_TOKEN", "  \n")
     assert api.get("/clients").status_code == 503
+
+
+def test_health_reports_ok_and_ignores_a_wrong_token(api):
+    with TestClient(app) as bare:
+        assert bare.get("/health").json() == {"ok": True}
+        assert bare.get("/health", headers={"Authorization": "Bearer wrong"}).json() == {"ok": True}
+        assert bare.head("/health").status_code in (200, 405)
