@@ -1038,3 +1038,13 @@ def test_validating_a_draft_changes_nothing_and_does_not_reorder_the_list(api):
     assert api.get("/clients").json() == before
     assert [c["slug"] for c in before] == ["validate-second", "validate-first"]
     assert api.get(f"/clients/{a['id']}/draft").json() == draft_before
+
+
+def test_saving_a_draft_keeps_the_custom_domain_and_domain_change_keeps_the_draft(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "domain-and-draft")
+    api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "clinic.example.com"})
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+    api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "other.example.com"})
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == sample
