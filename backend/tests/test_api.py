@@ -1048,3 +1048,12 @@ def test_saving_a_draft_keeps_the_custom_domain_and_domain_change_keeps_the_draf
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
     api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "other.example.com"})
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == sample
+
+
+def test_client_name_is_trimmed_and_nul_names_are_rejected(api):
+    created = api.post("/clients", json={"name": "  Padded Clinic  ", "slug": "padded-clinic"})
+    assert created.status_code == 201
+    assert created.json()["name"] == "Padded Clinic"
+    assert api.post("/clients", json={"name": "Bad\x00Name", "slug": "nul-clinic"}).status_code == 422
+    assert api.post("/clients", json={"name": "   ", "slug": "blank-clinic"}).status_code == 422
+    assert [c["slug"] for c in api.get("/clients").json()] == ["padded-clinic"]
