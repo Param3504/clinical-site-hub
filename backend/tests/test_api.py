@@ -1057,3 +1057,16 @@ def test_client_name_is_trimmed_and_nul_names_are_rejected(api):
     assert api.post("/clients", json={"name": "Bad\x00Name", "slug": "nul-clinic"}).status_code == 422
     assert api.post("/clients", json={"name": "   ", "slug": "blank-clinic"}).status_code == 422
     assert [c["slug"] for c in api.get("/clients").json()] == ["padded-clinic"]
+
+
+def test_published_version_data_is_frozen_when_the_draft_changes_later(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "frozen-version")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    stored = api.get(f"/clients/{c['id']}/versions/1").json()
+    changed = json.loads(json.dumps(sample))
+    changed["brand"]["name"] = "Renamed After Publish"
+    assert api.put(f"/clients/{c['id']}/draft", json=changed).status_code == 200
+    assert api.get(f"/clients/{c['id']}/versions/1").json() == stored
+    assert stored["brand"]["name"] == sample["brand"]["name"]

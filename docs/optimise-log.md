@@ -159,3 +159,4 @@
 2026-12-22: hardening: API test that validating a draft changes nothing and does not reorder the client list; backend tests 241 passing to 242 passing, no app code change.
 2026-12-22: hardening: API test that saving a draft keeps the custom domain and changing the domain keeps the stored draft; backend tests 242 passing to 243 passing, no app code change.
 2026-12-22: hardening: API test that client names are trimmed and NUL or blank names are rejected with 422 without creating a client; backend tests 243 passing to 244 passing, no app code change.
+2026-12-22: hardening: API test that a published version keeps its data unchanged when the draft is edited afterwards; backend tests 244 passing to 245 passing, no app code change.
