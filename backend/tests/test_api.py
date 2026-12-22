@@ -1070,3 +1070,20 @@ def test_published_version_data_is_frozen_when_the_draft_changes_later(api):
     assert api.put(f"/clients/{c['id']}/draft", json=changed).status_code == 200
     assert api.get(f"/clients/{c['id']}/versions/1").json() == stored
     assert stored["brand"]["name"] == sample["brand"]["name"]
+
+
+def test_client_create_length_boundaries_and_non_string_values(api):
+    post = lambda body: api.post("/clients", json=body).status_code
+    assert post({"name": "ab", "slug": "ab"}) == 201
+    assert post({"name": "a", "slug": "one-char"}) == 422
+    assert post({"name": "n" * 120, "slug": "s" * 60}) == 201
+    assert post({"name": "n" * 121, "slug": "long-name"}) == 422
+    assert post({"name": "Valid", "slug": "s" * 61}) == 422
+    assert post({"name": "Valid", "slug": "a"}) == 422
+    for bad in (5, None, ["x"], {"a": 1}):
+        assert post({"name": bad, "slug": "bad-name"}) == 422
+        assert post({"name": "Valid", "slug": bad}) == 422
+    assert post({"name": "Valid"}) == 422
+    assert post({"slug": "no-name"}) == 422
+    assert [c["slug"] for c in api.get("/clients").json()].count("bad-name") == 0
+    assert len(api.get("/clients").json()) == 2
