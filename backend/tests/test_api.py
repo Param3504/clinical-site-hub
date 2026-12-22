@@ -873,3 +873,12 @@ def test_draft_exactly_at_the_size_limit_is_accepted_and_one_byte_over_is_reject
     over = {"brand": {"name": "x" * 51}}
     assert api.put(url, json=over).status_code == 413
     assert api.get(url).json()["data"] == body
+
+
+def test_malformed_or_empty_draft_bodies_are_rejected_and_keep_the_stored_draft(api):
+    c = make(api, "broken-body-clinic")
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Broken Body Clinic"}})
+    for body in ("", "{", '{"brand": }', "not json", "{'brand': 1}"):
+        response = api.put(f"/clients/{c['id']}/draft", content=body, headers={"Content-Type": "application/json"})
+        assert response.status_code == 422
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Broken Body Clinic"}}
