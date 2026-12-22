@@ -882,3 +882,8 @@ def test_malformed_or_empty_draft_bodies_are_rejected_and_keep_the_stored_draft(
         response = api.put(f"/clients/{c['id']}/draft", content=body, headers={"Content-Type": "application/json"})
         assert response.status_code == 422
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Broken Body Clinic"}}
+
+
+def test_saving_a_draft_for_an_unknown_client_returns_404_and_creates_nothing(api):
+    assert api.put("/clients/999/draft", json={"brand": {"name": "Ghost Clinic"}}).status_code == 404
+    assert api.get("/clients").json() == []
