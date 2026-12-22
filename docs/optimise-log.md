@@ -144,3 +144,4 @@
 2026-12-22: hardening: API test that empty and malformed JSON draft bodies are rejected with 422 and leave the stored draft unchanged; backend tests 226 passing to 227 passing, no app code change.
 2026-12-22: hardening: API test that saving a draft for an unknown client returns 404 and creates no client; backend tests 227 passing to 228 passing, no app code change.
 2026-12-22: hardening: API test that /health returns {"ok": true} and stays open even with a wrong bearer token; backend tests 228 passing to 229 passing, no app code change.
+2026-12-22: hardening: API test that publishing moves the client to the top of the client list; backend tests 229 passing to 230 passing, no app code change.

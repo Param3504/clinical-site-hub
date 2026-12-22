@@ -887,3 +887,12 @@ def test_malformed_or_empty_draft_bodies_are_rejected_and_keep_the_stored_draft(
 def test_saving_a_draft_for_an_unknown_client_returns_404_and_creates_nothing(api):
     assert api.put("/clients/999/draft", json={"brand": {"name": "Ghost Clinic"}}).status_code == 404
     assert api.get("/clients").json() == []
+
+
+def test_publishing_moves_the_client_to_the_top_of_the_list(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    first = make(api, "demo-meridian")
+    make(api, "other-clinic")
+    api.put(f"/clients/{first['id']}/draft", json=sample)
+    assert api.post(f"/clients/{first['id']}/publish").status_code == 200
+    assert [c["slug"] for c in api.get("/clients").json()] == ["demo-meridian", "other-clinic"]
