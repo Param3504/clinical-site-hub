@@ -1009,3 +1009,17 @@ def test_version_numbers_are_scoped_to_their_own_client(api):
     assert api.get(f"/clients/{second['id']}/versions/2").status_code == 404
     assert api.get(f"/clients/{second['id']}/versions/1").status_code == 200
     assert [v["version"] for v in api.get(f"/clients/{second['id']}/versions").json()] == [1]
+
+
+def test_invalid_edit_after_publish_fails_validation_but_keeps_published_state(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "broken-after")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Only A Name"}})
+    assert api.get(f"/clients/{c['id']}/validate").json()["valid"] is False
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 422
+    row = api.get(f"/clients/{c['id']}").json()
+    assert row["status"] == "published"
+    assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [1]
+    assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
