@@ -139,3 +139,4 @@
 2026-12-21: hardening: GITHUB_OWNER is validated as a GitHub account name before any request, so a value with slashes or query characters can no longer alter the API paths (publish returns 502); backend tests 214 passing to 221 passing.
 2026-12-22: hardening: a blank, non-numeric or non-positive MAX_DRAFT_BYTES now falls back to the 40 MB default instead of stopping the API at startup; backend tests 221 passing to 222 passing.
 2026-12-22: hardening: unit tests for has_nul (values, keys, nested lists) and too_deep (exactly the 32 level limit allowed, one more rejected); backend tests 222 passing to 224 passing, no app code change.
+2026-12-22: hardening: API test that non-object draft bodies (list, string, number, null, boolean) are rejected with 422 and leave the stored draft unchanged; backend tests 224 passing to 225 passing, no app code change.

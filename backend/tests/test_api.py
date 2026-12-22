@@ -850,3 +850,12 @@ def test_read_limit_falls_back_to_default_for_blank_invalid_or_non_positive_valu
     assert config.read_limit("MAX_DRAFT_BYTES", 123) == 2048
     monkeypatch.delenv("MAX_DRAFT_BYTES")
     assert config.read_limit("MAX_DRAFT_BYTES", 123) == 123
+
+
+def test_non_object_draft_bodies_are_rejected_and_keep_the_stored_draft(api):
+    c = make(api, "shape-clinic")
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Shape Clinic"}})
+    for body in ("[]", "[1, 2]", '"text"', "42", "null", "true"):
+        response = api.put(f"/clients/{c['id']}/draft", content=body, headers={"Content-Type": "application/json"})
+        assert response.status_code == 422
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Shape Clinic"}}
