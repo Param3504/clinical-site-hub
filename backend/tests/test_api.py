@@ -859,3 +859,17 @@ def test_non_object_draft_bodies_are_rejected_and_keep_the_stored_draft(api):
         response = api.put(f"/clients/{c['id']}/draft", content=body, headers={"Content-Type": "application/json"})
         assert response.status_code == 422
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Shape Clinic"}}
+
+
+def test_draft_exactly_at_the_size_limit_is_accepted_and_one_byte_over_is_rejected(api, monkeypatch):
+    from app import config
+
+    c = make(api)
+    url = f"/clients/{c['id']}/draft"
+    body = {"brand": {"name": "x" * 50}}
+    size = len(json.dumps(body, ensure_ascii=False).encode())
+    monkeypatch.setattr(config, "MAX_DRAFT_BYTES", size)
+    assert api.put(url, json=body).status_code == 200
+    over = {"brand": {"name": "x" * 51}}
+    assert api.put(url, json=over).status_code == 413
+    assert api.get(url).json()["data"] == body
