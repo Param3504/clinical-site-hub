@@ -838,3 +838,15 @@ def test_invalid_request_with_unencodable_input_returns_422(api, method, url, bo
     assert response.status_code == 422
     assert response.json()["detail"][0]["msg"]
     assert api.get("/clients").json() == before
+
+
+def test_read_limit_falls_back_to_default_for_blank_invalid_or_non_positive_values(monkeypatch):
+    from app import config
+
+    for value in ("", "  ", "abc", "1.5", "0", "-5"):
+        monkeypatch.setenv("MAX_DRAFT_BYTES", value)
+        assert config.read_limit("MAX_DRAFT_BYTES", 123) == 123
+    monkeypatch.setenv("MAX_DRAFT_BYTES", " 2048 ")
+    assert config.read_limit("MAX_DRAFT_BYTES", 123) == 2048
+    monkeypatch.delenv("MAX_DRAFT_BYTES")
+    assert config.read_limit("MAX_DRAFT_BYTES", 123) == 123

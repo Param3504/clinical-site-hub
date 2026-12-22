@@ -137,3 +137,4 @@
 2026-12-21: hardening: surrounding whitespace in ADMIN_TOKEN (such as a trailing newline from a secrets file) is stripped and whitespace-only values count as unset, so a correct bearer token is not rejected; backend tests 207 passing to 208 passing.
 2026-12-21: hardening: SVG logos and icons containing scripts, event handlers, javascript: links or embedded content (foreignObject, iframe, object, embed) are rejected with 422 instead of being published as assets; backend tests 208 passing to 214 passing.
 2026-12-21: hardening: GITHUB_OWNER is validated as a GitHub account name before any request, so a value with slashes or query characters can no longer alter the API paths (publish returns 502); backend tests 214 passing to 221 passing.
+2026-12-22: hardening: a blank, non-numeric or non-positive MAX_DRAFT_BYTES now falls back to the 40 MB default instead of stopping the API at startup; backend tests 221 passing to 222 passing.
