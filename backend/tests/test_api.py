@@ -1023,3 +1023,18 @@ def test_invalid_edit_after_publish_fails_validation_but_keeps_published_state(a
     assert row["status"] == "published"
     assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [1]
     assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
+
+
+def test_validating_a_draft_changes_nothing_and_does_not_reorder_the_list(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    a = make(api, "validate-first")
+    b = make(api, "validate-second")
+    api.put(f"/clients/{a['id']}/draft", json=sample)
+    api.put(f"/clients/{b['id']}/draft", json=sample)
+    before = api.get("/clients").json()
+    draft_before = api.get(f"/clients/{a['id']}/draft").json()
+    result = api.get(f"/clients/{a['id']}/validate")
+    assert result.status_code == 200 and result.json()["valid"] is True
+    assert api.get("/clients").json() == before
+    assert [c["slug"] for c in before] == ["validate-second", "validate-first"]
+    assert api.get(f"/clients/{a['id']}/draft").json() == draft_before

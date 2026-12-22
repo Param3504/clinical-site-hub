@@ -156,3 +156,4 @@
 2026-12-22: hardening: API test that setting a custom domain moves the client to the top of the client list; backend tests 238 passing to 239 passing, no app code change.
 2026-12-22: hardening: API test that version numbers are scoped to their own client (version 2 exists for one client and is 404 for another); backend tests 239 passing to 240 passing, no app code change.
 2026-12-22: hardening: API test that an invalid draft edit after publishing fails validation and publish with 422 while status, version list and stored version data stay unchanged; backend tests 240 passing to 241 passing, no app code change.
+2026-12-22: hardening: API test that validating a draft changes nothing and does not reorder the client list; backend tests 241 passing to 242 passing, no app code change.
