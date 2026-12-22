@@ -896,3 +896,16 @@ def test_publishing_moves_the_client_to_the_top_of_the_list(api):
     api.put(f"/clients/{first['id']}/draft", json=sample)
     assert api.post(f"/clients/{first['id']}/publish").status_code == 200
     assert [c["slug"] for c in api.get("/clients").json()] == ["demo-meridian", "other-clinic"]
+
+
+def test_custom_domain_label_and_total_length_boundaries(api):
+    c = make(api, "length-domain")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "a" * 63 + ".com"}).status_code == 200
+    assert api.put(url, json={"custom_domain": "a" * 64 + ".com"}).status_code == 422
+    assert api.put(url, json={"custom_domain": "a" * 63 + ".com"}).json()["custom_domain"] == "a" * 63 + ".com"
+    just_fits = ".".join(["a" * 60] * 4) + "." + "b" * 9
+    assert len(just_fits) == 253
+    assert api.put(url, json={"custom_domain": just_fits}).status_code == 200
+    assert api.put(url, json={"custom_domain": just_fits + "b"}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == just_fits
