@@ -1,4 +1,4 @@
-from app.validation import problems, prune
+from app.validation import MAX_DEPTH, has_nul, problems, prune, too_deep
 
 
 def test_prune_keeps_zero_false_and_whitespace_values():
@@ -28,3 +28,24 @@ def test_problems_reports_slash_prefixed_paths_sorted_and_empty_object_fails():
     paths = [item["path"] for item in found]
     assert paths == sorted(paths, key=lambda p: p.split("/"))
     assert problems({"brand": "x"}) != []
+
+
+def test_has_nul_finds_nul_in_values_keys_and_nested_lists():
+    assert has_nul({"a": "x\x00y"})
+    assert has_nul({"a\x00": 1})
+    assert has_nul({"a": [{"b": ["ok", "bad\x00"]}]})
+    assert not has_nul({"a": ["fine", {"b": 1, "c": None}], "d": 2.5})
+
+
+def nested(levels):
+    value = {}
+    for _ in range(levels - 1):
+        value = {"k": value}
+    return value
+
+
+def test_too_deep_allows_exactly_the_maximum_and_rejects_one_more():
+    assert not too_deep(nested(MAX_DEPTH))
+    assert too_deep(nested(MAX_DEPTH + 1))
+    assert too_deep({"a": [[[nested(MAX_DEPTH)]]]})
+    assert not too_deep("text")
