@@ -146,3 +146,4 @@
 2026-12-22: hardening: API test that /health returns {"ok": true} and stays open even with a wrong bearer token; backend tests 228 passing to 229 passing, no app code change.
 2026-12-22: hardening: API test that publishing moves the client to the top of the client list; backend tests 229 passing to 230 passing, no app code change.
 2026-12-22: hardening: API test for custom domain length limits (63 character label accepted and 64 rejected, 253 character name accepted and 254 rejected, stored domain unchanged after rejection); backend tests 230 passing to 231 passing, no app code change.
+2026-12-22: hardening: API test that the publish response carries only client and version, hides the draft and matches the admin list entry; backend tests 231 passing to 232 passing, no app code change.

@@ -909,3 +909,18 @@ def test_custom_domain_label_and_total_length_boundaries(api):
     assert api.put(url, json={"custom_domain": just_fits}).status_code == 200
     assert api.put(url, json={"custom_domain": just_fits + "b"}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == just_fits
+
+
+def test_publish_response_has_only_client_and_version_with_matching_list_entry(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-shape")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    body = api.post(f"/clients/{c['id']}/publish").json()
+    assert set(body) == {"client", "version"}
+    assert body["version"] == 1
+    assert body["client"]["site_url"] and body["client"]["last_published_at"]
+    assert "draft" not in body["client"]
+    listed = api.get("/clients").json()[0]
+    assert listed["id"] == c["id"]
+    assert listed["version_count"] == body["version"]
+    assert listed["site_url"] == body["client"]["site_url"]
