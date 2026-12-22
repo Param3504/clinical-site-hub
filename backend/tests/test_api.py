@@ -984,3 +984,13 @@ def test_create_and_list_responses_carry_exactly_the_documented_fields(api):
     rows = api.get("/clients").json()
     assert len(rows) == 1 and set(rows[0]) == base | {"version_count"}
     assert rows[0]["version_count"] == 0 and rows[0]["custom_domain"] is None
+
+
+def test_setting_a_domain_moves_the_client_to_the_top_of_the_list(api):
+    first = make(api, "domain-first")
+    make(api, "domain-second")
+    assert [c["slug"] for c in api.get("/clients").json()] == ["domain-second", "domain-first"]
+    assert api.put(f"/clients/{first['id']}/domain", json={"custom_domain": "first.example.com"}).status_code == 200
+    rows = api.get("/clients").json()
+    assert [c["slug"] for c in rows] == ["domain-first", "domain-second"]
+    assert rows[0]["custom_domain"] == "first.example.com" and rows[1]["custom_domain"] is None
