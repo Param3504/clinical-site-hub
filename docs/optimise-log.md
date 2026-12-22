@@ -154,3 +154,4 @@
 2026-12-22: hardening: unit test that image data exactly at the total size limit is accepted and one byte over is rejected; backend tests 236 passing to 237 passing, no app code change.
 2026-12-22: hardening: API test that the create and list responses carry exactly the documented client fields (list adds only version_count); backend tests 237 passing to 238 passing, no app code change.
 2026-12-22: hardening: API test that setting a custom domain moves the client to the top of the client list; backend tests 238 passing to 239 passing, no app code change.
+2026-12-22: hardening: API test that version numbers are scoped to their own client (version 2 exists for one client and is 404 for another); backend tests 239 passing to 240 passing, no app code change.

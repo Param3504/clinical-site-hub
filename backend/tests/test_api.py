@@ -994,3 +994,18 @@ def test_setting_a_domain_moves_the_client_to_the_top_of_the_list(api):
     rows = api.get("/clients").json()
     assert [c["slug"] for c in rows] == ["domain-first", "domain-second"]
     assert rows[0]["custom_domain"] == "first.example.com" and rows[1]["custom_domain"] is None
+
+
+def test_version_numbers_are_scoped_to_their_own_client(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    first = make(api, "scope-first")
+    second = make(api, "scope-second")
+    for c in (first, second):
+        api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{first['id']}/publish")
+    api.post(f"/clients/{first['id']}/publish")
+    api.post(f"/clients/{second['id']}/publish")
+    assert api.get(f"/clients/{first['id']}/versions/2").status_code == 200
+    assert api.get(f"/clients/{second['id']}/versions/2").status_code == 404
+    assert api.get(f"/clients/{second['id']}/versions/1").status_code == 200
+    assert [v["version"] for v in api.get(f"/clients/{second['id']}/versions").json()] == [1]
