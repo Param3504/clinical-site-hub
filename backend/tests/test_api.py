@@ -975,3 +975,12 @@ def test_saving_a_draft_moves_the_client_to_the_top_of_the_list(api):
     assert api.put(f"/clients/{first['id']}/draft", json={"brand": {"name": "First Clinic"}}).status_code == 200
     assert [c["slug"] for c in api.get("/clients").json()] == ["first-clinic", "second-clinic"]
     assert api.get(f"/clients/{second['id']}").json()["name"] == "Param Clinic"
+
+
+def test_create_and_list_responses_carry_exactly_the_documented_fields(api):
+    created = make(api, "shape-clinic")
+    base = {"id", "slug", "name", "status", "site_url", "last_published_at", "custom_domain", "created_at", "updated_at"}
+    assert set(created) == base
+    rows = api.get("/clients").json()
+    assert len(rows) == 1 and set(rows[0]) == base | {"version_count"}
+    assert rows[0]["version_count"] == 0 and rows[0]["custom_domain"] is None
