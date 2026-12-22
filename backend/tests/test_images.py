@@ -256,3 +256,13 @@ def test_plain_svg_shapes_are_still_accepted():
     src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
     _, assets = extract_images({"logo": {"src": src}})
     assert list(assets.values()) == [markup]
+
+
+def test_total_exactly_at_limit_is_accepted_and_one_byte_over_is_rejected(monkeypatch):
+    monkeypatch.setattr(images, "MAX_TOTAL_BYTES", len(PNG) + len(JPG))
+    clinic = {"a": {"src": data_url(PNG)}, "b": {"src": data_url(JPG, "image/jpeg")}}
+    out, assets = extract_images(clinic)
+    assert sorted(len(v) for v in assets.values()) == sorted([len(PNG), len(JPG)])
+    monkeypatch.setattr(images, "MAX_TOTAL_BYTES", len(PNG) + len(JPG) - 1)
+    with pytest.raises(ImageError, match="25 MB total"):
+        extract_images(clinic)
