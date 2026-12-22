@@ -945,3 +945,14 @@ def test_retry_after_failed_publish_succeeds_as_version_one(api, monkeypatch):
     body = api.post(f"/clients/{c['id']}/publish").json()
     assert body["version"] == 1
     assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [1]
+
+
+def test_version_list_entries_carry_only_version_url_and_time(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-version-shape")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    published = api.post(f"/clients/{c['id']}/publish").json()["client"]
+    entries = api.get(f"/clients/{c['id']}/versions").json()
+    assert len(entries) == 1
+    assert set(entries[0]) == {"version", "site_url", "created_at"}
+    assert entries[0]["site_url"] == published["site_url"]
