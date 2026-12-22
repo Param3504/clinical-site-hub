@@ -150,3 +150,4 @@
 2026-12-22: hardening: API test that a publish retried after a publisher failure succeeds as version 1 with no gap in version numbers; backend tests 232 passing to 233 passing, no app code change.
 2026-12-22: hardening: API test that version list entries carry only version, site_url and created_at and match the client site URL; backend tests 233 passing to 234 passing, no app code change.
 2026-12-22: hardening: API test that every per-client route (read, draft, validate, versions, version, publish) returns 404 for an unknown client and creates nothing; backend tests 234 passing to 235 passing, no app code change.
+2026-12-22: hardening: API test that saving a draft moves the client to the top of the client list without touching other clients; backend tests 235 passing to 236 passing, no app code change.

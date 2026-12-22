@@ -966,3 +966,12 @@ def test_every_client_route_returns_404_for_an_unknown_client_and_creates_nothin
     assert api.get("/clients/4242/versions/1").status_code == 404
     assert api.post("/clients/4242/publish").status_code == 404
     assert api.get("/clients").json() == []
+
+
+def test_saving_a_draft_moves_the_client_to_the_top_of_the_list(api):
+    first = make(api, "first-clinic")
+    second = make(api, "second-clinic")
+    assert [c["slug"] for c in api.get("/clients").json()] == ["second-clinic", "first-clinic"]
+    assert api.put(f"/clients/{first['id']}/draft", json={"brand": {"name": "First Clinic"}}).status_code == 200
+    assert [c["slug"] for c in api.get("/clients").json()] == ["first-clinic", "second-clinic"]
+    assert api.get(f"/clients/{second['id']}").json()["name"] == "Param Clinic"
