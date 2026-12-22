@@ -924,3 +924,24 @@ def test_publish_response_has_only_client_and_version_with_matching_list_entry(a
     assert listed["id"] == c["id"]
     assert listed["version_count"] == body["version"]
     assert listed["site_url"] == body["client"]["site_url"]
+
+
+def test_retry_after_failed_publish_succeeds_as_version_one(api, monkeypatch):
+    from app import main
+    from app.publisher import PublishError
+
+    real = main.get_publisher
+
+    class Broken:
+        def publish(self, slug, files):
+            raise PublishError("boom")
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-retry")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    monkeypatch.setattr(main, "get_publisher", lambda: Broken())
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 502
+    monkeypatch.setattr(main, "get_publisher", real)
+    body = api.post(f"/clients/{c['id']}/publish").json()
+    assert body["version"] == 1
+    assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [1]
