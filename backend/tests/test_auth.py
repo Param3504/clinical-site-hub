@@ -159,3 +159,10 @@ def test_trailing_slash_client_paths_do_not_bypass_the_token(api):
         for path in ("/clients/", "/clients/1/", "/clients/1/publish/"):
             assert bare.get(path, follow_redirects=False).status_code in (401, 404, 405, 307)
         assert bare.get("/clients/", follow_redirects=True).status_code in (401, 404)
+
+
+def test_prefix_and_truncated_tokens_do_not_authenticate(api):
+    with TestClient(app) as bare:
+        for supplied in ("test-admin-toke", "test-admin", "t", "test-admin-token\t"):
+            response = bare.get("/clients", headers={"Authorization": f"Bearer {supplied}"})
+            assert response.status_code == 401
