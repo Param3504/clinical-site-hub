@@ -175,3 +175,4 @@
 2026-12-23: hardening: auth test that non-ASCII bytes in the bearer token answer 401 rather than an error; backend tests 272 passing to 273 passing, no app code change.
 2026-12-23: hardening: unit test that a bare base64 image wrapped with CRLF line breaks decodes to the same asset as the unwrapped string; backend tests 273 passing to 274 passing, no app code change.
 2026-12-23: hardening: API test that IP addresses, numeric top levels, localhost and digits in the top level are rejected as custom domains and the stored domain is kept; backend tests 274 passing to 275 passing, no app code change.
+2026-12-23: hardening: API test that a padded draft brand name is trimmed on the client and non-string or non-object brand values leave the client name unchanged; backend tests 275 passing to 276 passing, no app code change.

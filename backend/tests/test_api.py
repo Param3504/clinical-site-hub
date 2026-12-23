@@ -1116,3 +1116,14 @@ def test_ip_addresses_and_numeric_top_levels_are_rejected_as_custom_domains(api)
     for value in ("192.168.1.1", "10.0.0.1", "clinic.example.123", "localhost", "clinic.example.c0m"):
         assert api.put(url, json={"custom_domain": value}).status_code == 422
     assert api.get(f"/clients/{created['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_draft_brand_name_is_trimmed_and_non_string_names_leave_client_name_unchanged(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "  Padded Clinic  "}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "Padded Clinic"
+    for value in (7, True, ["x"], {"a": 1}):
+        assert api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": value}}).status_code == 200
+        assert api.get(f"/clients/{c['id']}").json()["name"] == "Padded Clinic"
+    api.put(f"/clients/{c['id']}/draft", json={"brand": "text"})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "Padded Clinic"
