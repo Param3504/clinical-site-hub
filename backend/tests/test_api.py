@@ -1087,3 +1087,13 @@ def test_client_create_length_boundaries_and_non_string_values(api):
     assert post({"slug": "no-name"}) == 422
     assert [c["slug"] for c in api.get("/clients").json()].count("bad-name") == 0
     assert len(api.get("/clients").json()) == 2
+
+
+@pytest.mark.parametrize("body", ["[]", '"text"', "42", "null", "true"])
+def test_draft_body_that_is_not_an_object_is_rejected_and_keeps_stored_draft(api, body):
+    c = make(api, "non-object-draft")
+    url = f"/clients/{c['id']}/draft"
+    assert api.put(url, json={"brand": {"name": "Kept Clinic"}}).status_code == 200
+    bad = api.put(url, content=body, headers={"Content-Type": "application/json"})
+    assert bad.status_code == 422
+    assert api.get(url).json()["data"] == {"brand": {"name": "Kept Clinic"}}
