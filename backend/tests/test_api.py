@@ -1157,3 +1157,15 @@ def test_republishing_an_unchanged_draft_writes_identical_files_and_no_leftovers
     assert api.post(f"/clients/{c['id']}/publish").status_code == 200
     assert snapshot() == first
     assert sorted(p.name for p in root.iterdir() if p.name.startswith(".repeat-clinic")) == []
+
+
+def test_versions_are_isolated_between_clients(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    a = make(api, "isolated-first")
+    b = make(api, "isolated-second")
+    api.put(f"/clients/{a['id']}/draft", json=sample)
+    assert api.post(f"/clients/{a['id']}/publish").status_code == 200
+    assert api.get(f"/clients/{a['id']}/versions/1").status_code == 200
+    assert api.get(f"/clients/{b['id']}/versions/1").status_code == 404
+    assert api.get(f"/clients/{b['id']}/versions").json() == []
+    assert [c["version_count"] for c in api.get("/clients").json() if c["id"] == b["id"]] == [0]
