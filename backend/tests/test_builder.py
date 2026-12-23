@@ -96,3 +96,12 @@ def test_node_that_hangs_or_cannot_start_raises_build_error(monkeypatch, failure
     monkeypatch.setattr(builder.subprocess, "run", fail)
     with pytest.raises(BuildError, match="could not be generated"):
         build_site(sample())
+
+
+def test_every_built_path_is_accepted_by_the_publisher_path_check():
+    from app.publisher import check_path
+
+    files = build_site(sample())
+    assert files and all(isinstance(content, bytes) and content for content in files.values())
+    for path in files:
+        check_path(path)
