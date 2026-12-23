@@ -171,3 +171,4 @@
 2026-12-23: hardening: API test that malformed JSON draft bodies (truncated, single quoted, plain text, empty) fail with 422 and leave the stored draft unchanged; backend tests 262 passing to 266 passing, no app code change.
 2026-12-23: hardening: auth test that prefix, truncated and tab-padded tokens do not authenticate; backend tests 266 passing to 267 passing, no app code change.
 2026-12-23: hardening: unit test that SVG rejection ignores letter case in handlers, javascript: links and embedding tags and still applies after a byte order mark; backend tests 267 passing to 271 passing, no app code change.
+2026-12-23: hardening: publisher test that a 62 character slug is accepted and a 63 character slug is rejected without creating a folder; backend tests 271 passing to 272 passing, no app code change.

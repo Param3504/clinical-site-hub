@@ -65,6 +65,14 @@ def test_rejects_bad_slug(tmp_path, slug):
         LocalFolderPublisher(tmp_path).publish(slug, FILES)
 
 
+def test_slug_length_limit_accepts_62_characters_and_rejects_63(tmp_path):
+    LocalFolderPublisher(tmp_path).publish("a" * 62, FILES)
+    assert (tmp_path / ("a" * 62) / "index.html").exists()
+    with pytest.raises(PublishError):
+        LocalFolderPublisher(tmp_path).publish("a" * 63, FILES)
+    assert not (tmp_path / ("a" * 63)).exists()
+
+
 class FakeGitHub:
     def __init__(self, repo_exists=False, org=True, pages_status=201, same_tree=False, login="Acme"):
         self.calls = []
