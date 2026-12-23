@@ -152,3 +152,10 @@ def test_token_in_query_string_or_double_space_does_not_authenticate(api):
         assert bare.get("/clients?token=test-admin-token").status_code == 401
         assert bare.get("/clients?authorization=Bearer%20test-admin-token").status_code == 401
         assert bare.get("/clients", headers={"Authorization": "Bearer  test-admin-token"}).status_code == 401
+
+
+def test_trailing_slash_client_paths_do_not_bypass_the_token(api):
+    with TestClient(app) as bare:
+        for path in ("/clients/", "/clients/1/", "/clients/1/publish/"):
+            assert bare.get(path, follow_redirects=False).status_code in (401, 404, 405, 307)
+        assert bare.get("/clients/", follow_redirects=True).status_code in (401, 404)
