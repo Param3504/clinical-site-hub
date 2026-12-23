@@ -1107,3 +1107,12 @@ def test_malformed_json_draft_body_is_rejected_and_keeps_stored_draft(api, body)
     bad = api.put(url, content=body, headers={"Content-Type": "application/json"})
     assert bad.status_code == 422
     assert api.get(url).json()["data"] == {"brand": {"name": "Kept Clinic"}}
+
+
+def test_ip_addresses_and_numeric_top_levels_are_rejected_as_custom_domains(api):
+    created = make(api, "ip-domain")
+    url = f"/clients/{created['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    for value in ("192.168.1.1", "10.0.0.1", "clinic.example.123", "localhost", "clinic.example.c0m"):
+        assert api.put(url, json={"custom_domain": value}).status_code == 422
+    assert api.get(f"/clients/{created['id']}").json()["custom_domain"] == "clinic.example.com"
