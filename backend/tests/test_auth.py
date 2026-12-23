@@ -138,3 +138,10 @@ def test_health_reports_ok_and_ignores_a_wrong_token(api):
         assert bare.get("/health").json() == {"ok": True}
         assert bare.get("/health", headers={"Authorization": "Bearer wrong"}).json() == {"ok": True}
         assert bare.head("/health").status_code in (200, 405)
+
+
+def test_unknown_client_without_token_is_401_not_404(api):
+    with TestClient(app) as bare:
+        for method, path in (("get", "/clients/99999"), ("get", "/clients/99999/draft"), ("post", "/clients/99999/publish"), ("get", "/clients/99999/versions")):
+            assert getattr(bare, method)(path).status_code == 401
+        assert getattr(bare, "get")("/clients/99999", headers={"Authorization": "Bearer test-admin-token"}).status_code == 404
