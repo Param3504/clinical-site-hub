@@ -49,3 +49,7 @@ def test_too_deep_allows_exactly_the_maximum_and_rejects_one_more():
     assert too_deep(nested(MAX_DEPTH + 1))
     assert too_deep({"a": [[[nested(MAX_DEPTH)]]]})
     assert not too_deep("text")
+
+
+def test_prune_keeps_empty_lists_and_list_items_that_become_empty_objects():
+    assert prune({"a": [], "b": [{}, {"x": ""}], "c": {"d": {"e": None}}}) == {"a": [], "b": [{}, {}]}
