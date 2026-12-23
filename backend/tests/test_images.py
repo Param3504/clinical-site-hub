@@ -266,3 +266,20 @@ def test_total_exactly_at_limit_is_accepted_and_one_byte_over_is_rejected(monkey
     monkeypatch.setattr(images, "MAX_TOTAL_BYTES", len(PNG) + len(JPG) - 1)
     with pytest.raises(ImageError, match="25 MB total"):
         extract_images(clinic)
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        b"<svg><iframe src='x'/></svg>",
+        b"<svg><object data='x'/></svg>",
+        b"<svg><EMBED src='x'/></svg>",
+        b'<svg><rect onclick\n= "x()"/></svg>',
+        b'<svg><a href="JavaScript :alert(1)"/></svg>',
+        b"<svg>< script>x</script></svg>",
+    ],
+)
+def test_svg_with_embedding_elements_or_spaced_handlers_is_rejected(markup):
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    with pytest.raises(ImageError):
+        extract_images({"logo": {"src": src}})
