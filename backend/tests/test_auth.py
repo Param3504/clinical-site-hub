@@ -145,3 +145,10 @@ def test_unknown_client_without_token_is_401_not_404(api):
         for method, path in (("get", "/clients/99999"), ("get", "/clients/99999/draft"), ("post", "/clients/99999/publish"), ("get", "/clients/99999/versions")):
             assert getattr(bare, method)(path).status_code == 401
         assert getattr(bare, "get")("/clients/99999", headers={"Authorization": "Bearer test-admin-token"}).status_code == 404
+
+
+def test_token_in_query_string_or_double_space_does_not_authenticate(api):
+    with TestClient(app) as bare:
+        assert bare.get("/clients?token=test-admin-token").status_code == 401
+        assert bare.get("/clients?authorization=Bearer%20test-admin-token").status_code == 401
+        assert bare.get("/clients", headers={"Authorization": "Bearer  test-admin-token"}).status_code == 401
