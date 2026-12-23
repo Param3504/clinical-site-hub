@@ -283,3 +283,13 @@ def test_svg_with_embedding_elements_or_spaced_handlers_is_rejected(markup):
     src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
     with pytest.raises(ImageError):
         extract_images({"logo": {"src": src}})
+
+
+def test_bare_base64_image_over_the_size_limit_is_rejected_and_at_the_limit_accepted(monkeypatch):
+    import base64
+
+    monkeypatch.setattr(images, "MAX_IMAGE_BYTES", len(PNG))
+    ok, assets = extract_images({"a": {"src": base64.b64encode(PNG).decode()}})
+    assert list(assets.values()) == [PNG] and ok["a"]["src"] in assets
+    with pytest.raises(ImageError):
+        extract_images({"a": {"src": base64.b64encode(PNG + b"\x00").decode()}})

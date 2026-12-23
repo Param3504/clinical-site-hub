@@ -164,3 +164,4 @@
 2026-12-23: hardening: unit test that SVG data URLs with iframe, object, embed, spaced event handlers, spaced javascript: links or split script tags are rejected; backend tests 246 passing to 252 passing, no app code change.
 2026-12-23: hardening: API test that unknown client ids answer 401 without a token and 404 only with one, so client existence is not leaked; backend tests 252 passing to 253 passing, no app code change.
 2026-12-23: hardening: builder test that every built file path passes the publisher path check and no output file is empty; backend tests 253 passing to 254 passing, no app code change.
+2026-12-23: hardening: unit test that a bare base64 image is accepted exactly at the per-image limit and rejected one byte over; backend tests 254 passing to 255 passing, no app code change.
