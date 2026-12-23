@@ -308,3 +308,11 @@ def test_svg_rejection_ignores_letter_case_and_a_leading_byte_order_mark(markup)
     src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
     with pytest.raises(ImageError):
         extract_images({"logo": {"src": src}})
+
+
+def test_bare_base64_with_line_breaks_is_decoded_to_the_same_asset():
+    encoded = base64.b64encode(JPG).decode()
+    wrapped = "\r\n".join(encoded[i : i + 64] for i in range(0, len(encoded), 64))
+    out, assets = extract_images({"a": {"src": wrapped}, "b": {"src": encoded}})
+    assert out["a"]["src"] == out["b"]["src"]
+    assert list(assets.values()) == [JPG]

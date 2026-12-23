@@ -173,3 +173,4 @@
 2026-12-23: hardening: unit test that SVG rejection ignores letter case in handlers, javascript: links and embedding tags and still applies after a byte order mark; backend tests 267 passing to 271 passing, no app code change.
 2026-12-23: hardening: publisher test that a 62 character slug is accepted and a 63 character slug is rejected without creating a folder; backend tests 271 passing to 272 passing, no app code change.
 2026-12-23: hardening: auth test that non-ASCII bytes in the bearer token answer 401 rather than an error; backend tests 272 passing to 273 passing, no app code change.
+2026-12-23: hardening: unit test that a bare base64 image wrapped with CRLF line breaks decodes to the same asset as the unwrapped string; backend tests 273 passing to 274 passing, no app code change.
