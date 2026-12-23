@@ -1196,3 +1196,23 @@ def test_bare_github_io_is_rejected_as_a_custom_domain_and_stored_domain_is_kept
     for value in ("github.io", " GitHub.IO "):
         assert api.put(url, json={"custom_domain": value}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_same_embedded_image_used_twice_publishes_one_asset_file_referenced_by_both(api):
+    import base64
+    import os
+
+    raw = b"\x89PNG\r\n\x1a\n" + b"\x01" * 48
+    data_url = "data:image/png;base64," + base64.b64encode(raw).decode()
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["logo"] = {"src": data_url, "alt": "Logo"}
+    sample["hospitals"][0]["gallery"][0]["src"] = data_url
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    out = Path(os.environ["PUBLISHED_DIR"]) / "demo-meridian"
+    assets = list((out / "assets").glob("*.png"))
+    assert len(assets) == 1 and assets[0].read_bytes() == raw
+    config = (out / "site.config.js").read_text(encoding="utf-8")
+    assert config.count(f"assets/{assets[0].name}") >= 2
+    assert "data:image" not in config
