@@ -1178,3 +1178,12 @@ def test_publishing_leaves_the_stored_draft_data_unchanged(api):
     before = api.get(f"/clients/{c['id']}/draft").json()["data"]
     assert api.post(f"/clients/{c['id']}/publish").status_code == 200
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == before
+
+
+@pytest.mark.parametrize("bad", ["clinic.example.com.", "https://clinic.example.com", "clinic.example.com/path", "clinic.example.com:8080", "user@clinic.example.com", "*.example.com"])
+def test_domains_with_scheme_path_port_or_wildcard_are_rejected_and_stored_domain_is_kept(api, bad):
+    c = make(api, "domain-shapes")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    assert api.put(url, json={"custom_domain": bad}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
