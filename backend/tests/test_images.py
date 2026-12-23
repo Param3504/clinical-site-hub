@@ -293,3 +293,18 @@ def test_bare_base64_image_over_the_size_limit_is_rejected_and_at_the_limit_acce
     assert list(assets.values()) == [PNG] and ok["a"]["src"] in assets
     with pytest.raises(ImageError):
         extract_images({"a": {"src": base64.b64encode(PNG + b"\x00").decode()}})
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        b"<svg ONLOAD=\"alert(1)\"></svg>",
+        b'<svg><a xlink:href="JaVaScRiPt:alert(1)"><rect/></a></svg>',
+        b"<svg><IFRAME src=x></IFRAME></svg>",
+        b"\xef\xbb\xbf<svg><ForeignObject/></svg>",
+    ],
+)
+def test_svg_rejection_ignores_letter_case_and_a_leading_byte_order_mark(markup):
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    with pytest.raises(ImageError):
+        extract_images({"logo": {"src": src}})
