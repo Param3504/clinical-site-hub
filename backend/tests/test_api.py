@@ -1127,3 +1127,13 @@ def test_draft_brand_name_is_trimmed_and_non_string_names_leave_client_name_unch
         assert api.get(f"/clients/{c['id']}").json()["name"] == "Padded Clinic"
     api.put(f"/clients/{c['id']}/draft", json={"brand": "text"})
     assert api.get(f"/clients/{c['id']}").json()["name"] == "Padded Clinic"
+
+
+@pytest.mark.parametrize("version", [0, -1, 2])
+def test_zero_negative_and_missing_version_numbers_return_404_for_a_published_client(api, version):
+    sample = json.loads(SAMPLE.read_text())
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    assert api.get(f"/clients/{c['id']}/versions/{version}").status_code == 404
+    assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
