@@ -173,3 +173,11 @@ def test_non_ascii_token_bytes_are_rejected_with_401_not_an_error(api):
         for raw in ("Bearer tést".encode("latin-1"), "Bearer \xff\xfe".encode("latin-1")):
             response = bare.get("/clients", headers={"Authorization": raw})
             assert response.status_code == 401
+
+
+def test_domain_route_requires_token_and_leaves_domain_unchanged(api):
+    created = api.post("/clients", json={"name": "A Clinic", "slug": "a-clinic"}).json()
+    with TestClient(app) as bare:
+        assert bare.put(f"/clients/{created['id']}/domain", json={"custom_domain": "example.com"}).status_code == 401
+        assert bare.put(f"/clients/{created['id']}/domain", json={"custom_domain": "example.com"}, headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert api.get(f"/clients/{created['id']}").json()["custom_domain"] is None
