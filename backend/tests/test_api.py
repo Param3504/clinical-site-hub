@@ -1169,3 +1169,12 @@ def test_versions_are_isolated_between_clients(api):
     assert api.get(f"/clients/{b['id']}/versions/1").status_code == 404
     assert api.get(f"/clients/{b['id']}/versions").json() == []
     assert [c["version_count"] for c in api.get("/clients").json() if c["id"] == b["id"]] == [0]
+
+
+def test_publishing_leaves_the_stored_draft_data_unchanged(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "draft-kept")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    before = api.get(f"/clients/{c['id']}/draft").json()["data"]
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == before
