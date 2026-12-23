@@ -179,3 +179,4 @@
 2026-12-23: hardening: API test that version numbers 0, -1 and a not yet existing number return 404 for a published client while version 1 stays readable; backend tests 276 passing to 279 passing, no app code change.
 2026-12-23: hardening: unit test that prune keeps empty lists and list items that become empty objects while dropping emptied nested objects; backend tests 279 passing to 280 passing, no app code change.
 2026-12-23: hardening: auth test that the domain route answers 401 without a valid token and leaves the stored domain unchanged; backend tests 280 passing to 281 passing, no app code change.
+2026-12-23: hardening: API test that republishing an unchanged draft writes byte-identical files and leaves no staging folders behind; backend tests 281 passing to 282 passing, no app code change.

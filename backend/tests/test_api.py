@@ -1137,3 +1137,23 @@ def test_zero_negative_and_missing_version_numbers_return_404_for_a_published_cl
     assert api.post(f"/clients/{c['id']}/publish").status_code == 200
     assert api.get(f"/clients/{c['id']}/versions/{version}").status_code == 404
     assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
+
+
+def test_republishing_an_unchanged_draft_writes_identical_files_and_no_leftovers(api):
+    import os
+    from pathlib import Path
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "repeat-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    root = Path(os.environ["PUBLISHED_DIR"])
+    out = root / "repeat-clinic"
+
+    def snapshot():
+        return {str(p.relative_to(out)): p.read_bytes() for p in sorted(out.rglob("*")) if p.is_file()}
+
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    first = snapshot()
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    assert snapshot() == first
+    assert sorted(p.name for p in root.iterdir() if p.name.startswith(".repeat-clinic")) == []
