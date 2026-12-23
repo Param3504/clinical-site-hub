@@ -166,3 +166,10 @@ def test_prefix_and_truncated_tokens_do_not_authenticate(api):
         for supplied in ("test-admin-toke", "test-admin", "t", "test-admin-token\t"):
             response = bare.get("/clients", headers={"Authorization": f"Bearer {supplied}"})
             assert response.status_code == 401
+
+
+def test_non_ascii_token_bytes_are_rejected_with_401_not_an_error(api):
+    with TestClient(app) as bare:
+        for raw in ("Bearer tést".encode("latin-1"), "Bearer \xff\xfe".encode("latin-1")):
+            response = bare.get("/clients", headers={"Authorization": raw})
+            assert response.status_code == 401
