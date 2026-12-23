@@ -1187,3 +1187,12 @@ def test_domains_with_scheme_path_port_or_wildcard_are_rejected_and_stored_domai
     assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
     assert api.put(url, json={"custom_domain": bad}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_bare_github_io_is_rejected_as_a_custom_domain_and_stored_domain_is_kept(api):
+    c = make(api, "bare-pages")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    for value in ("github.io", " GitHub.IO "):
+        assert api.put(url, json={"custom_domain": value}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"

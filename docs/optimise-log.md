@@ -183,3 +183,4 @@
 2026-12-23: hardening: API test that published versions are isolated between clients (other client gets 404 and an empty version list, count stays 0); backend tests 282 passing to 283 passing, no app code change.
 2026-12-23: hardening: API test that publishing leaves the stored draft data unchanged; backend tests 283 passing to 284 passing, no app code change.
 2026-12-23: hardening: API test that custom domains with a trailing dot, scheme, path, port, userinfo or wildcard are rejected and the stored domain is kept; backend tests 284 passing to 290 passing, no app code change.
+2026-12-23: hardening: API test that the bare github.io domain (any case, padded) is rejected as a custom domain and the stored domain is kept; backend tests 290 passing to 291 passing, no app code change.
