@@ -1097,3 +1097,13 @@ def test_draft_body_that_is_not_an_object_is_rejected_and_keeps_stored_draft(api
     bad = api.put(url, content=body, headers={"Content-Type": "application/json"})
     assert bad.status_code == 422
     assert api.get(url).json()["data"] == {"brand": {"name": "Kept Clinic"}}
+
+
+@pytest.mark.parametrize("body", ['{"brand": ', "{'brand': {}}", "not json", ""])
+def test_malformed_json_draft_body_is_rejected_and_keeps_stored_draft(api, body):
+    c = make(api, "malformed-draft")
+    url = f"/clients/{c['id']}/draft"
+    assert api.put(url, json={"brand": {"name": "Kept Clinic"}}).status_code == 200
+    bad = api.put(url, content=body, headers={"Content-Type": "application/json"})
+    assert bad.status_code == 422
+    assert api.get(url).json()["data"] == {"brand": {"name": "Kept Clinic"}}

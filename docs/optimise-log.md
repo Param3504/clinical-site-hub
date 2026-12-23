@@ -168,3 +168,4 @@
 2026-12-23: hardening: auth test that a token in the query string or after a double space does not authenticate; backend tests 255 passing to 256 passing, no app code change.
 2026-12-23: hardening: API test that draft bodies which are not JSON objects (array, string, number, null, boolean) fail with 422 and leave the stored draft unchanged; backend tests 256 passing to 261 passing, no app code change.
 2026-12-23: hardening: auth test that trailing-slash client paths cannot bypass the token; backend tests 261 passing to 262 passing, no app code change.
+2026-12-23: hardening: API test that malformed JSON draft bodies (truncated, single quoted, plain text, empty) fail with 422 and leave the stored draft unchanged; backend tests 262 passing to 266 passing, no app code change.
