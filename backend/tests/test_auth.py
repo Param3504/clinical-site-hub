@@ -181,3 +181,12 @@ def test_domain_route_requires_token_and_leaves_domain_unchanged(api):
         assert bare.put(f"/clients/{created['id']}/domain", json={"custom_domain": "example.com"}).status_code == 401
         assert bare.put(f"/clients/{created['id']}/domain", json={"custom_domain": "example.com"}, headers={"Authorization": "Bearer wrong"}).status_code == 401
     assert api.get(f"/clients/{created['id']}").json()["custom_domain"] is None
+
+
+def test_publish_route_requires_token_and_creates_no_version(api):
+    created = api.post("/clients", json={"name": "B Clinic", "slug": "b-clinic"}).json()
+    with TestClient(app) as bare:
+        assert bare.post(f"/clients/{created['id']}/publish").status_code == 401
+        assert bare.post(f"/clients/{created['id']}/publish", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert api.get(f"/clients/{created['id']}/versions").json() == []
+    assert api.get(f"/clients/{created['id']}").json()["status"] == "draft"
