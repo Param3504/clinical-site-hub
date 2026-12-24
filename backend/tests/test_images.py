@@ -325,3 +325,18 @@ def test_images_inside_lists_nested_in_lists_are_decoded():
     assert out["groups"][1][0][0]["src"].endswith(".jpg")
     assert sorted(assets.values(), key=len) == sorted([PNG, JPG], key=len)
     assert len(assets) == 2
+
+
+@pytest.mark.parametrize(
+    "raw,mime,ext",
+    [
+        (b"RIFF\x24\x00\x00\x00WEBPVP8 " + b"\x00" * 40, "image/webp", "webp"),
+        (b"GIF89a" + b"\x00" * 40, "image/gif", "gif"),
+        (JPG, "image/png", "jpg"),
+        (PNG, "application/octet-stream", "png"),
+    ],
+)
+def test_asset_extension_follows_the_bytes_not_the_declared_mime_type(raw, mime, ext):
+    out, assets = extract_images({"logo": {"src": data_url(raw, mime)}})
+    assert out["logo"]["src"].endswith("." + ext)
+    assert list(assets.values()) == [raw]

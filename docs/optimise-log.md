@@ -186,3 +186,4 @@
 2026-12-23: hardening: API test that the bare github.io domain (any case, padded) is rejected as a custom domain and the stored domain is kept; backend tests 290 passing to 291 passing, no app code change.
 2026-12-23: hardening: API test that one embedded image used for the logo and a gallery photo publishes a single asset file referenced twice with no data URL left; backend tests 291 passing to 292 passing, no app code change.
 2026-12-24: hardening: unit test that images in lists nested inside lists are decoded to separate assets; backend tests 292 passing to 293 passing, no app code change.
+2026-12-24: hardening: unit test that asset extensions come from the image bytes (webp, gif, mislabelled jpg and png) rather than the declared MIME type; backend tests 293 passing to 297 passing, no app code change.
