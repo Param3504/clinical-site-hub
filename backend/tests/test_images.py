@@ -316,3 +316,12 @@ def test_bare_base64_with_line_breaks_is_decoded_to_the_same_asset():
     out, assets = extract_images({"a": {"src": wrapped}, "b": {"src": encoded}})
     assert out["a"]["src"] == out["b"]["src"]
     assert list(assets.values()) == [JPG]
+
+
+def test_images_inside_lists_nested_in_lists_are_decoded():
+    clinic = {"groups": [[{"src": data_url(PNG)}], [[{"src": data_url(JPG, "image/jpeg")}]]]}
+    out, assets = extract_images(clinic)
+    assert out["groups"][0][0]["src"].endswith(".png")
+    assert out["groups"][1][0][0]["src"].endswith(".jpg")
+    assert sorted(assets.values(), key=len) == sorted([PNG, JPG], key=len)
+    assert len(assets) == 2
