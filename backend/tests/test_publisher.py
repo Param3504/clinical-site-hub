@@ -536,3 +536,12 @@ def test_local_publisher_file_and_folder_name_clash_keeps_existing_site_and_leav
         pub.publish("demo", {"index.html": b"a", "index.html/inner.txt": b"b"})
     assert (tmp_path / "demo" / "index.html").read_bytes() == b"<h1>Hi</h1>"
     assert [p.name for p in tmp_path.iterdir()] == ["demo"]
+
+
+def test_github_publishes_cname_at_the_repo_root_with_its_exact_content():
+    fake = FakeGitHub(repo_exists=True)
+    files = {**FILES, "CNAME": b"clinic.example.com\n"}
+    make(fake).publish("demo", files)
+    by_path = {entry["path"]: entry["sha"] for entry in fake.tree}
+    assert "CNAME" in by_path
+    assert fake.blobs[int(by_path["CNAME"].removeprefix("blob")) - 1] == b"clinic.example.com\n"

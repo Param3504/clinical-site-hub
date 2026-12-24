@@ -199,3 +199,4 @@
 2026-12-24: hardening: publisher test that a file and folder name clash (index.html and index.html/inner.txt) raises a publish error, keeps the existing site and leaves no staging folder; backend tests 312 passing to 313 passing, no app code change.
 2026-12-24: hardening: API test that the client list exposes each client's custom domain and status alongside version count; backend tests 313 passing to 314 passing, no app code change.
 2026-12-24: hardening: API test that a version number published for one client is not readable through another client; backend tests 314 passing to 315 passing, no app code change.
+2026-12-24: hardening: publisher test that a CNAME file is pushed to the GitHub repo root as its own blob with exact content; backend tests 315 passing to 316 passing, no app code change.
