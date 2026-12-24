@@ -1305,3 +1305,15 @@ def test_a_cleared_custom_domain_can_be_taken_by_another_client(api):
     assert api.put(f"/clients/{a['id']}/domain", json=body).status_code == 409
     assert api.get(f"/clients/{a['id']}").json()["custom_domain"] is None
     assert api.get(f"/clients/{b['id']}").json()["custom_domain"] == "moving.example.com"
+
+
+def test_version_list_items_expose_only_version_site_url_and_created_at(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    published = api.post(f"/clients/{c['id']}/publish").json()
+    items = api.get(f"/clients/{c['id']}/versions").json()
+    assert len(items) == 1
+    assert set(items[0]) == {"version", "site_url", "created_at"}
+    assert items[0]["version"] == 1
+    assert items[0]["site_url"] == published["client"]["site_url"]
