@@ -1266,3 +1266,17 @@ def test_duplicate_slug_create_returns_409_and_keeps_the_existing_client_unchang
     assert rows[0]["id"] == first["id"] and rows[0]["name"] == "First Clinic"
     assert api.post("/clients", json={"name": "Third Clinic", "slug": "other-clinic"}).status_code == 201
     assert len(api.get("/clients").json()) == 2
+
+
+def test_list_exposes_custom_domain_and_status_per_client(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    plain = make(api, "plain-clinic")
+    live = make(api, "domain-clinic")
+    assert api.put(f"/clients/{live['id']}/domain", json={"custom_domain": "Clinic.Example.com"}).status_code == 200
+    api.put(f"/clients/{live['id']}/draft", json=sample)
+    assert api.post(f"/clients/{live['id']}/publish").status_code == 200
+    rows = {row["slug"]: row for row in api.get("/clients").json()}
+    assert rows["plain-clinic"]["custom_domain"] is None and rows["plain-clinic"]["status"] == "draft"
+    assert rows["domain-clinic"]["custom_domain"] == "clinic.example.com"
+    assert rows["domain-clinic"]["status"] == "published" and rows["domain-clinic"]["version_count"] == 1
+    assert plain["id"] != live["id"]
