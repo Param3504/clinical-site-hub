@@ -203,3 +203,4 @@
 2026-12-24: hardening: image tests that an SVG whose root element has the wrong case (<SVG>, <Svg>) is rejected as not an image; backend tests 316 passing to 318 passing, no app code change.
 2026-12-24: hardening: image test that empty and whitespace-only src values are left untouched with no assets; backend tests 318 passing to 319 passing, no app code change.
 2026-12-24: hardening: API test that a custom domain cleared from one client can be taken by another and is then refused for the first; backend tests 319 passing to 320 passing, no app code change.
+2026-12-24: hardening: validation test that prune keeps null, blank and emptied-object items inside lists while still cleaning them; backend tests 320 passing to 321 passing, no app code change.

@@ -53,3 +53,7 @@ def test_too_deep_allows_exactly_the_maximum_and_rejects_one_more():
 
 def test_prune_keeps_empty_lists_and_list_items_that_become_empty_objects():
     assert prune({"a": [], "b": [{}, {"x": ""}], "c": {"d": {"e": None}}}) == {"a": [], "b": [{}, {}]}
+
+
+def test_prune_leaves_null_and_blank_list_items_in_place():
+    assert prune({"a": [None, "", {"b": None}]}) == {"a": [None, "", {}]}
