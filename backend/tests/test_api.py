@@ -1317,3 +1317,17 @@ def test_version_list_items_expose_only_version_site_url_and_created_at(api):
     assert set(items[0]) == {"version", "site_url", "created_at"}
     assert items[0]["version"] == 1
     assert items[0]["site_url"] == published["client"]["site_url"]
+
+
+def test_version_numbers_are_counted_per_client(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    first = make(api, "first-clinic")
+    second = make(api, "second-clinic")
+    for client in (first, second):
+        api.put(f"/clients/{client['id']}/draft", json=sample)
+    api.post(f"/clients/{first['id']}/publish")
+    api.post(f"/clients/{first['id']}/publish")
+    out = api.post(f"/clients/{second['id']}/publish").json()
+    assert out["version"] == 1
+    assert [v["version"] for v in api.get(f"/clients/{second['id']}/versions").json()] == [1]
+    assert api.get(f"/clients/{second['id']}/versions/2").status_code == 404

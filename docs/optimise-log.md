@@ -207,3 +207,4 @@
 2026-12-24: hardening: unit test that prune leaves non-empty lists of scalars untouched; backend tests 321 passing to 322 passing, no app code change.
 2026-12-24: hardening: validation test that prune cleans objects inside nested lists and returns bare scalars unchanged; backend tests 322 passing to 323 passing, no app code change.
 2026-12-24: hardening: API test that version list items expose only version, site_url and created_at and never clinic data; backend tests 323 passing to 324 passing, no app code change.
+2026-12-24: hardening: API test that version numbers restart at 1 for each client and one client's versions are not readable under another; backend tests 324 passing to 325 passing, no app code change.
