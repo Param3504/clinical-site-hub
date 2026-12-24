@@ -527,3 +527,12 @@ def test_github_rejects_unsafe_owner_before_any_request(owner):
     with pytest.raises(PublishError):
         pub.publish("demo", FILES)
     assert calls == []
+
+
+def test_local_publisher_file_and_folder_name_clash_keeps_existing_site_and_leaves_no_staging(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("demo", FILES)
+    with pytest.raises(PublishError):
+        pub.publish("demo", {"index.html": b"a", "index.html/inner.txt": b"b"})
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"<h1>Hi</h1>"
+    assert [p.name for p in tmp_path.iterdir()] == ["demo"]

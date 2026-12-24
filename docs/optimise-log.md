@@ -196,3 +196,4 @@
 2026-12-24: hardening: auth test that an unset ADMIN_TOKEN makes the publish, draft and domain routes answer 503 and leaves the draft, domain, status and versions unchanged; backend tests 309 passing to 310 passing, no app code change.
 2026-12-24: hardening: API test that creating a client with a taken slug returns 409, keeps the existing client unchanged and a later create with a new slug still succeeds; backend tests 310 passing to 311 passing, no app code change.
 2026-12-24: hardening: auth test that the client read and list routes reject missing and wrong tokens without exposing client name or slug and leave the client intact; backend tests 311 passing to 312 passing, no app code change.
+2026-12-24: hardening: publisher test that a file and folder name clash (index.html and index.html/inner.txt) raises a publish error, keeps the existing site and leaves no staging folder; backend tests 312 passing to 313 passing, no app code change.
