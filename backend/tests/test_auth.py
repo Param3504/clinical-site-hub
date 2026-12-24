@@ -190,3 +190,15 @@ def test_publish_route_requires_token_and_creates_no_version(api):
         assert bare.post(f"/clients/{created['id']}/publish", headers={"Authorization": "Bearer wrong"}).status_code == 401
     assert api.get(f"/clients/{created['id']}/versions").json() == []
     assert api.get(f"/clients/{created['id']}").json()["status"] == "draft"
+
+
+def test_draft_route_requires_token_and_leaves_draft_unchanged(api):
+    created = api.post("/clients", json={"name": "C Clinic", "slug": "c-clinic"}).json()
+    path = f"/clients/{created['id']}/draft"
+    assert api.put(path, json={"brand": {"name": "Kept"}}).status_code == 200
+    with TestClient(app) as bare:
+        assert bare.put(path, json={"brand": {"name": "Hijacked"}}).status_code == 401
+        assert bare.put(path, json={"brand": {"name": "Hijacked"}}, headers={"Authorization": "Bearer wrong"}).status_code == 401
+        assert bare.get(path).status_code == 401
+    assert api.get(path).json()["data"] == {"brand": {"name": "Kept"}}
+    assert api.get(f"/clients/{created['id']}").json()["name"] == "Kept"
