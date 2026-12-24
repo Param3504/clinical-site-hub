@@ -1292,3 +1292,16 @@ def test_version_numbers_are_read_per_client_and_never_cross_clients(api):
     assert api.get(f"/clients/{second['id']}/versions/1").status_code == 404
     assert api.get(f"/clients/{second['id']}/versions").json() == []
     assert api.get(f"/clients/{second['id']}").json()["status"] == "draft"
+
+
+def test_a_cleared_custom_domain_can_be_taken_by_another_client(api):
+    a = make(api, "free-one")
+    b = make(api, "free-two")
+    body = {"custom_domain": "moving.example.com"}
+    assert api.put(f"/clients/{a['id']}/domain", json=body).status_code == 200
+    assert api.put(f"/clients/{b['id']}/domain", json=body).status_code == 409
+    assert api.put(f"/clients/{a['id']}/domain", json={"custom_domain": None}).status_code == 200
+    assert api.put(f"/clients/{b['id']}/domain", json=body).status_code == 200
+    assert api.put(f"/clients/{a['id']}/domain", json=body).status_code == 409
+    assert api.get(f"/clients/{a['id']}").json()["custom_domain"] is None
+    assert api.get(f"/clients/{b['id']}").json()["custom_domain"] == "moving.example.com"
