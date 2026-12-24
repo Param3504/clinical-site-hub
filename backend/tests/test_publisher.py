@@ -73,6 +73,19 @@ def test_slug_length_limit_accepts_62_characters_and_rejects_63(tmp_path):
     assert not (tmp_path / ("a" * 63)).exists()
 
 
+@pytest.mark.parametrize("slug", ["a", "7", "a-b", "9-clinic-1"])
+def test_local_publisher_accepts_single_character_and_digit_edged_slugs(tmp_path, slug):
+    LocalFolderPublisher(tmp_path).publish(slug, FILES)
+    assert (tmp_path / slug / "index.html").read_bytes() == FILES["index.html"]
+
+
+@pytest.mark.parametrize("slug", ["demo-", "a--", "-"])
+def test_local_publisher_rejects_trailing_hyphen_slugs_and_writes_nothing(tmp_path, slug):
+    with pytest.raises(PublishError):
+        LocalFolderPublisher(tmp_path).publish(slug, FILES)
+    assert not list(tmp_path.iterdir())
+
+
 class FakeGitHub:
     def __init__(self, repo_exists=False, org=True, pages_status=201, same_tree=False, login="Acme"):
         self.calls = []

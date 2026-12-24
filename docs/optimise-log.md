@@ -188,3 +188,4 @@
 2026-12-24: hardening: unit test that images in lists nested inside lists are decoded to separate assets; backend tests 292 passing to 293 passing, no app code change.
 2026-12-24: hardening: unit test that asset extensions come from the image bytes (webp, gif, mislabelled jpg and png) rather than the declared MIME type; backend tests 293 passing to 297 passing, no app code change.
 2026-12-24: hardening: API test that publishing a draft whose logo is an SVG with a script returns 422, creates no version, leaves the client as draft and writes no site folder; backend tests 297 passing to 298 passing, no app code change.
+2026-12-24: hardening: publisher tests that single-character, digit-edged and inner-hyphen slugs publish and that trailing-hyphen slugs are rejected with nothing written; backend tests 298 passing to 305 passing, no app code change.
