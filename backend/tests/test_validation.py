@@ -57,3 +57,7 @@ def test_prune_keeps_empty_lists_and_list_items_that_become_empty_objects():
 
 def test_prune_leaves_null_and_blank_list_items_in_place():
     assert prune({"a": [None, "", {"b": None}]}) == {"a": [None, "", {}]}
+
+
+def test_prune_keeps_nonempty_lists_of_scalars_untouched():
+    assert prune({"a": [1, "x", True, 0.5]}) == {"a": [1, "x", True, 0.5]}
