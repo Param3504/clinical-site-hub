@@ -235,6 +235,13 @@ def test_non_svg_markup_is_still_rejected(markup):
         extract_images({"logo": {"src": src}})
 
 
+@pytest.mark.parametrize("markup", [b"<SVG></SVG>", b"<Svg xmlns='http://www.w3.org/2000/svg'/>"])
+def test_svg_root_element_is_case_sensitive_and_wrong_case_is_rejected(markup):
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    with pytest.raises(ImageError):
+        extract_images({"logo": {"src": src}})
+
+
 @pytest.mark.parametrize(
     "markup",
     [
