@@ -61,3 +61,11 @@ def test_prune_leaves_null_and_blank_list_items_in_place():
 
 def test_prune_keeps_nonempty_lists_of_scalars_untouched():
     assert prune({"a": [1, "x", True, 0.5]}) == {"a": [1, "x", True, 0.5]}
+
+
+def test_prune_cleans_objects_inside_nested_lists_and_returns_scalars_unchanged():
+    data = {"a": [[{"x": "", "y": 1}], [None, {"z": None}]]}
+    assert prune(data) == {"a": [[{"y": 1}], [None, {}]]}
+    assert prune(5) == 5
+    assert prune("text") == "text"
+    assert prune(None) is None

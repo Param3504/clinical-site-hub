@@ -205,3 +205,4 @@
 2026-12-24: hardening: API test that a custom domain cleared from one client can be taken by another and is then refused for the first; backend tests 319 passing to 320 passing, no app code change.
 2026-12-24: hardening: validation test that prune keeps null, blank and emptied-object items inside lists while still cleaning them; backend tests 320 passing to 321 passing, no app code change.
 2026-12-24: hardening: unit test that prune leaves non-empty lists of scalars untouched; backend tests 321 passing to 322 passing, no app code change.
+2026-12-24: hardening: validation test that prune cleans objects inside nested lists and returns bare scalars unchanged; backend tests 322 passing to 323 passing, no app code change.
