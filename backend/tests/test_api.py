@@ -1256,3 +1256,13 @@ def test_client_ids_outside_the_valid_range_return_404_or_422_on_every_route(api
             assert getattr(api, method)(path.format(bad), **kwargs).status_code == 422
     assert api.get("/clients/1").status_code == 200
     assert api.get("/clients/1/versions").json() == []
+
+
+def test_duplicate_slug_create_returns_409_and_keeps_the_existing_client_unchanged(api):
+    first = api.post("/clients", json={"name": "First Clinic", "slug": "dup-clinic"}).json()
+    assert api.post("/clients", json={"name": "Second Clinic", "slug": "dup-clinic"}).status_code == 409
+    rows = api.get("/clients").json()
+    assert len(rows) == 1
+    assert rows[0]["id"] == first["id"] and rows[0]["name"] == "First Clinic"
+    assert api.post("/clients", json={"name": "Third Clinic", "slug": "other-clinic"}).status_code == 201
+    assert len(api.get("/clients").json()) == 2
