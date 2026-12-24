@@ -1331,3 +1331,12 @@ def test_version_numbers_are_counted_per_client(api):
     assert out["version"] == 1
     assert [v["version"] for v in api.get(f"/clients/{second['id']}/versions").json()] == [1]
     assert api.get(f"/clients/{second['id']}/versions/2").status_code == 404
+
+
+def test_client_name_is_trimmed_and_blank_or_nul_names_are_rejected_without_creating_clients(api):
+    created = api.post("/clients", json={"name": "  Trim Clinic  ", "slug": "trim-clinic"})
+    assert created.status_code == 201
+    assert created.json()["name"] == "Trim Clinic"
+    for bad in ("   ", " a ", "Bad\x00Name"):
+        assert api.post("/clients", json={"name": bad, "slug": "other-clinic"}).status_code == 422
+    assert [c["slug"] for c in api.get("/clients").json()] == ["trim-clinic"]
