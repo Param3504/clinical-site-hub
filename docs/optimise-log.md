@@ -195,3 +195,4 @@
 2026-12-24: hardening: API test that client ids of zero, negative, beyond 32-bit or 64-bit range return 404 and non-numeric ids return 422 on read, draft, versions, publish and domain routes; backend tests 308 passing to 309 passing, no app code change.
 2026-12-24: hardening: auth test that an unset ADMIN_TOKEN makes the publish, draft and domain routes answer 503 and leaves the draft, domain, status and versions unchanged; backend tests 309 passing to 310 passing, no app code change.
 2026-12-24: hardening: API test that creating a client with a taken slug returns 409, keeps the existing client unchanged and a later create with a new slug still succeeds; backend tests 310 passing to 311 passing, no app code change.
+2026-12-24: hardening: auth test that the client read and list routes reject missing and wrong tokens without exposing client name or slug and leave the client intact; backend tests 311 passing to 312 passing, no app code change.

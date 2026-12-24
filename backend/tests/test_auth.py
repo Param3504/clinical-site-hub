@@ -230,3 +230,16 @@ def test_unconfigured_token_blocks_publish_draft_and_domain_routes_and_changes_n
     assert api.get(f"{path}").json()["custom_domain"] is None
     assert api.get(f"{path}").json()["status"] == "draft"
     assert api.get(f"{path}/draft").json()["data"]["brand"]["name"] == "Kept"
+
+
+def test_read_and_list_routes_reject_bad_tokens_and_expose_no_client_data(api):
+    created = api.post("/clients", json={"name": "R Clinic", "slug": "r-clinic"}).json()
+    path = f"/clients/{created['id']}"
+    with TestClient(app) as bare:
+        for headers in ({}, {"Authorization": "Bearer wrong"}):
+            for url in (path, "/clients"):
+                response = bare.get(url, headers=headers)
+                assert response.status_code == 401
+                assert "r-clinic" not in response.text and "R Clinic" not in response.text
+    assert api.get(path).json()["slug"] == "r-clinic"
+    assert len(api.get("/clients").json()) == 1
