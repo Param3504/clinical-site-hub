@@ -215,3 +215,18 @@ def test_create_validate_and_version_routes_require_token_and_expose_nothing(api
             assert response.status_code == 401
             assert "d-clinic" not in response.text
     assert [c["slug"] for c in api.get("/clients").json()] == ["d-clinic"]
+
+
+def test_unconfigured_token_blocks_publish_draft_and_domain_routes_and_changes_nothing(api, monkeypatch):
+    created = api.post("/clients", json={"name": "D Clinic", "slug": "d-clinic"}).json()
+    path = f"/clients/{created['id']}"
+    assert api.put(f"{path}/draft", json={"brand": {"name": "Kept"}}).status_code == 200
+    monkeypatch.delenv("ADMIN_TOKEN")
+    assert api.post(f"{path}/publish").status_code == 503
+    assert api.put(f"{path}/draft", json={"brand": {"name": "Hijacked"}}).status_code == 503
+    assert api.put(f"{path}/domain", json={"custom_domain": "example.com"}).status_code == 503
+    monkeypatch.setenv("ADMIN_TOKEN", "test-admin-token")
+    assert api.get(f"{path}/versions").json() == []
+    assert api.get(f"{path}").json()["custom_domain"] is None
+    assert api.get(f"{path}").json()["status"] == "draft"
+    assert api.get(f"{path}/draft").json()["data"]["brand"]["name"] == "Kept"
