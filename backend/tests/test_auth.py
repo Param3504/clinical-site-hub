@@ -202,3 +202,16 @@ def test_draft_route_requires_token_and_leaves_draft_unchanged(api):
         assert bare.get(path).status_code == 401
     assert api.get(path).json()["data"] == {"brand": {"name": "Kept"}}
     assert api.get(f"/clients/{created['id']}").json()["name"] == "Kept"
+
+
+def test_create_validate_and_version_routes_require_token_and_expose_nothing(api):
+    created = api.post("/clients", json={"name": "D Clinic", "slug": "d-clinic"}).json()
+    base = f"/clients/{created['id']}"
+    with TestClient(app) as bare:
+        assert bare.post("/clients", json={"name": "E Clinic", "slug": "e-clinic"}).status_code == 401
+        assert bare.post("/clients", json={"name": "E Clinic", "slug": "e-clinic"}, headers={"Authorization": "Bearer wrong"}).status_code == 401
+        for path in (f"{base}/validate", f"{base}/versions", f"{base}/versions/1"):
+            response = bare.get(path)
+            assert response.status_code == 401
+            assert "d-clinic" not in response.text
+    assert [c["slug"] for c in api.get("/clients").json()] == ["d-clinic"]

@@ -191,3 +191,4 @@
 2026-12-24: hardening: publisher tests that single-character, digit-edged and inner-hyphen slugs publish and that trailing-hyphen slugs are rejected with nothing written; backend tests 298 passing to 305 passing, no app code change.
 2026-12-24: hardening: API test that the publish route requires the admin token and a rejected call creates no version and leaves the client as draft; backend tests 305 passing to 306 passing, no app code change.
 2026-12-24: hardening: auth test that the draft route rejects missing and wrong tokens for read and write and leaves the stored draft and client name unchanged; backend tests 306 passing to 307 passing, no app code change (needed npm ci for the node site-config step).
+2026-12-24: hardening: auth test that create, validate and version routes require the admin token, expose no client data when rejected and create no client; backend tests 307 passing to 308 passing, no app code change.
