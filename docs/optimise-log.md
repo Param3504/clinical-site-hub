@@ -198,3 +198,4 @@
 2026-12-24: hardening: auth test that the client read and list routes reject missing and wrong tokens without exposing client name or slug and leave the client intact; backend tests 311 passing to 312 passing, no app code change.
 2026-12-24: hardening: publisher test that a file and folder name clash (index.html and index.html/inner.txt) raises a publish error, keeps the existing site and leaves no staging folder; backend tests 312 passing to 313 passing, no app code change.
 2026-12-24: hardening: API test that the client list exposes each client's custom domain and status alongside version count; backend tests 313 passing to 314 passing, no app code change.
+2026-12-24: hardening: API test that a version number published for one client is not readable through another client; backend tests 314 passing to 315 passing, no app code change.

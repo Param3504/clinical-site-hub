@@ -1280,3 +1280,15 @@ def test_list_exposes_custom_domain_and_status_per_client(api):
     assert rows["domain-clinic"]["custom_domain"] == "clinic.example.com"
     assert rows["domain-clinic"]["status"] == "published" and rows["domain-clinic"]["version_count"] == 1
     assert plain["id"] != live["id"]
+
+
+def test_version_numbers_are_read_per_client_and_never_cross_clients(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    first = make(api, "first-clinic")
+    second = make(api, "second-clinic")
+    api.put(f"/clients/{first['id']}/draft", json=sample)
+    assert api.post(f"/clients/{first['id']}/publish").status_code == 200
+    assert api.get(f"/clients/{first['id']}/versions/1").status_code == 200
+    assert api.get(f"/clients/{second['id']}/versions/1").status_code == 404
+    assert api.get(f"/clients/{second['id']}/versions").json() == []
+    assert api.get(f"/clients/{second['id']}").json()["status"] == "draft"
