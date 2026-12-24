@@ -201,3 +201,4 @@
 2026-12-24: hardening: API test that a version number published for one client is not readable through another client; backend tests 314 passing to 315 passing, no app code change.
 2026-12-24: hardening: publisher test that a CNAME file is pushed to the GitHub repo root as its own blob with exact content; backend tests 315 passing to 316 passing, no app code change.
 2026-12-24: hardening: image tests that an SVG whose root element has the wrong case (<SVG>, <Svg>) is rejected as not an image; backend tests 316 passing to 318 passing, no app code change.
+2026-12-24: hardening: image test that empty and whitespace-only src values are left untouched with no assets; backend tests 318 passing to 319 passing, no app code change.

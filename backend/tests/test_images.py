@@ -347,3 +347,10 @@ def test_asset_extension_follows_the_bytes_not_the_declared_mime_type(raw, mime,
     out, assets = extract_images({"logo": {"src": data_url(raw, mime)}})
     assert out["logo"]["src"].endswith("." + ext)
     assert list(assets.values()) == [raw]
+
+
+def test_empty_and_whitespace_only_src_values_are_left_untouched():
+    clinic = {"a": {"src": ""}, "b": {"src": "   "}, "c": [{"src": "\n"}]}
+    result, assets = extract_images(clinic)
+    assert result == clinic
+    assert assets == {}
