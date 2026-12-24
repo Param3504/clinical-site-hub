@@ -1216,3 +1216,22 @@ def test_same_embedded_image_used_twice_publishes_one_asset_file_referenced_by_b
     config = (out / "site.config.js").read_text(encoding="utf-8")
     assert config.count(f"assets/{assets[0].name}") >= 2
     assert "data:image" not in config
+
+
+def test_publish_with_scripted_svg_returns_422_and_writes_nothing(api):
+    import base64
+    import os
+    from pathlib import Path
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    markup = b"<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>"
+    sample["brand"]["logo"] = {"src": "data:image/svg+xml;base64," + base64.b64encode(markup).decode(), "alt": "Logo"}
+    c = make(api, "scripted-svg-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    response = api.post(f"/clients/{c['id']}/publish")
+    assert response.status_code == 422
+    assert "SVG" in response.json()["detail"]
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    after = api.get(f"/clients/{c['id']}").json()
+    assert after["status"] == "draft" and after["site_url"] is None
+    assert not (Path(os.environ["PUBLISHED_DIR"]) / "scripted-svg-clinic").exists()
