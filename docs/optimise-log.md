@@ -192,3 +192,4 @@
 2026-12-24: hardening: API test that the publish route requires the admin token and a rejected call creates no version and leaves the client as draft; backend tests 305 passing to 306 passing, no app code change.
 2026-12-24: hardening: auth test that the draft route rejects missing and wrong tokens for read and write and leaves the stored draft and client name unchanged; backend tests 306 passing to 307 passing, no app code change (needed npm ci for the node site-config step).
 2026-12-24: hardening: auth test that create, validate and version routes require the admin token, expose no client data when rejected and create no client; backend tests 307 passing to 308 passing, no app code change.
+2026-12-24: hardening: API test that client ids of zero, negative, beyond 32-bit or 64-bit range return 404 and non-numeric ids return 422 on read, draft, versions, publish and domain routes; backend tests 308 passing to 309 passing, no app code change.

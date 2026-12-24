@@ -1235,3 +1235,24 @@ def test_publish_with_scripted_svg_returns_422_and_writes_nothing(api):
     after = api.get(f"/clients/{c['id']}").json()
     assert after["status"] == "draft" and after["site_url"] is None
     assert not (Path(os.environ["PUBLISHED_DIR"]) / "scripted-svg-clinic").exists()
+
+
+def test_client_ids_outside_the_valid_range_return_404_or_422_on_every_route(api):
+    api.post("/clients", json={"name": "A Clinic", "slug": "a-clinic"})
+    routes = (
+        ("get", "/clients/{}", None),
+        ("get", "/clients/{}/draft", None),
+        ("get", "/clients/{}/versions", None),
+        ("post", "/clients/{}/publish", None),
+        ("put", "/clients/{}/domain", {"custom_domain": None}),
+    )
+    for bad in ("0", "-1", str(2**31), str(2**63), str(2**200)):
+        for method, path, body in routes:
+            kwargs = {"json": body} if body is not None else {}
+            assert getattr(api, method)(path.format(bad), **kwargs).status_code == 404
+    for bad in ("abc", "1.5", "1e3"):
+        for method, path, body in routes:
+            kwargs = {"json": body} if body is not None else {}
+            assert getattr(api, method)(path.format(bad), **kwargs).status_code == 422
+    assert api.get("/clients/1").status_code == 200
+    assert api.get("/clients/1/versions").json() == []
