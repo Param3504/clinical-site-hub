@@ -271,3 +271,11 @@ def test_api_schema_lists_only_health_and_token_protected_client_routes(api):
         for p in paths - {"/health"}:
             concrete = p.replace("{client_id}", "1").replace("{version}", "1")
             assert bare.get(concrete).status_code in (401, 405)
+
+
+def test_unknown_paths_return_404_without_a_token_and_expose_no_client_data(api):
+    with TestClient(app) as bare:
+        for path in ["/", "/client", "/clients/1/unknown", "/admin", "/health/extra"]:
+            assert bare.get(path).status_code in (404, 401)
+        assert bare.get("/").status_code == 404
+        assert bare.get("/health/extra").status_code == 404
