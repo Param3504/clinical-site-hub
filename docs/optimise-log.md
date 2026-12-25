@@ -209,3 +209,4 @@
 2026-12-24: hardening: API test that version list items expose only version, site_url and created_at and never clinic data; backend tests 323 passing to 324 passing, no app code change.
 2026-12-24: hardening: API test that version numbers restart at 1 for each client and one client's versions are not readable under another; backend tests 324 passing to 325 passing, no app code change.
 2026-12-24: hardening: API test that client names are trimmed on create and blank, one-character-after-trim and NUL names are rejected without creating clients; backend tests 325 passing to 326 passing, no app code change.
+2026-12-25: hardening: publisher test that the GitHub tree request carries no base_tree so files removed from a site drop out of the next commit; backend tests 326 passing to 327 passing, no app code change.

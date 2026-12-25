@@ -545,3 +545,16 @@ def test_github_publishes_cname_at_the_repo_root_with_its_exact_content():
     by_path = {entry["path"]: entry["sha"] for entry in fake.tree}
     assert "CNAME" in by_path
     assert fake.blobs[int(by_path["CNAME"].removeprefix("blob")) - 1] == b"clinic.example.com\n"
+
+
+def test_github_tree_is_built_without_a_base_tree_so_removed_files_drop_out_of_the_site():
+    class Recording(FakeGitHub):
+        def __call__(self, request):
+            if request.method == "POST" and request.url.path.endswith("/git/trees"):
+                self.tree_body = json.loads(request.content)
+            return super().__call__(request)
+
+    fake = Recording(repo_exists=True)
+    make(fake).publish("demo", {"index.html": b"<h1>Hi</h1>"})
+    assert "base_tree" not in fake.tree_body
+    assert [entry["path"] for entry in fake.tree_body["tree"]] == ["index.html"]
