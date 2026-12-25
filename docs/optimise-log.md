@@ -232,3 +232,4 @@
 2026-12-25: hardening: publisher tests for check_path rejecting NUL, empty and dot segments and accepting ordinary site paths; backend tests 349 passing to 358 passing, no app code change.
 2026-12-25: hardening: API test that draft bodies that are not JSON objects (list, string, number, null, boolean) answer 422 and keep the saved draft; backend tests 358 passing to 364 passing, no app code change.
 2026-12-25: hardening: API test that malformed version numbers (abc, 1.5, 1e2) answer 422 and zero, negative or huge ones answer 404 or 422 while version 1 still reads; backend tests 364 passing to 365 passing, no app code change.
+2026-12-25: hardening: API test that validating an empty draft reports errors and creates no version or status change; backend tests 365 passing to 366 passing, no app code change.

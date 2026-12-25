@@ -1448,3 +1448,11 @@ def test_malformed_version_numbers_are_rejected_or_not_found(api):
     for missing in ("0", "-1", "99999999999"):
         assert api.get(f"{base}/{missing}").status_code in (404, 422)
     assert api.get(f"{base}/1").status_code == 200
+
+
+def test_validate_reports_errors_for_empty_draft_and_never_creates_versions(api):
+    c = make(api)
+    result = api.get(f"/clients/{c['id']}/validate").json()
+    assert result["valid"] is False and result["errors"]
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"
