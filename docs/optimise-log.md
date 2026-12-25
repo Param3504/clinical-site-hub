@@ -225,3 +225,4 @@
 2026-12-25: hardening: a brand name cut at 120 characters is stripped again so the client name never ends in a space, with API test; backend tests 339 passing to 340 passing.
 2026-12-25: hardening: auth test that unknown paths answer 404 without a token and the root and health sub-paths expose nothing; backend tests 340 passing to 341 passing, no app code change.
 2026-12-25: hardening: API test that publishing keeps the client id, slug, name and custom domain unchanged; backend tests 341 passing to 342 passing, no app code change.
+2026-12-25: hardening: builder test that template files and images are copied into the build byte for byte; backend tests 342 passing to 343 passing, no app code change.

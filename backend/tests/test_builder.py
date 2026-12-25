@@ -105,3 +105,13 @@ def test_every_built_path_is_accepted_by_the_publisher_path_check():
     assert files and all(isinstance(content, bytes) and content for content in files.values())
     for path in files:
         check_path(path)
+
+
+def test_template_files_and_images_are_copied_byte_for_byte():
+    files = build_site(sample())
+    template = ROOT / "site-template"
+    for name in TEMPLATE_FILES:
+        assert files[name] == (template / name).read_bytes()
+    for image in (template / "images").rglob("*"):
+        if image.is_file():
+            assert files[image.relative_to(template).as_posix()] == image.read_bytes()
