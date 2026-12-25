@@ -354,3 +354,17 @@ def test_empty_and_whitespace_only_src_values_are_left_untouched():
     result, assets = extract_images(clinic)
     assert result == clinic
     assert assets == {}
+
+
+def test_asset_paths_are_a_sixteen_character_content_hash_inside_assets_and_match_the_stored_keys():
+    import hashlib
+    import re
+
+    clinic = {"a": {"src": data_url(PNG)}, "b": [{"src": data_url(JPG, "image/jpeg")}]}
+    result, assets = extract_images(clinic)
+    paths = [result["a"]["src"], result["b"][0]["src"]]
+    for path in paths:
+        assert re.fullmatch(r"assets/[0-9a-f]{16}\.(png|jpg)", path)
+    assert set(paths) == set(assets)
+    for path, data in assets.items():
+        assert hashlib.sha256(data).hexdigest().startswith(path[len("assets/"):].split(".")[0])

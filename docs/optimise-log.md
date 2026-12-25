@@ -214,3 +214,4 @@
 2026-12-25: hardening: API test that every reserved word and look-alike slug (trailing newline or space, non-ASCII digits and letters, underscore, dot, slash) is rejected with 422 and creates no client; backend tests 328 passing to 329 passing, no app code change.
 2026-12-25: hardening: API test that drafts with a non-string, null or missing brand name (or a non-object brand) save fine and leave the client name unchanged; backend tests 329 passing to 330 passing, no app code change.
 2026-12-25: hardening: API test that punycode domains are accepted and lowercased while raw unicode domains are rejected and the stored domain is kept; backend tests 330 passing to 331 passing, no app code change.
+2026-12-25: hardening: image test that asset paths are assets/<16 hex of content sha256>.<ext> and exactly match the returned asset keys; backend tests 331 passing to 332 passing, no app code change.
