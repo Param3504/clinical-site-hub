@@ -228,3 +228,4 @@
 2026-12-25: hardening: builder test that template files and images are copied into the build byte for byte; backend tests 342 passing to 343 passing, no app code change.
 2026-12-25: hardening: API test that publishing one client leaves another client's list row as draft with zero versions, no site URL and no last published time; backend tests 343 passing to 344 passing, no app code change.
 2026-12-25: hardening: API test that republishing an unchanged draft stores identical data in the new version; backend tests 344 passing to 345 passing, no app code change.
+2026-12-25: hardening: API test that slugs with non-ASCII digits, accented, full-width or zero-width characters are rejected and nothing is created; backend tests 345 passing to 349 passing, no app code change.

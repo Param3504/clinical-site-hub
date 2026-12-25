@@ -1420,3 +1420,9 @@ def test_republishing_an_unchanged_draft_stores_identical_version_data(api):
     first = api.get(f"/clients/{c['id']}/versions/1").json()
     second = api.get(f"/clients/{c['id']}/versions/2").json()
     assert first == second
+
+
+@pytest.mark.parametrize("slug", ["clinic\u0663", "cl\u00efnic", "\uff43\uff4c\uff49\uff4e\uff49\uff43", "clinic\u200b"])
+def test_slug_with_non_ascii_digits_or_letters_is_rejected_and_nothing_is_created(api, slug):
+    assert api.post("/clients", json={"name": "Clinic", "slug": slug}).status_code == 422
+    assert api.get("/clients").json() == []
