@@ -1366,3 +1366,13 @@ def test_draft_with_non_string_or_missing_brand_name_keeps_client_name(api):
     for body in ({"brand": {"name": 123}}, {"brand": {"name": None}}, {"brand": "text"}, {"brand": ["x"]}, {"other": 1}, {}):
         assert api.put(f"/clients/{c['id']}/draft", json=body).status_code == 200
         assert api.get(f"/clients/{c['id']}").json()["name"] == "Param Clinic"
+
+
+def test_punycode_domains_are_accepted_and_raw_unicode_domains_are_rejected(api):
+    c = make(api, "idn-clinic")
+    url = f"/clients/{c['id']}/domain"
+    ok = api.put(url, json={"custom_domain": "XN--Bcher-Kva.Example.com"})
+    assert ok.status_code == 200 and ok.json()["custom_domain"] == "xn--bcher-kva.example.com"
+    for bad in ("bücher.example.com", "clinic.exämple.com", "clinic.example.cöm"):
+        assert api.put(url, json={"custom_domain": bad}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "xn--bcher-kva.example.com"
