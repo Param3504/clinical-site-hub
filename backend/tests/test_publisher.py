@@ -569,3 +569,14 @@ def test_local_publisher_republish_leaves_other_sites_untouched_and_no_leftover_
     assert (tmp_path / "demo" / "index.html").read_bytes() == b"v2"
     assert not (tmp_path / "demo" / "assets").exists()
     assert sorted(p.name for p in tmp_path.iterdir()) == ["demo", "other"]
+
+
+@pytest.mark.parametrize("path", ["a\x00b", "a//b", "a/./b", "a/", "./a"])
+def test_check_path_rejects_nul_empty_and_dot_segments(path):
+    with pytest.raises(PublishError):
+        publisher.check_path(path)
+
+
+@pytest.mark.parametrize("path", ["index.html", "assets/0123456789abcdef.png", "CNAME", "a/b/c.css"])
+def test_check_path_accepts_ordinary_site_paths(path):
+    publisher.check_path(path)
