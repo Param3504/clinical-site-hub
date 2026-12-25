@@ -69,3 +69,12 @@ def test_prune_cleans_objects_inside_nested_lists_and_returns_scalars_unchanged(
     assert prune(5) == 5
     assert prune("text") == "text"
     assert prune(None) is None
+
+
+def test_problems_is_empty_for_the_demo_clinic_and_for_its_pruned_copy():
+    import json
+    from pathlib import Path
+
+    sample = json.loads((Path(__file__).resolve().parents[2] / "clients" / "demo-meridian" / "clinic.json").read_text())
+    assert problems(sample) == []
+    assert problems(prune(sample)) == []
