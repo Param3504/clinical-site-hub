@@ -1,4 +1,5 @@
 import base64
+import copy
 
 import pytest
 
@@ -368,3 +369,14 @@ def test_asset_paths_are_a_sixteen_character_content_hash_inside_assets_and_matc
     assert set(paths) == set(assets)
     for path, data in assets.items():
         assert hashlib.sha256(data).hexdigest().startswith(path[len("assets/"):].split(".")[0])
+
+
+def test_failed_extraction_raises_without_mutating_the_input():
+    clinic = {
+        "brand": {"logo": {"src": data_url(PNG)}},
+        "gallery": [{"src": data_url(JPG, "image/jpeg")}, {"src": "data:image/png;base64,@@@@"}],
+    }
+    snapshot = copy.deepcopy(clinic)
+    with pytest.raises(ImageError):
+        extract_images(clinic)
+    assert clinic == snapshot
