@@ -1340,3 +1340,13 @@ def test_client_name_is_trimmed_and_blank_or_nul_names_are_rejected_without_crea
     for bad in ("   ", " a ", "Bad\x00Name"):
         assert api.post("/clients", json={"name": bad, "slug": "other-clinic"}).status_code == 422
     assert [c["slug"] for c in api.get("/clients").json()] == ["trim-clinic"]
+
+
+def test_non_object_draft_bodies_are_rejected_and_keep_the_saved_draft(api):
+    client_id = make(api)["id"]
+    url = f"/clients/{client_id}/draft"
+    kept = {"brand": {"name": "Kept Name"}}
+    assert api.put(url, json=kept).status_code == 200
+    for bad in ([], [{"brand": {}}], "text", 7, None):
+        assert api.put(url, json=bad).status_code == 422
+    assert api.get(url).json()["data"] == kept
