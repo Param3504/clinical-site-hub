@@ -1435,3 +1435,16 @@ def test_draft_body_that_is_not_an_object_is_rejected_and_keeps_saved_draft(api,
     response = api.put(f"/clients/{c['id']}/draft", json=body)
     assert response.status_code == 422
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Param Clinic"}}
+
+
+def test_malformed_version_numbers_are_rejected_or_not_found(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    base = f"/clients/{c['id']}/versions"
+    for bad in ("abc", "1.5", "1e2"):
+        assert api.get(f"{base}/{bad}").status_code == 422
+    for missing in ("0", "-1", "99999999999"):
+        assert api.get(f"{base}/{missing}").status_code in (404, 422)
+    assert api.get(f"{base}/1").status_code == 200
