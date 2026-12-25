@@ -243,3 +243,19 @@ def test_read_and_list_routes_reject_bad_tokens_and_expose_no_client_data(api):
                 assert "r-clinic" not in response.text and "R Clinic" not in response.text
     assert api.get(path).json()["slug"] == "r-clinic"
     assert len(api.get("/clients").json()) == 1
+
+
+def test_cors_accepts_several_comma_separated_origins_and_ignores_blank_entries(monkeypatch):
+    from fastapi import FastAPI
+
+    from app.main import configure_cors
+
+    monkeypatch.setenv("CORS_ORIGINS", " https://a.example.com/ , ,https://b.example.com,")
+    app = FastAPI()
+    configure_cors(app)
+    with TestClient(app) as c:
+        for origin in ("https://a.example.com", "https://b.example.com"):
+            headers = {"Origin": origin, "Access-Control-Request-Method": "GET"}
+            assert c.options("/x", headers=headers).headers["access-control-allow-origin"] == origin
+        other = {"Origin": "https://c.example.com", "Access-Control-Request-Method": "GET"}
+        assert "access-control-allow-origin" not in c.options("/x", headers=other).headers
