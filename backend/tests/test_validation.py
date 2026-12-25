@@ -78,3 +78,11 @@ def test_problems_is_empty_for_the_demo_clinic_and_for_its_pruned_copy():
     sample = json.loads((Path(__file__).resolve().parents[2] / "clients" / "demo-meridian" / "clinic.json").read_text())
     assert problems(sample) == []
     assert problems(prune(sample)) == []
+
+
+def test_problems_entries_have_path_and_message_and_come_back_in_path_order():
+    found = problems({"brand": "x", "contact": "y"})
+    assert found
+    assert all(set(item) == {"path", "message"} for item in found)
+    assert all(item["path"].startswith("/") and item["message"] for item in found)
+    assert [i["path"] for i in found] == sorted(i["path"] for i in found)
