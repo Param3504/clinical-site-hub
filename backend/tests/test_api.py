@@ -1382,3 +1382,15 @@ def test_draft_brand_name_cut_at_120_characters_has_no_trailing_space(api):
     c = make(api)
     api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "a" * 119 + " " + "b" * 10}})
     assert api.get(f"/clients/{c['id']}").json()["name"] == "a" * 119
+
+
+def test_publishing_keeps_client_id_slug_name_and_custom_domain(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "stable-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "stable.example.com"})
+    before = api.get(f"/clients/{c['id']}").json()
+    published = api.post(f"/clients/{c['id']}/publish").json()["client"]
+    after = api.get(f"/clients/{c['id']}").json()
+    for key in ("id", "slug", "name", "custom_domain"):
+        assert published[key] == before[key] == after[key]
