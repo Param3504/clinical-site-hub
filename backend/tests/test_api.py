@@ -1409,3 +1409,14 @@ def test_publishing_one_client_leaves_another_clients_list_row_unpublished(api):
     assert rows["idle-clinic"]["last_published_at"] is None
     assert rows["live-clinic"]["version_count"] == 1
     assert idle["id"] != live["id"]
+
+
+def test_republishing_an_unchanged_draft_stores_identical_version_data(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "repeat-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    first = api.get(f"/clients/{c['id']}/versions/1").json()
+    second = api.get(f"/clients/{c['id']}/versions/2").json()
+    assert first == second

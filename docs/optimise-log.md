@@ -227,3 +227,4 @@
 2026-12-25: hardening: API test that publishing keeps the client id, slug, name and custom domain unchanged; backend tests 341 passing to 342 passing, no app code change.
 2026-12-25: hardening: builder test that template files and images are copied into the build byte for byte; backend tests 342 passing to 343 passing, no app code change.
 2026-12-25: hardening: API test that publishing one client leaves another client's list row as draft with zero versions, no site URL and no last published time; backend tests 343 passing to 344 passing, no app code change.
+2026-12-25: hardening: API test that republishing an unchanged draft stores identical data in the new version; backend tests 344 passing to 345 passing, no app code change.
