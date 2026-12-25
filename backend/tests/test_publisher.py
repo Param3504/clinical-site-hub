@@ -558,3 +558,14 @@ def test_github_tree_is_built_without_a_base_tree_so_removed_files_drop_out_of_t
     make(fake).publish("demo", {"index.html": b"<h1>Hi</h1>"})
     assert "base_tree" not in fake.tree_body
     assert [entry["path"] for entry in fake.tree_body["tree"]] == ["index.html"]
+
+
+def test_local_publisher_republish_leaves_other_sites_untouched_and_no_leftover_folders(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("other", {"index.html": b"other"})
+    pub.publish("demo", FILES)
+    pub.publish("demo", {"index.html": b"v2"})
+    assert (tmp_path / "other" / "index.html").read_bytes() == b"other"
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"v2"
+    assert not (tmp_path / "demo" / "assets").exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["demo", "other"]

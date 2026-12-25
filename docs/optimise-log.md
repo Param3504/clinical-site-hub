@@ -217,3 +217,4 @@
 2026-12-25: hardening: image test that asset paths are assets/<16 hex of content sha256>.<ext> and exactly match the returned asset keys; backend tests 331 passing to 332 passing, no app code change.
 2026-12-25: hardening: auth test that CORS_ORIGINS accepts several comma-separated origins with spaces, trailing slashes and blank entries while other origins get no CORS header; backend tests 332 passing to 333 passing, no app code change.
 2026-12-25: hardening: image test that a failed extraction raises ImageError and leaves the input clinic unmodified; backend tests 333 passing to 334 passing, no app code change.
+2026-12-25: hardening: publisher test that republishing one site leaves other sites untouched, drops removed files and leaves no staging folders; backend tests 334 passing to 335 passing, no app code change.
