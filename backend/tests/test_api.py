@@ -1426,3 +1426,12 @@ def test_republishing_an_unchanged_draft_stores_identical_version_data(api):
 def test_slug_with_non_ascii_digits_or_letters_is_rejected_and_nothing_is_created(api, slug):
     assert api.post("/clients", json={"name": "Clinic", "slug": slug}).status_code == 422
     assert api.get("/clients").json() == []
+
+
+@pytest.mark.parametrize("body", [[], [1, 2], "text", 5, None, True])
+def test_draft_body_that_is_not_an_object_is_rejected_and_keeps_saved_draft(api, body):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Param Clinic"}})
+    response = api.put(f"/clients/{c['id']}/draft", json=body)
+    assert response.status_code == 422
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Param Clinic"}}
