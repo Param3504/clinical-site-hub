@@ -259,3 +259,15 @@ def test_cors_accepts_several_comma_separated_origins_and_ignores_blank_entries(
             assert c.options("/x", headers=headers).headers["access-control-allow-origin"] == origin
         other = {"Origin": "https://c.example.com", "Access-Control-Request-Method": "GET"}
         assert "access-control-allow-origin" not in c.options("/x", headers=other).headers
+
+
+def test_api_schema_lists_only_health_and_token_protected_client_routes(api):
+    from app.main import app as application
+
+    paths = set(application.openapi()["paths"])
+    assert "/health" in paths
+    assert all(p == "/health" or p == "/clients" or p.startswith("/clients/") for p in paths)
+    with TestClient(application) as bare:
+        for p in paths - {"/health"}:
+            concrete = p.replace("{client_id}", "1").replace("{version}", "1")
+            assert bare.get(concrete).status_code in (401, 405)
