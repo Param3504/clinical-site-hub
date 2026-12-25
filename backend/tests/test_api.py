@@ -1359,3 +1359,10 @@ def test_every_reserved_word_and_lookalike_slug_is_rejected_without_creating_a_c
         assert api.post("/clients", json={"name": "Okay", "slug": slug}).status_code == 422, slug
     assert api.get("/clients").json() == []
     assert api.post("/clients", json={"name": "Okay", "slug": "admin-clinic"}).status_code == 201
+
+
+def test_draft_with_non_string_or_missing_brand_name_keeps_client_name(api):
+    c = make(api)
+    for body in ({"brand": {"name": 123}}, {"brand": {"name": None}}, {"brand": "text"}, {"brand": ["x"]}, {"other": 1}, {}):
+        assert api.put(f"/clients/{c['id']}/draft", json=body).status_code == 200
+        assert api.get(f"/clients/{c['id']}").json()["name"] == "Param Clinic"
