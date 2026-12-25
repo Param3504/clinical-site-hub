@@ -1350,3 +1350,12 @@ def test_non_object_draft_bodies_are_rejected_and_keep_the_saved_draft(api):
     for bad in ([], [{"brand": {}}], "text", 7, None):
         assert api.put(url, json=bad).status_code == 422
     assert api.get(url).json()["data"] == kept
+
+
+def test_every_reserved_word_and_lookalike_slug_is_rejected_without_creating_a_client(api):
+    reserved = ("home", "services", "hospitals", "contact", "settings", "sidebar", "customize", "upgrade", "downloads", "api", "admin")
+    lookalikes = ("clinic\n", "clinic ", "\u0663\u0664clinic", "cl\u00efnic", "clinic_one", "clinic.one", "clinic/one")
+    for slug in reserved + lookalikes:
+        assert api.post("/clients", json={"name": "Okay", "slug": slug}).status_code == 422, slug
+    assert api.get("/clients").json() == []
+    assert api.post("/clients", json={"name": "Okay", "slug": "admin-clinic"}).status_code == 201

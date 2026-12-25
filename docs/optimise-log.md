@@ -211,3 +211,4 @@
 2026-12-24: hardening: API test that client names are trimmed on create and blank, one-character-after-trim and NUL names are rejected without creating clients; backend tests 325 passing to 326 passing, no app code change.
 2026-12-25: hardening: publisher test that the GitHub tree request carries no base_tree so files removed from a site drop out of the next commit; backend tests 326 passing to 327 passing, no app code change.
 2026-12-25: hardening: API test that non-object draft bodies (list, string, number, null) are rejected with 422 and leave the saved draft unchanged; backend tests 327 passing to 328 passing, no app code change.
+2026-12-25: hardening: API test that every reserved word and look-alike slug (trailing newline or space, non-ASCII digits and letters, underscore, dot, slash) is rejected with 422 and creates no client; backend tests 328 passing to 329 passing, no app code change.
