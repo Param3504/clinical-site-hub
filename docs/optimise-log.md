@@ -220,3 +220,4 @@
 2026-12-25: hardening: publisher test that republishing one site leaves other sites untouched, drops removed files and leaves no staging folders; backend tests 334 passing to 335 passing, no app code change.
 2026-12-25: hardening: auth test that the API schema lists only /health and /clients routes and each client route answers 401 or 405 without a token; backend tests 335 passing to 336 passing, no app code change.
 2026-12-25: hardening: validation test that the demo clinic and its pruned copy report no schema problems; backend tests 336 passing to 337 passing, no app code change.
+2026-12-25: hardening: image test that an image nested under a non-string src value is still decoded and rewritten; backend tests 337 passing to 338 passing, no app code change.

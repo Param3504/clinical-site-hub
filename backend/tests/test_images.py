@@ -380,3 +380,11 @@ def test_failed_extraction_raises_without_mutating_the_input():
     with pytest.raises(ImageError):
         extract_images(clinic)
     assert clinic == snapshot
+
+
+def test_images_nested_under_a_non_string_src_value_are_still_decoded():
+    clinic = {"hero": {"src": {"src": data_url(PNG)}}}
+    result, assets = extract_images(clinic)
+    path = result["hero"]["src"]["src"]
+    assert path.startswith("assets/") and path.endswith(".png")
+    assert assets == {path: PNG}
