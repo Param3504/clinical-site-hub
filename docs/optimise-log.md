@@ -226,3 +226,4 @@
 2026-12-25: hardening: auth test that unknown paths answer 404 without a token and the root and health sub-paths expose nothing; backend tests 340 passing to 341 passing, no app code change.
 2026-12-25: hardening: API test that publishing keeps the client id, slug, name and custom domain unchanged; backend tests 341 passing to 342 passing, no app code change.
 2026-12-25: hardening: builder test that template files and images are copied into the build byte for byte; backend tests 342 passing to 343 passing, no app code change.
+2026-12-25: hardening: API test that publishing one client leaves another client's list row as draft with zero versions, no site URL and no last published time; backend tests 343 passing to 344 passing, no app code change.

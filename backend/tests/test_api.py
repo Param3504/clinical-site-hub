@@ -1394,3 +1394,18 @@ def test_publishing_keeps_client_id_slug_name_and_custom_domain(api):
     after = api.get(f"/clients/{c['id']}").json()
     for key in ("id", "slug", "name", "custom_domain"):
         assert published[key] == before[key] == after[key]
+
+
+def test_publishing_one_client_leaves_another_clients_list_row_unpublished(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    idle = make(api, "idle-clinic")
+    live = make(api, "live-clinic")
+    api.put(f"/clients/{live['id']}/draft", json=sample)
+    assert api.post(f"/clients/{live['id']}/publish").status_code == 200
+    rows = {row["slug"]: row for row in api.get("/clients").json()}
+    assert rows["idle-clinic"]["status"] == "draft"
+    assert rows["idle-clinic"]["version_count"] == 0
+    assert rows["idle-clinic"]["site_url"] is None
+    assert rows["idle-clinic"]["last_published_at"] is None
+    assert rows["live-clinic"]["version_count"] == 1
+    assert idle["id"] != live["id"]
