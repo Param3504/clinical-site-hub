@@ -128,7 +128,7 @@ def save_draft(data: dict[str, Any] = Body(...), _: None = Depends(limit_draft_s
     client.draft = data
     brand = data.get("brand") if isinstance(data, dict) else None
     if isinstance(brand, dict) and isinstance(brand.get("name"), str) and brand["name"].strip():
-        client.name = brand["name"].strip()[:120]
+        client.name = brand["name"].strip()[:120].strip()
     db.commit()
     return {"data": client.draft, "updated_at": client.updated_at}
 

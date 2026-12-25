@@ -1376,3 +1376,9 @@ def test_punycode_domains_are_accepted_and_raw_unicode_domains_are_rejected(api)
     for bad in ("bücher.example.com", "clinic.exämple.com", "clinic.example.cöm"):
         assert api.put(url, json={"custom_domain": bad}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "xn--bcher-kva.example.com"
+
+
+def test_draft_brand_name_cut_at_120_characters_has_no_trailing_space(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "a" * 119 + " " + "b" * 10}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "a" * 119
