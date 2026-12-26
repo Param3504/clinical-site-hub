@@ -1537,3 +1537,13 @@ def test_duplicate_slug_rejected_keeps_original_client_unchanged(api):
     assert len(listed) == 1
     assert listed[0]["id"] == first["id"]
     assert listed[0]["name"] == "Param Clinic"
+
+
+def test_setting_the_same_domain_again_on_the_same_client_succeeds_and_keeps_it(api):
+    c = make(api)
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    again = api.put(url, json={"custom_domain": "Clinic.Example.com"})
+    assert again.status_code == 200
+    assert again.json()["custom_domain"] == "clinic.example.com"
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"

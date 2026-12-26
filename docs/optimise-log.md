@@ -247,3 +247,4 @@
 2026-12-26: hardening: auth test that 401 responses never echo the configured or supplied token; backend tests 396 passing to 397 passing, no app code change.
 2026-12-26: hardening: API test that version numbers 0, -1 and one past the latest answer 404 while version 1 still reads; backend tests 397 passing to 398 passing, no app code change.
 2026-12-26: hardening: API test that a duplicate slug answers 409 and leaves the original client's name and id as the only listed client; backend tests 398 passing to 399 passing, no app code change.
+2026-12-26: hardening: API test that setting the same domain again on the same client succeeds (no self-conflict) and stays normalised; backend tests 399 passing to 400 passing, no app code change.
