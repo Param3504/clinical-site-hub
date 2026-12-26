@@ -44,8 +44,7 @@ def check_path(path: str) -> None:
         or ".." in pure.parts
         or "\\" in path
         or "\x00" in path
-        or path.startswith(".")
-        or any(segment in ("", ".") for segment in segments)
+        or any(segment in ("", ".") or segment.startswith(".") for segment in segments)
     ):
         raise PublishError("Invalid file path in site output")
 
