@@ -1501,3 +1501,10 @@ def test_domain_labels_with_edge_hyphens_underscores_spaces_or_short_tld_are_rej
     assert api.put(url, json={"custom_domain": "label.example.com"}).status_code == 200
     assert api.put(url, json={"custom_domain": bad}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "label.example.com"
+
+
+@pytest.mark.parametrize("slug", ["-clinic", "clinic-", "my--clinic", "--", "a-", "-a"])
+def test_slugs_with_leading_trailing_or_doubled_hyphens_are_rejected_and_nothing_is_created(api, slug):
+    assert api.post("/clients", json={"name": "Hyphen Clinic", "slug": slug}).status_code == 422
+    assert api.get("/clients").json() == []
+    assert api.post("/clients", json={"name": "Hyphen Clinic", "slug": "my-clinic-2"}).status_code == 201

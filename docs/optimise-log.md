@@ -241,3 +241,4 @@
 2026-12-26: hardening: API test that a brand name cut at 120 characters on a space leaves no trailing space on the client name while the draft keeps the full value; backend tests 375 passing to 376 passing, no app code change.
 2026-12-26: hardening: publisher test that the local publisher URL is the file URI of each client's own site folder; backend tests 376 passing to 377 passing, no app code change.
 2026-12-26: hardening: API test that custom domains with edge hyphens, underscores, spaces or a one-letter TLD answer 422 and keep the stored domain; backend tests 377 passing to 383 passing, no app code change.
+2026-12-26: hardening: API test that slugs with leading, trailing or doubled hyphens answer 422 and create nothing; backend tests 383 passing to 389 passing, no app code change.
