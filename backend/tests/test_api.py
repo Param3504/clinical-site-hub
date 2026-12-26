@@ -1465,3 +1465,12 @@ def test_non_string_custom_domain_values_are_rejected_and_keep_the_stored_domain
     assert api.put(url, json={"custom_domain": "typed.example.com"}).status_code == 200
     assert api.put(url, json={"custom_domain": value}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "typed.example.com"
+
+
+def test_long_brand_name_is_cut_to_120_characters_for_the_client_name_only(api):
+    c = api.post("/clients", json={"name": "Start Clinic", "slug": "long-name"}).json()
+    long_name = "A" * 100 + " " + "B" * 60
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": long_name}})
+    assert len(api.get(f"/clients/{c['id']}").json()["name"]) <= 120
+    assert api.get(f"/clients/{c['id']}").json()["name"] == long_name[:120].strip()
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == long_name

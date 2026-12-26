@@ -235,3 +235,4 @@
 2026-12-25: hardening: API test that validating an empty draft reports errors and creates no version or status change; backend tests 365 passing to 366 passing, no app code change.
 2026-12-26: hardening: API test that non-string custom domain values (number, boolean, list, object) answer 422 and keep the stored domain; backend tests 366 passing to 370 passing, no app code change.
 2026-12-26: hardening: images test that an SVG with defs, gradients and inline style is accepted and stored byte for byte; backend tests 370 passing to 371 passing, no app code change.
+2026-12-26: hardening: API test that a brand name over 120 characters is cut for the client name while the draft keeps the full value; backend tests 371 passing to 372 passing, no app code change.
