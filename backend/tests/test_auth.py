@@ -279,3 +279,15 @@ def test_unknown_paths_return_404_without_a_token_and_expose_no_client_data(api)
             assert bare.get(path).status_code in (404, 401)
         assert bare.get("/").status_code == 404
         assert bare.get("/health/extra").status_code == 404
+
+
+def test_denied_responses_never_echo_configured_or_supplied_token(api, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "configured-secret-value")
+    with TestClient(app) as bare:
+        wrong = bare.get("/clients", headers={"Authorization": "Bearer supplied-wrong-value"})
+        missing = bare.get("/clients")
+    for denied in (wrong, missing):
+        assert denied.status_code == 401
+        body = denied.text + str(dict(denied.headers))
+        assert "configured-secret-value" not in body
+        assert "supplied-wrong-value" not in body
