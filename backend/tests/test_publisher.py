@@ -596,3 +596,9 @@ def test_local_publisher_url_points_at_the_site_folder_of_that_slug(tmp_path):
     assert first.url == (tmp_path / "alpha").resolve().as_uri()
     assert second.url == (tmp_path / "beta").resolve().as_uri()
     assert first.url != second.url
+
+
+def test_local_publisher_result_has_no_commit_and_deeply_nested_files_are_written(tmp_path):
+    result = LocalFolderPublisher(tmp_path).publish("deep", {"index.html": b"i", "assets/a/b/c/pic.png": b"\x89PNG"})
+    assert result.commit is None
+    assert (tmp_path / "deep" / "assets" / "a" / "b" / "c" / "pic.png").read_bytes() == b"\x89PNG"
