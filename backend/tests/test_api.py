@@ -1508,3 +1508,12 @@ def test_slugs_with_leading_trailing_or_doubled_hyphens_are_rejected_and_nothing
     assert api.post("/clients", json={"name": "Hyphen Clinic", "slug": slug}).status_code == 422
     assert api.get("/clients").json() == []
     assert api.post("/clients", json={"name": "Hyphen Clinic", "slug": "my-clinic-2"}).status_code == 201
+
+
+@pytest.mark.parametrize("bad", ["clinic.example.com\nevil.example.org", "clinic.example.com\r\nevil.example.org", "clinic\t.example.com", "clinic.example\n.com"])
+def test_domains_with_embedded_line_breaks_or_tabs_are_rejected_and_cname_stays_single_line(api, bad):
+    c = make(api, "line-domain")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "line.example.com"}).status_code == 200
+    assert api.put(url, json={"custom_domain": bad}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "line.example.com"
