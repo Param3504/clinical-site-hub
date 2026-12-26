@@ -1492,3 +1492,12 @@ def test_brand_name_cut_at_a_space_leaves_no_trailing_space_on_client_name(api):
     api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": f"  {long_name}  "}})
     assert api.get(f"/clients/{c['id']}").json()["name"] == "a" * 119
     assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == f"  {long_name}  "
+
+
+@pytest.mark.parametrize("bad", ["-clinic.example.com", "clinic-.example.com", "clinic.-example.com", "clinic_name.example.com", "clinic example.com", "clinic.example.c"])
+def test_domain_labels_with_edge_hyphens_underscores_spaces_or_short_tld_are_rejected(api, bad):
+    c = make(api, "label-domain")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "label.example.com"}).status_code == 200
+    assert api.put(url, json={"custom_domain": bad}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "label.example.com"
