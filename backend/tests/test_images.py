@@ -397,3 +397,9 @@ def test_svg_with_inline_style_and_gradients_is_accepted_and_keeps_its_bytes():
     (path, stored), = assets.items()
     assert path.endswith(".svg") and stored == markup
     assert result["logo"]["src"] == path
+
+
+@pytest.mark.parametrize("raw", [b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 40, b"RIFF\x24\x00\x00\x00AVI LIST" + b"\x00" * 40])
+def test_riff_containers_that_are_not_webp_are_rejected(raw):
+    with pytest.raises(ImageError):
+        extract_images({"logo": {"src": data_url(raw, "image/webp")}})
