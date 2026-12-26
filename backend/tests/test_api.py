@@ -1608,3 +1608,16 @@ def test_client_name_is_trimmed_and_length_and_nul_limits_are_enforced(api):
     assert create("x" * 121, "name-over").status_code == 422
     assert create("bad\x00name", "name-nul").status_code == 422
     assert sorted(c["slug"] for c in api.get("/clients").json()) == ["name-max", "name-min", "name-trim"]
+
+
+def test_rejected_publish_after_a_good_one_keeps_status_site_url_time_and_version_count(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    before = api.get(f"/clients/{c['id']}").json()
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "x"}})
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 422
+    after = api.get(f"/clients/{c['id']}").json()
+    assert (after["status"], after["site_url"], after["last_published_at"]) == (before["status"], before["site_url"], before["last_published_at"])
+    assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [1]
