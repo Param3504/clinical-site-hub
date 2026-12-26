@@ -252,3 +252,4 @@
 2026-12-26: hardening: API test that the list's last published time is never older than the earlier version's time and versions are newest first; backend tests 401 passing to 402 passing, no app code change.
 2026-12-26: hardening: API test that saving one client's draft leaves another client's draft empty; backend tests 402 passing to 403 passing, no app code change.
 2026-12-26: hardening: API test that draft saves with a list, string, number or null body answer 422 and keep the stored draft; backend tests 403 passing to 408 passing, no app code change.
+2026-12-26: hardening: API test that client names are trimmed, 2 to 120 characters and reject NUL bytes with nothing stored on rejection; backend tests 408 passing to 409 passing, no app code change.

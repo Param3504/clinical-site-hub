@@ -1593,3 +1593,18 @@ def test_draft_save_rejects_non_object_bodies_and_keeps_the_stored_draft(api, bo
     assert api.put(f"/clients/{c['id']}/draft", json=body).status_code == 422
     stored = api.get(f"/clients/{c['id']}/draft").json()["data"]
     assert stored == {"brand": {"name": "Param Clinic"}}
+
+
+def test_client_name_is_trimmed_and_length_and_nul_limits_are_enforced(api):
+    def create(name, slug):
+        return api.post("/clients", json={"name": name, "slug": slug})
+
+    ok = create("  Param Clinic  ", "name-trim")
+    assert ok.status_code in (200, 201)
+    assert ok.json()["name"] == "Param Clinic"
+    assert create("   a   ", "name-short").status_code == 422
+    assert create("ab", "name-min").status_code in (200, 201)
+    assert create("x" * 120, "name-max").status_code in (200, 201)
+    assert create("x" * 121, "name-over").status_code == 422
+    assert create("bad\x00name", "name-nul").status_code == 422
+    assert sorted(c["slug"] for c in api.get("/clients").json()) == ["name-max", "name-min", "name-trim"]
