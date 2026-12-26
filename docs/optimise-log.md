@@ -253,3 +253,4 @@
 2026-12-26: hardening: API test that saving one client's draft leaves another client's draft empty; backend tests 402 passing to 403 passing, no app code change.
 2026-12-26: hardening: API test that draft saves with a list, string, number or null body answer 422 and keep the stored draft; backend tests 403 passing to 408 passing, no app code change.
 2026-12-26: hardening: API test that client names are trimmed, 2 to 120 characters and reject NUL bytes with nothing stored on rejection; backend tests 408 passing to 409 passing, no app code change.
+2026-12-26: hardening: auth test that the admin token is compared case-sensitively (upper and mixed case variants answer 401); backend tests 409 passing to 410 passing, no app code change.

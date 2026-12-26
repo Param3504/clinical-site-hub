@@ -291,3 +291,10 @@ def test_denied_responses_never_echo_configured_or_supplied_token(api, monkeypat
         body = denied.text + str(dict(denied.headers))
         assert "configured-secret-value" not in body
         assert "supplied-wrong-value" not in body
+
+
+def test_token_comparison_is_case_sensitive(api):
+    with TestClient(app) as bare:
+        assert bare.get("/clients", headers={"Authorization": "Bearer TEST-ADMIN-TOKEN"}).status_code == 401
+        assert bare.get("/clients", headers={"Authorization": "Bearer Test-Admin-Token"}).status_code == 401
+        assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token"}).status_code == 200
