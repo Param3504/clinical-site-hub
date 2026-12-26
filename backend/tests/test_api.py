@@ -1575,3 +1575,12 @@ def test_last_published_time_is_not_older_than_the_earlier_version(api):
     item = api.get("/clients").json()[0]
     assert item["last_published_at"] >= versions[1]["created_at"]
     assert versions[0]["created_at"] >= versions[1]["created_at"]
+
+
+def test_saving_one_clients_draft_leaves_another_clients_draft_untouched(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    first = make(api, "draft-one")
+    second = make(api, "draft-two")
+    assert api.put(f"/clients/{first['id']}/draft", json=sample).status_code == 200
+    assert api.get(f"/clients/{second['id']}/draft").json()["data"] == {}
+    assert api.get(f"/clients/{first['id']}/draft").json()["data"] == sample

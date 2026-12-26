@@ -250,3 +250,4 @@
 2026-12-26: hardening: API test that setting the same domain again on the same client succeeds (no self-conflict) and stays normalised; backend tests 399 passing to 400 passing, no app code change.
 2026-12-26: hardening: API test that read-only GETs (client, draft, versions, version) never reorder the client list; backend tests 400 passing to 401 passing, no app code change.
 2026-12-26: hardening: API test that the list's last published time is never older than the earlier version's time and versions are newest first; backend tests 401 passing to 402 passing, no app code change.
+2026-12-26: hardening: API test that saving one client's draft leaves another client's draft empty; backend tests 402 passing to 403 passing, no app code change.
