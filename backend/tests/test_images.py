@@ -403,3 +403,18 @@ def test_svg_with_inline_style_and_gradients_is_accepted_and_keeps_its_bytes():
 def test_riff_containers_that_are_not_webp_are_rejected(raw):
     with pytest.raises(ImageError):
         extract_images({"logo": {"src": data_url(raw, "image/webp")}})
+
+
+def test_url_safe_base64_and_missing_padding_in_data_urls_are_rejected_and_input_is_unchanged():
+    raw = PNG + b"\xfb\xff\xfe"
+    encoded = base64.b64encode(raw).decode()
+    assert "+" in encoded or "/" in encoded
+    url_safe = encoded.replace("+", "-").replace("/", "_")
+    unpadded = base64.b64encode(PNG + b"\x01").decode().rstrip("=")
+    assert len(unpadded) % 4 != 0
+    for payload in (url_safe, unpadded):
+        clinic = {"hero": {"src": f"data:image/png;base64,{payload}"}}
+        snapshot = copy.deepcopy(clinic)
+        with pytest.raises(ImageError):
+            extract_images(clinic)
+        assert clinic == snapshot
