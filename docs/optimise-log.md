@@ -248,3 +248,4 @@
 2026-12-26: hardening: API test that version numbers 0, -1 and one past the latest answer 404 while version 1 still reads; backend tests 397 passing to 398 passing, no app code change.
 2026-12-26: hardening: API test that a duplicate slug answers 409 and leaves the original client's name and id as the only listed client; backend tests 398 passing to 399 passing, no app code change.
 2026-12-26: hardening: API test that setting the same domain again on the same client succeeds (no self-conflict) and stays normalised; backend tests 399 passing to 400 passing, no app code change.
+2026-12-26: hardening: API test that read-only GETs (client, draft, versions, version) never reorder the client list; backend tests 400 passing to 401 passing, no app code change.

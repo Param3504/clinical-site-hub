@@ -1040,6 +1040,22 @@ def test_validating_a_draft_changes_nothing_and_does_not_reorder_the_list(api):
     assert api.get(f"/clients/{a['id']}/draft").json() == draft_before
 
 
+def test_read_only_gets_do_not_reorder_the_client_list(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    a = make(api, "readonly-first")
+    b = make(api, "readonly-second")
+    api.put(f"/clients/{a['id']}/draft", json=sample)
+    api.put(f"/clients/{b['id']}/draft", json=sample)
+    api.post(f"/clients/{a['id']}/publish")
+    api.post(f"/clients/{b['id']}/publish")
+    api.put(f"/clients/{b['id']}/draft", json=sample)
+    before = api.get("/clients").json()
+    for path in ("", "/draft", "/versions", "/versions/1"):
+        assert api.get(f"/clients/{a['id']}{path}").status_code == 200
+    assert api.get("/clients").json() == before
+    assert [c["slug"] for c in before] == ["readonly-second", "readonly-first"]
+
+
 def test_saving_a_draft_keeps_the_custom_domain_and_domain_change_keeps_the_draft(api):
     sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
     c = make(api, "domain-and-draft")
