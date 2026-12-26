@@ -1517,3 +1517,13 @@ def test_domains_with_embedded_line_breaks_or_tabs_are_rejected_and_cname_stays_
     assert api.put(url, json={"custom_domain": "line.example.com"}).status_code == 200
     assert api.put(url, json={"custom_domain": bad}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "line.example.com"
+
+
+def test_version_zero_and_negative_numbers_are_404_and_do_not_shadow_real_versions(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    for number in ("0", "-1", "2"):
+        assert api.get(f"/clients/{c['id']}/versions/{number}").status_code == 404
+    assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200

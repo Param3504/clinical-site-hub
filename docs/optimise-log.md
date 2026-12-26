@@ -245,3 +245,4 @@
 2026-12-26: hardening: publisher path check now rejects hidden segments at any depth (assets/.git/config, a/b/.env), not only at the start; backend tests 389 passing to 392 passing.
 2026-12-26: hardening: API test that custom domains with embedded newlines, CRLF or tabs answer 422 and keep the stored domain, so a CNAME file stays one line; backend tests 392 passing to 396 passing, no app code change.
 2026-12-26: hardening: auth test that 401 responses never echo the configured or supplied token; backend tests 396 passing to 397 passing, no app code change.
+2026-12-26: hardening: API test that version numbers 0, -1 and one past the latest answer 404 while version 1 still reads; backend tests 397 passing to 398 passing, no app code change.
