@@ -234,3 +234,4 @@
 2026-12-25: hardening: API test that malformed version numbers (abc, 1.5, 1e2) answer 422 and zero, negative or huge ones answer 404 or 422 while version 1 still reads; backend tests 364 passing to 365 passing, no app code change.
 2026-12-25: hardening: API test that validating an empty draft reports errors and creates no version or status change; backend tests 365 passing to 366 passing, no app code change.
 2026-12-26: hardening: API test that non-string custom domain values (number, boolean, list, object) answer 422 and keep the stored domain; backend tests 366 passing to 370 passing, no app code change.
+2026-12-26: hardening: images test that an SVG with defs, gradients and inline style is accepted and stored byte for byte; backend tests 370 passing to 371 passing, no app code change.

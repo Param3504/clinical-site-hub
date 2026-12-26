@@ -388,3 +388,12 @@ def test_images_nested_under_a_non_string_src_value_are_still_decoded():
     path = result["hero"]["src"]["src"]
     assert path.startswith("assets/") and path.endswith(".png")
     assert assets == {path: PNG}
+
+
+def test_svg_with_inline_style_and_gradients_is_accepted_and_keeps_its_bytes():
+    markup = b'<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><rect style="fill:url(#g)" width="4" height="4"/></svg>'
+    src = "data:image/svg+xml;base64," + base64.b64encode(markup).decode()
+    result, assets = extract_images({"logo": {"src": src}})
+    (path, stored), = assets.items()
+    assert path.endswith(".svg") and stored == markup
+    assert result["logo"]["src"] == path
