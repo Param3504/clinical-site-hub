@@ -1563,3 +1563,15 @@ def test_setting_the_same_domain_again_on_the_same_client_succeeds_and_keeps_it(
     assert again.status_code == 200
     assert again.json()["custom_domain"] == "clinic.example.com"
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_last_published_time_is_not_older_than_the_earlier_version(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    for _ in range(2):
+        api.post(f"/clients/{c['id']}/publish")
+    versions = api.get(f"/clients/{c['id']}/versions").json()
+    item = api.get("/clients").json()[0]
+    assert item["last_published_at"] >= versions[1]["created_at"]
+    assert versions[0]["created_at"] >= versions[1]["created_at"]
