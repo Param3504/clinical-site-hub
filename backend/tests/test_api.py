@@ -1456,3 +1456,12 @@ def test_validate_reports_errors_for_empty_draft_and_never_creates_versions(api)
     assert result["valid"] is False and result["errors"]
     assert api.get(f"/clients/{c['id']}/versions").json() == []
     assert api.get(f"/clients/{c['id']}").json()["status"] == "draft"
+
+
+@pytest.mark.parametrize("value", [5, True, ["a.example.com"], {"d": "a.example.com"}])
+def test_non_string_custom_domain_values_are_rejected_and_keep_the_stored_domain(api, value):
+    c = make(api, "typed-domain")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "typed.example.com"}).status_code == 200
+    assert api.put(url, json={"custom_domain": value}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "typed.example.com"
