@@ -1474,3 +1474,13 @@ def test_long_brand_name_is_cut_to_120_characters_for_the_client_name_only(api):
     assert len(api.get(f"/clients/{c['id']}").json()["name"]) <= 120
     assert api.get(f"/clients/{c['id']}").json()["name"] == long_name[:120].strip()
     assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == long_name
+
+
+def test_blocked_publish_creates_no_version_and_sets_no_site_url_or_publish_time(api):
+    c = make(api, "blocked-publish")
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "x"}})
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 422
+    row = api.get(f"/clients/{c['id']}").json()
+    assert row["status"] == "draft"
+    assert row["site_url"] is None and row["last_published_at"] is None
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
