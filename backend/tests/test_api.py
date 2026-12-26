@@ -1527,3 +1527,13 @@ def test_version_zero_and_negative_numbers_are_404_and_do_not_shadow_real_versio
     for number in ("0", "-1", "2"):
         assert api.get(f"/clients/{c['id']}/versions/{number}").status_code == 404
     assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
+
+
+def test_duplicate_slug_rejected_keeps_original_client_unchanged(api):
+    first = make(api)
+    resp = api.post("/clients", json={"name": "Second Name", "slug": "param-clinic"})
+    assert resp.status_code == 409
+    listed = api.get("/clients").json()
+    assert len(listed) == 1
+    assert listed[0]["id"] == first["id"]
+    assert listed[0]["name"] == "Param Clinic"
