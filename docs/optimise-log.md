@@ -239,3 +239,4 @@
 2026-12-26: hardening: images test that RIFF containers other than WebP (WAVE, AVI) are rejected even when declared as image/webp; backend tests 372 passing to 374 passing, no app code change.
 2026-12-26: hardening: API test that a blocked publish leaves no version, no site URL and no last published time and the client stays draft; backend tests 374 passing to 375 passing, no app code change.
 2026-12-26: hardening: API test that a brand name cut at 120 characters on a space leaves no trailing space on the client name while the draft keeps the full value; backend tests 375 passing to 376 passing, no app code change.
+2026-12-26: hardening: publisher test that the local publisher URL is the file URI of each client's own site folder; backend tests 376 passing to 377 passing, no app code change.

@@ -580,3 +580,12 @@ def test_check_path_rejects_nul_empty_and_dot_segments(path):
 @pytest.mark.parametrize("path", ["index.html", "assets/0123456789abcdef.png", "CNAME", "a/b/c.css"])
 def test_check_path_accepts_ordinary_site_paths(path):
     publisher.check_path(path)
+
+
+def test_local_publisher_url_points_at_the_site_folder_of_that_slug(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    first = pub.publish("alpha", FILES)
+    second = pub.publish("beta", FILES)
+    assert first.url == (tmp_path / "alpha").resolve().as_uri()
+    assert second.url == (tmp_path / "beta").resolve().as_uri()
+    assert first.url != second.url
