@@ -1584,3 +1584,12 @@ def test_saving_one_clients_draft_leaves_another_clients_draft_untouched(api):
     assert api.put(f"/clients/{first['id']}/draft", json=sample).status_code == 200
     assert api.get(f"/clients/{second['id']}/draft").json()["data"] == {}
     assert api.get(f"/clients/{first['id']}/draft").json()["data"] == sample
+
+
+@pytest.mark.parametrize("body", [[], [1, 2], "text", 5, None])
+def test_draft_save_rejects_non_object_bodies_and_keeps_the_stored_draft(api, body):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Param Clinic"}})
+    assert api.put(f"/clients/{c['id']}/draft", json=body).status_code == 422
+    stored = api.get(f"/clients/{c['id']}/draft").json()["data"]
+    assert stored == {"brand": {"name": "Param Clinic"}}
