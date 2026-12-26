@@ -1484,3 +1484,11 @@ def test_blocked_publish_creates_no_version_and_sets_no_site_url_or_publish_time
     assert row["status"] == "draft"
     assert row["site_url"] is None and row["last_published_at"] is None
     assert api.get(f"/clients/{c['id']}/versions").json() == []
+
+
+def test_brand_name_cut_at_a_space_leaves_no_trailing_space_on_client_name(api):
+    c = make(api)
+    long_name = "a" * 119 + " tail"
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": f"  {long_name}  "}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "a" * 119
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == f"  {long_name}  "
