@@ -257,3 +257,4 @@
 2026-12-26: hardening: publisher test that the local publisher result carries no commit and deeply nested asset files are written byte for byte; backend tests 410 passing to 411 passing, no app code change.
 2026-12-26: hardening: API test that a rejected publish after a good one keeps status, site URL, last published time and the single version; backend tests 411 passing to 412 passing, no app code change.
 2026-12-26: hardening: image test that URL-safe alphabet and unpadded base64 data URLs are rejected with the input left unchanged; backend tests 412 passing to 413 passing, no app code change.
+2026-12-27: hardening: API test that saving a draft after a publish leaves version count, last published time, site URL and the versions list unchanged; backend tests 413 passing to 414 passing, no app code change.

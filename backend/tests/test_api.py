@@ -1621,3 +1621,18 @@ def test_rejected_publish_after_a_good_one_keeps_status_site_url_time_and_versio
     after = api.get(f"/clients/{c['id']}").json()
     assert (after["status"], after["site_url"], after["last_published_at"]) == (before["status"], before["site_url"], before["last_published_at"])
     assert [v["version"] for v in api.get(f"/clients/{c['id']}/versions").json()] == [1]
+
+
+def test_saving_drafts_never_changes_version_count_or_published_state(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    before = api.get("/clients").json()[0]
+    edited = {**sample, "brand": {**sample["brand"], "name": "Edited Name"}}
+    assert api.put(f"/clients/{c['id']}/draft", json=edited).status_code == 200
+    after = api.get("/clients").json()[0]
+    assert after["version_count"] == before["version_count"] == 1
+    assert after["last_published_at"] == before["last_published_at"]
+    assert after["site_url"] == before["site_url"]
+    assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1
