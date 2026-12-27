@@ -1687,3 +1687,16 @@ def test_domain_route_with_an_empty_object_clears_the_stored_domain(api):
     assert cleared.status_code == 200
     assert cleared.json()["custom_domain"] is None
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None
+
+
+def test_version_numbers_outside_the_valid_range_return_404_or_422_and_change_nothing(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "version-bounds")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    before = api.get("/clients").json()
+    for value in ("0", "-1", "2", "99999999999999999999"):
+        assert api.get(f"/clients/{c['id']}/versions/{value}").status_code == 404
+    assert api.get(f"/clients/{c['id']}/versions/abc").status_code == 422
+    assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
+    assert api.get("/clients").json() == before
