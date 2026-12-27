@@ -1677,3 +1677,13 @@ def test_zero_and_negative_client_ids_are_404_on_every_client_route(api, client_
     assert api.put(f"/clients/{client_id}/domain", json={"custom_domain": None}).status_code == 404
     assert api.post(f"/clients/{client_id}/publish").status_code == 404
     assert [c["slug"] for c in api.get("/clients").json()] == ["param-clinic"]
+
+
+def test_domain_route_with_an_empty_object_clears_the_stored_domain(api):
+    c = make(api)
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    cleared = api.put(url, json={})
+    assert cleared.status_code == 200
+    assert cleared.json()["custom_domain"] is None
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None
