@@ -589,6 +589,17 @@ def test_check_path_accepts_ordinary_site_paths(path):
     publisher.check_path(path)
 
 
+@pytest.mark.parametrize("slug", ["", "Demo", "-demo", "demo-", "de_mo", "de.mo", "../demo", "demo/x", "a" * 63])
+def test_check_slug_rejects_unsafe_or_malformed_slugs(slug):
+    with pytest.raises(PublishError):
+        publisher.check_slug(slug)
+
+
+@pytest.mark.parametrize("slug", ["a", "demo", "demo-clinic-2", "a" * 62])
+def test_check_slug_accepts_lowercase_alphanumeric_slugs_with_inner_hyphens(slug):
+    publisher.check_slug(slug)
+
+
 def test_local_publisher_url_points_at_the_site_folder_of_that_slug(tmp_path):
     pub = LocalFolderPublisher(tmp_path)
     first = pub.publish("alpha", FILES)

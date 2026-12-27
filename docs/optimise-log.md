@@ -263,3 +263,4 @@
 2026-12-27: hardening: API test that a published version's data is unchanged by later draft edits; backend tests 416 passing to 417 passing, no app code change.
 2026-12-27: hardening: images test that a root-level list of image nodes is decoded to assets without mutating the input and existing asset paths are kept; backend tests 417 passing to 418 passing, no app code change.
 2026-12-27: hardening: publisher test that an empty file set is rejected, the existing site is kept and no folder is created for a new slug; backend tests 418 passing to 419 passing, no app code change.
+2026-12-27: hardening: publisher tests that check_slug rejects empty, uppercase, edge-hyphen, underscore, dot, slash and over-long slugs and accepts valid ones; backend tests 419 passing to 432 passing, no app code change.
