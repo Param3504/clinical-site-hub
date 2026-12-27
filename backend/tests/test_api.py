@@ -1636,3 +1636,12 @@ def test_saving_drafts_never_changes_version_count_or_published_state(api):
     assert after["last_published_at"] == before["last_published_at"]
     assert after["site_url"] == before["site_url"]
     assert len(api.get(f"/clients/{c['id']}/versions").json()) == 1
+
+
+def test_non_ascii_brand_name_is_stored_in_draft_and_client_name(api):
+    c = make(api)
+    name = "Clínica Sāntē 診所"
+    assert api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": name}}).status_code == 200
+    assert api.get(f"/clients/{c['id']}").json()["name"] == name
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == name
+    assert api.get("/clients").json()[0]["name"] == name
