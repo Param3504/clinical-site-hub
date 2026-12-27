@@ -100,3 +100,12 @@ def test_prune_is_idempotent_and_keeps_key_order():
     assert prune(once) == once
     assert list(once) == ["z", "a", "m"]
     assert list(once["a"]) == ["b"]
+
+
+def test_too_deep_counts_alternating_lists_and_objects_the_same_way():
+    value = "leaf"
+    for level in range(MAX_DEPTH):
+        value = [value] if level % 2 else {"k": value}
+    assert too_deep(value) is False
+    assert too_deep([value]) is True
+    assert too_deep({"k": value}) is True
