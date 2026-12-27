@@ -265,3 +265,4 @@
 2026-12-27: hardening: publisher test that an empty file set is rejected, the existing site is kept and no folder is created for a new slug; backend tests 418 passing to 419 passing, no app code change.
 2026-12-27: hardening: publisher tests that check_slug rejects empty, uppercase, edge-hyphen, underscore, dot, slash and over-long slugs and accepts valid ones; backend tests 419 passing to 432 passing, no app code change.
 2026-12-27: hardening: publisher test that the local publisher writes file names with spaces and non-ASCII letters byte for byte and leaves no staging folder; backend tests 432 passing to 433 passing, no app code change.
+2026-12-27: hardening: builder test that two different clinics produce the same file set and differ only in site.config.js; backend tests 433 passing to 434 passing, no app code change.

@@ -115,3 +115,14 @@ def test_template_files_and_images_are_copied_byte_for_byte():
     for image in (template / "images").rglob("*"):
         if image.is_file():
             assert files[image.relative_to(template).as_posix()] == image.read_bytes()
+
+
+def test_different_clinics_differ_only_in_the_site_config():
+    first = sample()
+    second = sample()
+    second["brand"]["name"] = "Another Clinic"
+    one = build_site(first)
+    two = build_site(second)
+    assert set(one) == set(two)
+    assert {path for path in one if one[path] != two[path]} == {"site.config.js"}
+    assert b"Another Clinic" in two["site.config.js"]
