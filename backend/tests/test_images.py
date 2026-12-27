@@ -418,3 +418,14 @@ def test_url_safe_base64_and_missing_padding_in_data_urls_are_rejected_and_input
         with pytest.raises(ImageError):
             extract_images(clinic)
         assert clinic == snapshot
+
+
+def test_a_root_level_list_of_image_nodes_is_decoded_without_touching_the_input():
+    clinic = [{"src": data_url(PNG)}, {"src": data_url(JPG, "image/jpeg")}, {"src": "assets/x.png"}]
+    before = copy.deepcopy(clinic)
+    out, assets = extract_images(clinic)
+    assert clinic == before
+    assert out[0]["src"].endswith(".png") and out[1]["src"].endswith(".jpg")
+    assert out[2]["src"] == "assets/x.png"
+    assert sorted(assets.values(), key=len) == sorted([PNG, JPG], key=len)
+    assert set(assets) == {out[0]["src"], out[1]["src"]}

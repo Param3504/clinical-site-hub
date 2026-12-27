@@ -261,3 +261,4 @@
 2026-12-27: hardening: API test that a non-ASCII brand name is stored unchanged in the draft, the client name and the client list; backend tests 414 passing to 415 passing, no app code change.
 2026-12-27: hardening: validation test that has_nul and too_deep accept scalars and empty containers; backend tests 415 passing to 416 passing, no app code change.
 2026-12-27: hardening: API test that a published version's data is unchanged by later draft edits; backend tests 416 passing to 417 passing, no app code change.
+2026-12-27: hardening: images test that a root-level list of image nodes is decoded to assets without mutating the input and existing asset paths are kept; backend tests 417 passing to 418 passing, no app code change.
