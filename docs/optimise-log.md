@@ -275,3 +275,4 @@
 2026-12-27: hardening: images test that extracting already extracted output is a no-op with no new assets; backend tests 456 passing to 457 passing, no app code change.
 2026-12-27: hardening: builder test that clinics missing required fields (empty object, empty or null brand) raise BuildError; backend tests 457 passing to 460 passing, no app code change.
 2026-12-27: hardening: publisher test that check_path rejects parent, absolute, drive and backslash paths; backend tests 460 passing to 468 passing, no app code change.
+2026-12-27: hardening: auth test that /health answers 405 to POST, PUT, DELETE and PATCH and leaves clients untouched; backend tests 468 passing to 469 passing, no app code change.

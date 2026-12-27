@@ -305,3 +305,11 @@ def test_token_followed_by_extra_words_or_embedded_whitespace_is_rejected(api):
         for value in ("Bearer test-admin-token extra", "Bearer test-admin-token\tx", "Bearer test admin token", "Bearer  test-admin-token"):
             assert bare.get("/clients", headers={"Authorization": value}).status_code == 401
         assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token"}).status_code == 200
+
+
+def test_health_accepts_only_get_and_other_methods_answer_405_without_changing_clients(api):
+    with TestClient(app) as bare:
+        for method in ("post", "put", "delete", "patch"):
+            assert getattr(bare, method)("/health").status_code == 405
+        assert bare.get("/health").status_code == 200
+    assert api.get("/clients").json() == []
