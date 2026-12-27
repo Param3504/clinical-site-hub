@@ -126,3 +126,9 @@ def test_different_clinics_differ_only_in_the_site_config():
     assert set(one) == set(two)
     assert {path for path in one if one[path] != two[path]} == {"site.config.js"}
     assert b"Another Clinic" in two["site.config.js"]
+
+
+@pytest.mark.parametrize("clinic", [{}, {"brand": {}}, {"brand": None}])
+def test_clinic_without_required_fields_raises_build_error(clinic):
+    with pytest.raises(BuildError):
+        build_site(clinic)

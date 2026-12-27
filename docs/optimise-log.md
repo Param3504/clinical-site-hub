@@ -273,3 +273,4 @@
 2026-12-27: hardening: validation test that prune is idempotent and keeps key order; backend tests 454 passing to 455 passing, no app code change.
 2026-12-27: hardening: auth test that tokens followed by extra words or with embedded or doubled whitespace answer 401; backend tests 455 passing to 456 passing, no app code change.
 2026-12-27: hardening: images test that extracting already extracted output is a no-op with no new assets; backend tests 456 passing to 457 passing, no app code change.
+2026-12-27: hardening: builder test that clinics missing required fields (empty object, empty or null brand) raise BuildError; backend tests 457 passing to 460 passing, no app code change.
