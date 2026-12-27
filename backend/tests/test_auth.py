@@ -298,3 +298,10 @@ def test_token_comparison_is_case_sensitive(api):
         assert bare.get("/clients", headers={"Authorization": "Bearer TEST-ADMIN-TOKEN"}).status_code == 401
         assert bare.get("/clients", headers={"Authorization": "Bearer Test-Admin-Token"}).status_code == 401
         assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token"}).status_code == 200
+
+
+def test_token_followed_by_extra_words_or_embedded_whitespace_is_rejected(api):
+    with TestClient(app) as bare:
+        for value in ("Bearer test-admin-token extra", "Bearer test-admin-token\tx", "Bearer test admin token", "Bearer  test-admin-token"):
+            assert bare.get("/clients", headers={"Authorization": value}).status_code == 401
+        assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token"}).status_code == 200

@@ -271,3 +271,4 @@
 2026-12-27: hardening: API test that client ids 0 and -1 answer 404 on every client route and change nothing; backend tests 445 passing to 447 passing, no app code change.
 2026-12-27: hardening: config tests that read_limit rejects exponent, hex, unit-suffixed, non-ASCII digit and inf/nan text and accepts values above the default cap; backend tests 447 passing to 454 passing, no app code change.
 2026-12-27: hardening: validation test that prune is idempotent and keeps key order; backend tests 454 passing to 455 passing, no app code change.
+2026-12-27: hardening: auth test that tokens followed by extra words or with embedded or doubled whitespace answer 401; backend tests 455 passing to 456 passing, no app code change.
