@@ -602,3 +602,15 @@ def test_local_publisher_result_has_no_commit_and_deeply_nested_files_are_writte
     result = LocalFolderPublisher(tmp_path).publish("deep", {"index.html": b"i", "assets/a/b/c/pic.png": b"\x89PNG"})
     assert result.commit is None
     assert (tmp_path / "deep" / "assets" / "a" / "b" / "c" / "pic.png").read_bytes() == b"\x89PNG"
+
+
+def test_local_publisher_rejects_an_empty_file_set_and_keeps_the_existing_site(tmp_path):
+    pub = LocalFolderPublisher(tmp_path)
+    pub.publish("demo", FILES)
+    with pytest.raises(PublishError):
+        pub.publish("demo", {})
+    assert (tmp_path / "demo" / "index.html").read_bytes() == b"<h1>Hi</h1>"
+    with pytest.raises(PublishError):
+        pub.publish("fresh", {})
+    assert not (tmp_path / "fresh").exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["demo"]
