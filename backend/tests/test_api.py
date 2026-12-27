@@ -1657,3 +1657,12 @@ def test_published_version_data_is_unchanged_by_later_draft_edits(api):
     edited["brand"]["name"] = "Renamed Clinic"
     api.put(f"/clients/{c['id']}/draft", json=edited)
     assert api.get(f"/clients/{c['id']}/versions/1").json() == before
+
+
+def test_domain_is_matched_case_insensitively_and_can_be_reused_once_cleared(api):
+    a = make(api, "first-clinic")
+    b = make(api, "second-clinic")
+    assert api.put(f"/clients/{a['id']}/domain", json={"custom_domain": "Shared.Example.com"}).json()["custom_domain"] == "shared.example.com"
+    assert api.put(f"/clients/{b['id']}/domain", json={"custom_domain": "SHARED.example.COM"}).status_code == 409
+    assert api.put(f"/clients/{a['id']}/domain", json={"custom_domain": None}).status_code == 200
+    assert api.put(f"/clients/{b['id']}/domain", json={"custom_domain": "shared.example.com"}).json()["custom_domain"] == "shared.example.com"

@@ -266,3 +266,4 @@
 2026-12-27: hardening: publisher tests that check_slug rejects empty, uppercase, edge-hyphen, underscore, dot, slash and over-long slugs and accepts valid ones; backend tests 419 passing to 432 passing, no app code change.
 2026-12-27: hardening: publisher test that the local publisher writes file names with spaces and non-ASCII letters byte for byte and leaves no staging folder; backend tests 432 passing to 433 passing, no app code change.
 2026-12-27: hardening: builder test that two different clinics produce the same file set and differ only in site.config.js; backend tests 433 passing to 434 passing, no app code change.
+2026-12-27: hardening: API test that custom domains are matched case-insensitively for the 409 check and can be reused by another client once cleared; backend tests 434 passing to 435 passing, no app code change.
