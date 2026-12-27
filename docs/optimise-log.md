@@ -278,3 +278,4 @@
 2026-12-27: hardening: auth test that /health answers 405 to POST, PUT, DELETE and PATCH and leaves clients untouched; backend tests 468 passing to 469 passing, no app code change.
 2026-12-27: hardening: API test that an empty object on the domain route clears the stored custom domain; backend tests 469 passing to 470 passing, no app code change.
 2026-12-27: hardening: API test that version numbers 0, -1, unknown and oversized answer 404, non-numeric answers 422, and the list is unchanged; backend tests 470 passing to 471 passing, no app code change.
+2026-12-27: hardening: auth test that rejected tokens get a Bearer challenge header and neither the supplied nor the real token appears in the 401 body; backend tests 471 passing to 472 passing, no app code change.

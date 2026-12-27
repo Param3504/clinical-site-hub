@@ -313,3 +313,13 @@ def test_health_accepts_only_get_and_other_methods_answer_405_without_changing_c
             assert getattr(bare, method)("/health").status_code == 405
         assert bare.get("/health").status_code == 200
     assert api.get("/clients").json() == []
+
+
+def test_rejected_tokens_answer_with_a_bearer_challenge_and_no_token_echo(api):
+    with TestClient(app) as bare:
+        for headers in ({}, {"Authorization": "Bearer wrong-secret-value"}):
+            r = bare.get("/clients", headers=headers)
+            assert r.status_code == 401
+            assert r.headers["www-authenticate"] == "Bearer"
+            assert "wrong-secret-value" not in r.text
+            assert "test-admin-token" not in r.text
