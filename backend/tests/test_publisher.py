@@ -634,3 +634,9 @@ def test_local_publisher_writes_file_names_with_spaces_and_non_ascii_letters(tmp
     for path, content in files.items():
         assert (site / path).read_bytes() == content
     assert sorted(p.name for p in tmp_path.iterdir()) == ["unicode-names"]
+
+
+@pytest.mark.parametrize("path", ["..", "a/..", "../", "/", "/index.html", "a\\..\\b", "C:\\x", "a/b\\c"])
+def test_check_path_rejects_parent_absolute_and_backslash_paths(path):
+    with pytest.raises(PublishError):
+        publisher.check_path(path)
