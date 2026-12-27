@@ -280,3 +280,4 @@
 2026-12-27: hardening: API test that version numbers 0, -1, unknown and oversized answer 404, non-numeric answers 422, and the list is unchanged; backend tests 470 passing to 471 passing, no app code change.
 2026-12-27: hardening: auth test that rejected tokens get a Bearer challenge header and neither the supplied nor the real token appears in the 401 body; backend tests 471 passing to 472 passing, no app code change.
 2026-12-27: hardening: validation test that too_deep counts alternating lists and objects the same way at the depth limit; backend tests 472 passing to 473 passing, no app code change.
+2026-12-27: hardening: images test that an SVG with a byte order mark, XML prolog and comment is accepted and stored as .svg; backend tests 473 passing to 474 passing, no app code change.

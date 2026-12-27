@@ -437,3 +437,10 @@ def test_extracting_already_extracted_output_changes_nothing_and_returns_no_asse
     second, again = extract_images(first)
     assert assets and second == first
     assert again == {}
+
+
+def test_svg_with_byte_order_mark_prolog_and_comment_is_accepted_as_svg():
+    svg = b'\xef\xbb\xbf<?xml version="1.0"?>\n<!-- logo -->\n<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"></svg>'
+    out, assets = extract_images({"logo": {"src": data_url(svg, "image/svg+xml")}})
+    assert out["logo"]["src"].endswith(".svg")
+    assert list(assets.values()) == [svg]
