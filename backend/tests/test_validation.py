@@ -92,3 +92,11 @@ def test_has_nul_and_too_deep_accept_scalars_and_empty_containers():
     for value in ("text", 0, None, [], {}, [[]], {"a": {}}):
         assert not has_nul(value)
         assert not too_deep(value)
+
+
+def test_prune_is_idempotent_and_keeps_key_order():
+    data = {"z": 1, "a": {"y": "", "b": 2, "c": {"d": None}}, "m": [{"q": "", "r": 3}]}
+    once = prune(data)
+    assert prune(once) == once
+    assert list(once) == ["z", "a", "m"]
+    assert list(once["a"]) == ["b"]
