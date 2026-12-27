@@ -268,3 +268,4 @@
 2026-12-27: hardening: builder test that two different clinics produce the same file set and differ only in site.config.js; backend tests 433 passing to 434 passing, no app code change.
 2026-12-27: hardening: API test that custom domains are matched case-insensitively for the 409 check and can be reused by another client once cleared; backend tests 434 passing to 435 passing, no app code change.
 2026-12-27: hardening: config tests that read_limit falls back to the default for missing, blank, non-numeric, fractional, zero and negative values and accepts padded positive integers; backend tests 435 passing to 445 passing, no app code change.
+2026-12-27: hardening: API test that client ids 0 and -1 answer 404 on every client route and change nothing; backend tests 445 passing to 447 passing, no app code change.

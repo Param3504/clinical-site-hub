@@ -1666,3 +1666,14 @@ def test_domain_is_matched_case_insensitively_and_can_be_reused_once_cleared(api
     assert api.put(f"/clients/{b['id']}/domain", json={"custom_domain": "SHARED.example.COM"}).status_code == 409
     assert api.put(f"/clients/{a['id']}/domain", json={"custom_domain": None}).status_code == 200
     assert api.put(f"/clients/{b['id']}/domain", json={"custom_domain": "shared.example.com"}).json()["custom_domain"] == "shared.example.com"
+
+
+@pytest.mark.parametrize("client_id", ["0", "-1"])
+def test_zero_and_negative_client_ids_are_404_on_every_client_route(api, client_id):
+    make(api)
+    for path in ("", "/draft", "/validate", "/versions", "/versions/1"):
+        assert api.get(f"/clients/{client_id}{path}").status_code == 404
+    assert api.put(f"/clients/{client_id}/draft", json={"brand": {"name": "x"}}).status_code == 404
+    assert api.put(f"/clients/{client_id}/domain", json={"custom_domain": None}).status_code == 404
+    assert api.post(f"/clients/{client_id}/publish").status_code == 404
+    assert [c["slug"] for c in api.get("/clients").json()] == ["param-clinic"]
