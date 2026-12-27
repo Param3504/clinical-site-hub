@@ -259,3 +259,4 @@
 2026-12-26: hardening: image test that URL-safe alphabet and unpadded base64 data URLs are rejected with the input left unchanged; backend tests 412 passing to 413 passing, no app code change.
 2026-12-27: hardening: API test that saving a draft after a publish leaves version count, last published time, site URL and the versions list unchanged; backend tests 413 passing to 414 passing, no app code change.
 2026-12-27: hardening: API test that a non-ASCII brand name is stored unchanged in the draft, the client name and the client list; backend tests 414 passing to 415 passing, no app code change.
+2026-12-27: hardening: validation test that has_nul and too_deep accept scalars and empty containers; backend tests 415 passing to 416 passing, no app code change.

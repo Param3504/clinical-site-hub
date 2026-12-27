@@ -86,3 +86,9 @@ def test_problems_entries_have_path_and_message_and_come_back_in_path_order():
     assert all(set(item) == {"path", "message"} for item in found)
     assert all(item["path"].startswith("/") and item["message"] for item in found)
     assert [i["path"] for i in found] == sorted(i["path"] for i in found)
+
+
+def test_has_nul_and_too_deep_accept_scalars_and_empty_containers():
+    for value in ("text", 0, None, [], {}, [[]], {"a": {}}):
+        assert not has_nul(value)
+        assert not too_deep(value)
