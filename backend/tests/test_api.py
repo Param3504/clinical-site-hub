@@ -1645,3 +1645,14 @@ def test_non_ascii_brand_name_is_stored_in_draft_and_client_name(api):
     assert api.get(f"/clients/{c['id']}").json()["name"] == name
     assert api.get(f"/clients/{c['id']}/draft").json()["data"]["brand"]["name"] == name
     assert api.get("/clients").json()[0]["name"] == name
+
+
+def test_republishing_an_unchanged_draft_stores_identical_version_data(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    api.post(f"/clients/{c['id']}/publish")
+    first = api.get(f"/clients/{c['id']}/versions/1").json()
+    second = api.get(f"/clients/{c['id']}/versions/2").json()
+    assert first == second
