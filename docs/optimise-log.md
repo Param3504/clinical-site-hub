@@ -260,4 +260,4 @@
 2026-12-27: hardening: API test that saving a draft after a publish leaves version count, last published time, site URL and the versions list unchanged; backend tests 413 passing to 414 passing, no app code change.
 2026-12-27: hardening: API test that a non-ASCII brand name is stored unchanged in the draft, the client name and the client list; backend tests 414 passing to 415 passing, no app code change.
 2026-12-27: hardening: validation test that has_nul and too_deep accept scalars and empty containers; backend tests 415 passing to 416 passing, no app code change.
-2026-12-27: hardening: API test that republishing an unchanged draft stores identical version data in versions 1 and 2; backend tests 416 passing to 417 passing, no app code change.
+2026-12-27: hardening: API test that a published version's data is unchanged by later draft edits; backend tests 416 passing to 417 passing, no app code change.
