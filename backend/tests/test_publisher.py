@@ -625,3 +625,12 @@ def test_local_publisher_rejects_an_empty_file_set_and_keeps_the_existing_site(t
         pub.publish("fresh", {})
     assert not (tmp_path / "fresh").exists()
     assert sorted(p.name for p in tmp_path.iterdir()) == ["demo"]
+
+
+def test_local_publisher_writes_file_names_with_spaces_and_non_ascii_letters(tmp_path):
+    files = {"index.html": b"<h1>Hi</h1>", "assets/our team.png": b"\x89PNG1", "assets/clínica.jpg": b"\xff\xd8\xff"}
+    LocalFolderPublisher(tmp_path).publish("unicode-names", files)
+    site = tmp_path / "unicode-names"
+    for path, content in files.items():
+        assert (site / path).read_bytes() == content
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["unicode-names"]
