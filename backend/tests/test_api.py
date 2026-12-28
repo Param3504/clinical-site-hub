@@ -1756,3 +1756,21 @@ def test_draft_updated_at_matches_the_client_and_never_moves_back_after_a_save(a
     assert instant(saved["updated_at"]) == after
     assert after >= before
     assert instant(api.get(f"/clients/{c['id']}").json()["updated_at"]) == after
+
+
+def test_publish_failure_response_carries_only_the_publisher_message(api, monkeypatch):
+    from app import main
+    from app.publisher import PublishError
+
+    class Broken:
+        def publish(self, slug, files):
+            raise PublishError("GitHub request PUT contents failed with status 500")
+
+    monkeypatch.setattr(main, "get_publisher", lambda: Broken())
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    response = api.post(f"/clients/{c['id']}/publish")
+    assert response.status_code == 502
+    assert response.json() == {"detail": "GitHub request PUT contents failed with status 500"}
+    assert api.get(f"/clients/{c['id']}").json()["site_url"] is None
