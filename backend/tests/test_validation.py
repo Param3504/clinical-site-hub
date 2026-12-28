@@ -1,3 +1,5 @@
+import json
+
 from app.validation import MAX_DEPTH, has_nul, problems, prune, too_deep
 
 
@@ -109,3 +111,11 @@ def test_too_deep_counts_alternating_lists_and_objects_the_same_way():
     assert too_deep(value) is False
     assert too_deep([value]) is True
     assert too_deep({"k": value}) is True
+
+
+def test_problems_gives_the_same_result_on_repeated_calls_and_does_not_mutate_input():
+    data = {"brand": {"name": 5}, "contact": []}
+    snapshot = json.loads(json.dumps(data))
+    first = problems(data)
+    assert first and problems(data) == first
+    assert data == snapshot
