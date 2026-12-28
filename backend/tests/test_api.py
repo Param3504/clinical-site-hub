@@ -1774,3 +1774,15 @@ def test_publish_failure_response_carries_only_the_publisher_message(api, monkey
     assert response.status_code == 502
     assert response.json() == {"detail": "GitHub request PUT contents failed with status 500"}
     assert api.get(f"/clients/{c['id']}").json()["site_url"] is None
+
+
+def test_cname_file_holds_the_normalised_lowercase_domain_with_one_trailing_newline(api):
+    import os
+
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "cname-case-clinic")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    assert api.put(f"/clients/{c['id']}/domain", json={"custom_domain": "  Clinic.Example.COM "}).status_code == 200
+    assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    cname = Path(os.environ["PUBLISHED_DIR"]) / "cname-case-clinic" / "CNAME"
+    assert cname.read_bytes() == b"clinic.example.com\n"

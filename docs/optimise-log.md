@@ -288,3 +288,4 @@
 2026-12-28: hardening: API test that the draft updated_at matches the save response and the client record and never moves back after a save (the draft route and client route differ only by a trailing Z, noted not changed); backend tests 478 passing to 479 passing, no app code change.
 2026-12-28: hardening: config test that MAX_DRAFT_BYTES defaults to 40 MiB, honours a valid environment value and ignores a negative one; backend tests 479 passing to 480 passing, no app code change.
 2026-12-28: hardening: API test that a failed publish answers 502 with only the publisher message in the body and leaves the client without a site URL; backend tests 480 passing to 481 passing, no app code change.
+2026-12-28: hardening: API test that the published CNAME file holds the trimmed lowercase domain with a single trailing newline; backend tests 481 passing to 482 passing, no app code change.
