@@ -44,3 +44,21 @@ def test_max_draft_bytes_defaults_to_forty_mebibytes_and_honours_the_environment
     finally:
         monkeypatch.undo()
         importlib.reload(config)
+
+
+def test_schema_path_defaults_to_the_repository_schema_and_honours_the_environment(monkeypatch, tmp_path):
+    import importlib
+
+    import app.config as config
+
+    try:
+        monkeypatch.delenv("SCHEMA_PATH", raising=False)
+        default = importlib.reload(config).SCHEMA_PATH
+        assert default.name == "clinic.schema.json"
+        assert default.is_file()
+        custom = tmp_path / "other.schema.json"
+        monkeypatch.setenv("SCHEMA_PATH", str(custom))
+        assert importlib.reload(config).SCHEMA_PATH == custom
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)
