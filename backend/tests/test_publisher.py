@@ -640,3 +640,22 @@ def test_local_publisher_writes_file_names_with_spaces_and_non_ascii_letters(tmp
 def test_check_path_rejects_parent_absolute_and_backslash_paths(path):
     with pytest.raises(PublishError):
         publisher.check_path(path)
+
+
+def test_github_publish_runs_requests_in_order_and_moves_the_branch_only_after_the_commit():
+    fake = FakeGitHub()
+    make(fake).publish("demo", FILES)
+    steps = [(method, path.removeprefix("/repos/acme/site-demo")) for method, path in fake.calls]
+    order = [
+        ("POST", "/orgs/acme/repos"),
+        ("GET", "/git/ref/heads/main"),
+        ("GET", "/git/commits/head1"),
+        ("POST", "/git/trees"),
+        ("POST", "/git/commits"),
+        ("PATCH", "/git/refs/heads/main"),
+        ("POST", "/pages"),
+    ]
+    positions = [steps.index(step) for step in order]
+    assert positions == sorted(positions)
+    assert steps.count(("POST", "/git/commits")) == 1
+    assert steps.count(("PATCH", "/git/refs/heads/main")) == 1

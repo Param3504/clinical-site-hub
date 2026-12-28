@@ -300,3 +300,4 @@
 2026-12-28: hardening: API test that a failing GitHub publisher run returns 502 without the token in the response and creates no version; backend tests 501 passing to 502 passing, no app code change.
 2026-12-28: hardening: API test that non-object draft bodies are rejected with 422 and the saved draft is kept; backend tests 502 passing to 503 passing, no app code change.
 2026-12-28: hardening: image test that an oversized non-image payload reports the size limit before the type check; backend tests 503 passing to 504 passing, no app code change.
+2026-12-28: hardening: publisher test that a GitHub publish creates the repo, reads the head, builds the tree, commits once, moves the branch and only then enables Pages; backend tests 504 passing to 505 passing, no app code change.
