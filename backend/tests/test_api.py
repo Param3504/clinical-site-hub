@@ -1786,3 +1786,12 @@ def test_cname_file_holds_the_normalised_lowercase_domain_with_one_trailing_newl
     assert api.post(f"/clients/{c['id']}/publish").status_code == 200
     cname = Path(os.environ["PUBLISHED_DIR"]) / "cname-case-clinic" / "CNAME"
     assert cname.read_bytes() == b"clinic.example.com\n"
+
+
+@pytest.mark.parametrize("bad", ["a.example.com\nb.example.com", "a.example.com\r\nb.example.com", "a.example.com\n\nevil.com", "a.example.com\tb.com", "a.example.com\x00"])
+def test_custom_domain_with_embedded_line_breaks_or_control_characters_is_rejected_and_stored_domain_is_kept(api, bad):
+    c = make(api, "newline-domain-clinic")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    assert api.put(url, json={"custom_domain": bad}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
