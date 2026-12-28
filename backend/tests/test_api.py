@@ -1722,3 +1722,14 @@ def test_numeric_top_level_domains_are_rejected_and_numeric_inner_labels_are_acc
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None
     ok = api.put(url, json={"custom_domain": "24x7.clinic123.example.com"})
     assert ok.status_code == 200 and ok.json()["custom_domain"] == "24x7.clinic123.example.com"
+
+
+def test_version_list_exposes_only_version_site_url_and_created_at(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "version-fields")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    rows = api.get(f"/clients/{c['id']}/versions").json()
+    assert len(rows) == 1
+    assert set(rows[0]) == {"version", "site_url", "created_at"}
+    assert rows[0]["site_url"] == api.get(f"/clients/{c['id']}").json()["site_url"]
