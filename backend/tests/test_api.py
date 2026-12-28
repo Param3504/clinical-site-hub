@@ -1805,3 +1805,23 @@ def test_fractional_and_blank_style_version_numbers_are_422_on_a_published_clien
     for value in ("1.5", "1e0", "0x1", "%20"):
         assert api.get(f"/clients/{c['id']}/versions/{value}").status_code == 422
     assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
+
+
+def test_publish_through_github_publisher_failure_does_not_expose_token(api, monkeypatch):
+    import httpx
+
+    from app import main
+    from app.publisher import GitHubPublisher
+
+    def fake(request):
+        return httpx.Response(500, json={"message": "Bearer secret-token rejected"})
+
+    publisher = GitHubPublisher("secret-token", "acme", httpx.Client(transport=httpx.MockTransport(fake)))
+    monkeypatch.setattr(main, "get_publisher", lambda: publisher)
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    response = api.post(f"/clients/{c['id']}/publish")
+    assert response.status_code == 502
+    assert "secret-token" not in response.text
+    assert api.get(f"/clients/{c['id']}/versions").json() == []

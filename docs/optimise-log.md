@@ -297,3 +297,4 @@
 2026-12-28: hardening: API test that custom domains with embedded line breaks, tabs or NUL are rejected with 422 and the stored domain is kept (guards the CNAME file); backend tests 494 passing to 499 passing, no app code change.
 2026-12-28: hardening: API test that fractional, exponent, hex and blank-style version numbers are rejected with 422 while version 1 still reads; backend tests 499 passing to 500 passing, no app code change.
 2026-12-28: hardening: validation test that problems is repeatable and leaves its input unchanged; backend tests 500 passing to 501 passing, no app code change.
+2026-12-28: hardening: API test that a failing GitHub publisher run returns 502 without the token in the response and creates no version; backend tests 501 passing to 502 passing, no app code change.
