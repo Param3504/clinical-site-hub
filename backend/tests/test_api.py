@@ -1700,3 +1700,15 @@ def test_version_numbers_outside_the_valid_range_return_404_or_422_and_change_no
     assert api.get(f"/clients/{c['id']}/versions/abc").status_code == 422
     assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
     assert api.get("/clients").json() == before
+
+
+def test_old_version_keeps_its_snapshot_after_the_draft_changes_and_republishes(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    changed = {**sample, "brand": {**sample["brand"], "name": "Renamed Clinic"}}
+    api.put(f"/clients/{c['id']}/draft", json=changed)
+    assert api.post(f"/clients/{c['id']}/publish").json()["version"] == 2
+    assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
+    assert api.get(f"/clients/{c['id']}/versions/2").json()["brand"]["name"] == "Renamed Clinic"
