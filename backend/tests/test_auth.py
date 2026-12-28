@@ -323,3 +323,12 @@ def test_rejected_tokens_answer_with_a_bearer_challenge_and_no_token_echo(api):
             assert r.headers["www-authenticate"] == "Bearer"
             assert "wrong-secret-value" not in r.text
             assert "test-admin-token" not in r.text
+
+
+def test_other_auth_schemes_carrying_the_correct_secret_are_rejected(api):
+    with TestClient(app) as bare:
+        for value in ("Basic test-admin-token", "Token test-admin-token", "test-admin-token", "Bearertest-admin-token", "Bearer: test-admin-token"):
+            response = bare.get("/clients", headers={"Authorization": value})
+            assert response.status_code == 401
+            assert response.headers["www-authenticate"] == "Bearer"
+        assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token"}).status_code == 200
