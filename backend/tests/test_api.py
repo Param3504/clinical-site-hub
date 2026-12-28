@@ -1733,3 +1733,13 @@ def test_version_list_exposes_only_version_site_url_and_created_at(api):
     assert len(rows) == 1
     assert set(rows[0]) == {"version", "site_url", "created_at"}
     assert rows[0]["site_url"] == api.get(f"/clients/{c['id']}").json()["site_url"]
+
+
+def test_version_list_is_in_ascending_order_after_several_publishes(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    for _ in range(3):
+        assert api.post(f"/clients/{c['id']}/publish").status_code == 200
+    versions = api.get(f"/clients/{c['id']}/versions").json()
+    assert [v["version"] for v in versions] == [1, 2, 3]

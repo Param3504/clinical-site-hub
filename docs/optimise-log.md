@@ -284,3 +284,4 @@
 2026-12-28: hardening: API test that an older version keeps its snapshot after the draft is renamed and republished; backend tests 474 passing to 475 passing, no app code change.
 2026-12-28: hardening: API test that numeric top-level domains are rejected while numeric inner labels are accepted; backend tests 475 passing to 476 passing, no app code change.
 2026-12-28: hardening: API test that the version list exposes only version, site_url and created_at and never the stored data; backend tests 476 passing to 477 passing, no app code change.
+2026-12-28: hardening: API test that the version list is in ascending order after three publishes; backend tests 477 passing to 478 passing, no app code change.
