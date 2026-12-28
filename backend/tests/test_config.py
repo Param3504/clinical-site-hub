@@ -3,7 +3,7 @@ import pytest
 from app.config import read_limit
 
 
-@pytest.mark.parametrize("raw", [None, "", "   ", "abc", "1.5", "0", "-5"])
+@pytest.mark.parametrize("raw", [None, "", "   ", "abc", "1.5", "0", "-5", "+0", "-0", "00"])
 def test_read_limit_falls_back_to_default_for_missing_or_invalid_values(monkeypatch, raw):
     if raw is None:
         monkeypatch.delenv("SOME_LIMIT", raising=False)
