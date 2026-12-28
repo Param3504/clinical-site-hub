@@ -444,3 +444,10 @@ def test_svg_with_byte_order_mark_prolog_and_comment_is_accepted_as_svg():
     out, assets = extract_images({"logo": {"src": data_url(svg, "image/svg+xml")}})
     assert out["logo"]["src"].endswith(".svg")
     assert list(assets.values()) == [svg]
+
+
+def test_oversized_non_image_bytes_report_the_size_limit_before_the_type_check(monkeypatch):
+    monkeypatch.setattr(images, "MAX_IMAGE_BYTES", 50)
+    clinic = {"brand": {"logo": {"src": data_url(b"plain text " * 10, "text/plain")}}}
+    with pytest.raises(ImageError, match="5 MB limit"):
+        extract_images(clinic)
