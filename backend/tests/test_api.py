@@ -1825,3 +1825,11 @@ def test_publish_through_github_publisher_failure_does_not_expose_token(api, mon
     assert response.status_code == 502
     assert "secret-token" not in response.text
     assert api.get(f"/clients/{c['id']}/versions").json() == []
+
+
+def test_draft_body_must_be_an_object_and_a_rejected_body_keeps_the_saved_draft(api):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Kept Clinic"}})
+    for bad in ([], [1, 2], "text", 123, None):
+        assert api.put(f"/clients/{c['id']}/draft", json=bad).status_code == 422, bad
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept Clinic"}}
