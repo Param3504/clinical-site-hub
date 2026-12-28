@@ -1838,3 +1838,13 @@ def test_draft_body_must_be_an_object_and_a_rejected_body_keeps_the_saved_draft(
 def test_publishing_an_unknown_client_returns_404_and_leaves_the_list_empty(api):
     assert api.post("/clients/999/publish").status_code == 404
     assert api.get("/clients").json() == []
+
+
+def test_created_client_response_has_exactly_the_public_fields_and_ignores_unknown_input(api):
+    response = api.post("/clients", json={"name": "Field Clinic", "slug": "field-clinic", "status": "published", "draft": {"x": 1}, "id": 99})
+    assert response.status_code == 201
+    body = response.json()
+    assert set(body) == {"id", "slug", "name", "status", "site_url", "last_published_at", "custom_domain", "created_at", "updated_at"}
+    assert body["id"] != 99
+    assert body["status"] == "draft"
+    assert api.get(f"/clients/{body['id']}/draft").json() == {}
