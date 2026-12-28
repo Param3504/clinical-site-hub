@@ -1743,3 +1743,16 @@ def test_version_list_is_newest_first_after_several_publishes(api):
         assert api.post(f"/clients/{c['id']}/publish").status_code == 200
     versions = api.get(f"/clients/{c['id']}/versions").json()
     assert [v["version"] for v in versions] == [3, 2, 1]
+
+
+def test_draft_updated_at_matches_the_client_and_never_moves_back_after_a_save(api):
+    def instant(value):
+        return value.rstrip("Z")
+
+    c = make(api)
+    before = instant(api.get(f"/clients/{c['id']}/draft").json()["updated_at"])
+    saved = api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Param Clinic"}}).json()
+    after = instant(api.get(f"/clients/{c['id']}/draft").json()["updated_at"])
+    assert instant(saved["updated_at"]) == after
+    assert after >= before
+    assert instant(api.get(f"/clients/{c['id']}").json()["updated_at"]) == after
