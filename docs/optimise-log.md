@@ -304,3 +304,4 @@
 2026-12-28: hardening: auth test that Basic, Token, bare and malformed-scheme headers carrying the correct secret get 401 with a Bearer challenge; backend tests 505 passing to 506 passing, no app code change.
 2026-12-28: hardening: API test that publishing an unknown client returns 404 and leaves the client list empty; backend tests 506 passing to 507 passing, no app code change.
 2026-12-28: hardening: API test that a created client exposes exactly the public fields and ignores client-supplied id, status and draft; backend tests 507 passing to 508 passing, no app code change.
+2026-12-28: hardening: validation test that list-only nesting is limited at the same depth as objects; backend tests 508 passing to 509 passing, no app code change.

@@ -119,3 +119,14 @@ def test_problems_gives_the_same_result_on_repeated_calls_and_does_not_mutate_in
     first = problems(data)
     assert first and problems(data) == first
     assert data == snapshot
+
+
+def test_too_deep_counts_list_only_nesting_at_the_same_limit():
+    def listed(levels):
+        value = []
+        for _ in range(levels - 1):
+            value = [value]
+        return value
+
+    assert not too_deep(listed(MAX_DEPTH))
+    assert too_deep(listed(MAX_DEPTH + 1))
