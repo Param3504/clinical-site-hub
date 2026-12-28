@@ -1795,3 +1795,13 @@ def test_custom_domain_with_embedded_line_breaks_or_control_characters_is_reject
     assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
     assert api.put(url, json={"custom_domain": bad}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+def test_fractional_and_blank_style_version_numbers_are_422_on_a_published_client(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    for value in ("1.5", "1e0", "0x1", "%20"):
+        assert api.get(f"/clients/{c['id']}/versions/{value}").status_code == 422
+    assert api.get(f"/clients/{c['id']}/versions/1").status_code == 200
