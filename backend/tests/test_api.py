@@ -1712,3 +1712,13 @@ def test_old_version_keeps_its_snapshot_after_the_draft_changes_and_republishes(
     assert api.post(f"/clients/{c['id']}/publish").json()["version"] == 2
     assert api.get(f"/clients/{c['id']}/versions/1").json()["brand"]["name"] == sample["brand"]["name"]
     assert api.get(f"/clients/{c['id']}/versions/2").json()["brand"]["name"] == "Renamed Clinic"
+
+
+def test_numeric_top_level_domains_are_rejected_and_numeric_inner_labels_are_accepted(api):
+    c = make(api, "numeric-domain")
+    url = f"/clients/{c['id']}/domain"
+    for bad in ("clinic.example.123", "10.0.0.1", "clinic.example.c0m"):
+        assert api.put(url, json={"custom_domain": bad}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None
+    ok = api.put(url, json={"custom_domain": "24x7.clinic123.example.com"})
+    assert ok.status_code == 200 and ok.json()["custom_domain"] == "24x7.clinic123.example.com"

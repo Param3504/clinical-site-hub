@@ -282,3 +282,4 @@
 2026-12-27: hardening: validation test that too_deep counts alternating lists and objects the same way at the depth limit; backend tests 472 passing to 473 passing, no app code change.
 2026-12-27: hardening: images test that an SVG with a byte order mark, XML prolog and comment is accepted and stored as .svg; backend tests 473 passing to 474 passing, no app code change.
 2026-12-28: hardening: API test that an older version keeps its snapshot after the draft is renamed and republished; backend tests 474 passing to 475 passing, no app code change.
+2026-12-28: hardening: API test that numeric top-level domains are rejected while numeric inner labels are accepted; backend tests 475 passing to 476 passing, no app code change.
