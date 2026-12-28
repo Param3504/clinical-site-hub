@@ -83,3 +83,9 @@ def test_database_url_defaults_to_local_sqlite_and_honours_the_environment(monke
 def test_read_limit_follows_python_integer_parsing_for_underscores_and_unicode_digits(monkeypatch, raw, expected):
     monkeypatch.setenv("SOME_LIMIT", raw)
     assert read_limit("SOME_LIMIT", 123) == expected
+
+
+@pytest.mark.parametrize("raw", ["  -1  ", "\t-4096\n", "- 5", "++5", "5 5"])
+def test_read_limit_falls_back_for_padded_negative_and_malformed_signs(monkeypatch, raw):
+    monkeypatch.setenv("SOME_LIMIT", raw)
+    assert read_limit("SOME_LIMIT", 77) == 77

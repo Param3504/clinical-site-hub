@@ -293,3 +293,4 @@
 2026-12-28: hardening: config test that DATABASE_URL defaults to local sqlite and honours the environment; backend tests 483 passing to 484 passing, no app code change.
 2026-12-28: hardening: config test that read_limit accepts underscore and Unicode digit integers like Python int; backend tests 484 passing to 486 passing, no app code change.
 2026-12-28: hardening: config test that read_limit falls back to the default for +0, -0 and 00; backend tests 486 passing to 489 passing, no app code change.
+2026-12-28: hardening: config test that read_limit falls back for padded negatives and malformed signs; backend tests 489 passing to 494 passing, no app code change.
