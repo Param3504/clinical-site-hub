@@ -1847,4 +1847,4 @@ def test_created_client_response_has_exactly_the_public_fields_and_ignores_unkno
     assert set(body) == {"id", "slug", "name", "status", "site_url", "last_published_at", "custom_domain", "created_at", "updated_at"}
     assert body["id"] != 99
     assert body["status"] == "draft"
-    assert api.get(f"/clients/{body['id']}/draft").json() == {}
+    assert api.get(f"/clients/{body['id']}/draft").json()["data"] == {}
