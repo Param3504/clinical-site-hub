@@ -77,3 +77,9 @@ def test_database_url_defaults_to_local_sqlite_and_honours_the_environment(monke
     finally:
         monkeypatch.undo()
         importlib.reload(config)
+
+
+@pytest.mark.parametrize("raw,expected", [("1_000", 1000), ("٤٢", 42)])
+def test_read_limit_follows_python_integer_parsing_for_underscores_and_unicode_digits(monkeypatch, raw, expected):
+    monkeypatch.setenv("SOME_LIMIT", raw)
+    assert read_limit("SOME_LIMIT", 123) == expected
