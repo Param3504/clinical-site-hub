@@ -62,3 +62,18 @@ def test_schema_path_defaults_to_the_repository_schema_and_honours_the_environme
     finally:
         monkeypatch.undo()
         importlib.reload(config)
+
+
+def test_database_url_defaults_to_local_sqlite_and_honours_the_environment(monkeypatch):
+    import importlib
+
+    import app.config as config
+
+    try:
+        monkeypatch.delenv("DATABASE_URL", raising=False)
+        assert importlib.reload(config).DATABASE_URL == "sqlite:///./dev.db"
+        monkeypatch.setenv("DATABASE_URL", "sqlite:///custom.db")
+        assert importlib.reload(config).DATABASE_URL == "sqlite:///custom.db"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)

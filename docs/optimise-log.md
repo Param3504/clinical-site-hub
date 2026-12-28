@@ -290,3 +290,4 @@
 2026-12-28: hardening: API test that a failed publish answers 502 with only the publisher message in the body and leaves the client without a site URL; backend tests 480 passing to 481 passing, no app code change.
 2026-12-28: hardening: API test that the published CNAME file holds the trimmed lowercase domain with a single trailing newline; backend tests 481 passing to 482 passing, no app code change.
 2026-12-28: hardening: config test that SCHEMA_PATH defaults to the repository clinic schema file and honours the environment; backend tests 482 passing to 483 passing, no app code change.
+2026-12-28: hardening: config test that DATABASE_URL defaults to local sqlite and honours the environment; backend tests 483 passing to 484 passing, no app code change.
