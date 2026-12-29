@@ -1993,3 +1993,13 @@ def test_non_object_draft_bodies_are_rejected_and_the_stored_draft_is_kept(api, 
     response = api.put(f"/clients/{c['id']}/draft", content=raw, headers={"Content-Type": "application/json"})
     assert response.status_code == 422
     assert api.get(f"/clients/{c['id']}/draft").json() == before
+
+
+@pytest.mark.parametrize("client_id", ["abc", "1.5", "1e3", "0x1"])
+def test_non_integer_client_ids_are_rejected_with_422_and_change_nothing(api, client_id):
+    make(api)
+    assert api.get(f"/clients/{client_id}").status_code == 422
+    assert api.get(f"/clients/{client_id}/draft").status_code == 422
+    assert api.put(f"/clients/{client_id}/draft", json={"brand": {"name": "x"}}).status_code == 422
+    assert api.post(f"/clients/{client_id}/publish").status_code == 422
+    assert len(api.get("/clients").json()) == 1

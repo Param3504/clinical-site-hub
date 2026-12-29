@@ -324,3 +324,4 @@
 2026-12-29: hardening: image test that SVG links using javascript: URLs (including xlink:href and mixed case with a space before the colon) are rejected without changing the input; backend tests 538 passing to 540 passing, no app code change.
 2026-12-29: hardening: API test that the largest valid integer client id (2147483647) returns a clean 404 on client, draft, versions, validate, version and publish routes and leaves the client list unchanged; backend tests 540 passing to 545 passing, no app code change.
 2026-12-29: hardening: API test that non-object draft bodies (array, string, number, null, boolean) answer 422 and keep the stored draft; backend tests 545 passing to 551 passing, no app code change.
+2026-12-29: hardening: API test that decimal, exponent and hex-style client ids are rejected with 422 on get, draft, put and publish routes and change nothing; backend tests 551 passing to 555 passing, no app code change.
