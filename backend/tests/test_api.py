@@ -1944,3 +1944,14 @@ def test_malformed_json_bodies_are_rejected_without_creating_or_changing_anythin
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept"}}
     assert [x["slug"] for x in api.get("/clients").json()] == ["body-check"]
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None
+
+
+def test_version_list_entries_expose_only_version_site_url_and_created_at_and_not_the_data(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    entries = api.get(f"/clients/{c['id']}/versions").json()
+    assert len(entries) == 1
+    assert set(entries[0]) == {"version", "site_url", "created_at"}
+    assert entries[0]["created_at"]

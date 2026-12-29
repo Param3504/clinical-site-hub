@@ -317,3 +317,4 @@
 2026-12-29: hardening: validation test that has_nul still finds a NUL byte in a value nested beyond the depth limit; backend tests 532 passing to 533 passing, no app code change.
 2026-12-29: hardening: auth test that unauthenticated requests for unknown clients get 401 rather than 404 so client existence is not revealed; backend tests 533 passing to 534 passing, no app code change.
 2026-12-29: hardening: publisher test that the GitHub commit message is exactly the fixed text and carries no token, owner or file content; backend tests 534 passing to 535 passing, no app code change.
+2026-12-29: hardening: API test that version list entries expose only version, site_url and created_at and never the stored clinic data; backend tests 535 passing to 536 passing, no app code change.
