@@ -1983,3 +1983,13 @@ def test_largest_valid_integer_id_is_a_clean_404_on_client_routes(api, suffix):
     assert api.get(f"/clients/{2**31 - 1}{suffix}").status_code == 404
     assert api.post(f"/clients/{2**31 - 1}/publish").status_code == 404
     assert len(api.get("/clients").json()) == 1
+
+
+@pytest.mark.parametrize("raw", ["[]", "[1, 2]", "\"text\"", "42", "null", "true"])
+def test_non_object_draft_bodies_are_rejected_and_the_stored_draft_is_kept(api, raw):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Param Clinic"}})
+    before = api.get(f"/clients/{c['id']}/draft").json()
+    response = api.put(f"/clients/{c['id']}/draft", content=raw, headers={"Content-Type": "application/json"})
+    assert response.status_code == 422
+    assert api.get(f"/clients/{c['id']}/draft").json() == before
