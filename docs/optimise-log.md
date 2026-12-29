@@ -321,3 +321,4 @@
 2026-12-29: hardening: API test that draft keys named slug, id, status or site_url never change the client record; backend tests 536 passing to 537 passing, no app code change.
 2026-12-29: hardening: API test that client list items and the client record never include the draft or version data; backend tests 537 passing to 538 passing, no app code change.
 2026-12-29: hardening: reverted a duplicate local publisher empty-file-set test that already existed twice; backend tests 538 passing to 538 passing, no app code change.
+2026-12-29: hardening: image test that SVG links using javascript: URLs (including xlink:href and mixed case with a space before the colon) are rejected without changing the input; backend tests 538 passing to 540 passing, no app code change.

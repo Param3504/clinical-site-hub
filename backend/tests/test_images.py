@@ -468,3 +468,18 @@ def test_bmp_tiff_icon_and_pdf_bytes_are_rejected_whatever_the_declared_type(raw
     with pytest.raises(ImageError):
         extract_images(clinic)
     assert clinic == before
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        b"<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'><a xlink:href='javascript:alert(1)'><rect/></a></svg>",
+        b"<svg xmlns='http://www.w3.org/2000/svg'><a href='JaVaScRiPt :alert(1)'><rect/></a></svg>",
+    ],
+)
+def test_svg_links_with_javascript_urls_are_rejected_and_input_is_unchanged(markup):
+    clinic = {"logo": {"src": data_url(markup, "image/svg+xml")}}
+    before = copy.deepcopy(clinic)
+    with pytest.raises(ImageError):
+        extract_images(clinic)
+    assert clinic == before
