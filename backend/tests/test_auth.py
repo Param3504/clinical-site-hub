@@ -332,3 +332,9 @@ def test_other_auth_schemes_carrying_the_correct_secret_are_rejected(api):
             assert response.status_code == 401
             assert response.headers["www-authenticate"] == "Bearer"
         assert bare.get("/clients", headers={"Authorization": "Bearer test-admin-token"}).status_code == 200
+
+
+def test_unauthenticated_requests_for_unknown_clients_get_401_not_404(api):
+    with TestClient(app) as bare:
+        for method, path in (("get", "/clients/9999"), ("get", "/clients/9999/draft"), ("post", "/clients/9999/publish"), ("get", "/clients/9999/versions/1")):
+            assert getattr(bare, method)(path).status_code == 401
