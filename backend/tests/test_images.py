@@ -451,3 +451,20 @@ def test_oversized_non_image_bytes_report_the_size_limit_before_the_type_check(m
     clinic = {"brand": {"logo": {"src": data_url(b"plain text " * 10, "text/plain")}}}
     with pytest.raises(ImageError, match="5 MB limit"):
         extract_images(clinic)
+
+
+@pytest.mark.parametrize(
+    "raw,mime",
+    [
+        (b"BM" + b"\x00" * 80, "image/bmp"),
+        (b"II*\x00" + b"\x00" * 80, "image/tiff"),
+        (b"\x00\x00\x01\x00" + b"\x00" * 80, "image/x-icon"),
+        (b"%PDF-1.4\n" + b"\x00" * 80, "image/png"),
+    ],
+)
+def test_bmp_tiff_icon_and_pdf_bytes_are_rejected_whatever_the_declared_type(raw, mime):
+    clinic = {"logo": {"src": data_url(raw, mime)}}
+    before = copy.deepcopy(clinic)
+    with pytest.raises(ImageError):
+        extract_images(clinic)
+    assert clinic == before
