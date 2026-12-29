@@ -1869,3 +1869,11 @@ def test_publish_with_an_oversized_image_returns_422_and_creates_no_version_or_f
     client = api.get(f"/clients/{c['id']}").json()
     assert client["status"] == "draft" and client["site_url"] is None
     assert not (Path(os.environ["PUBLISHED_DIR"]) / "oversized-image").exists()
+
+
+def test_unsupported_methods_on_client_routes_answer_405_and_change_nothing(api):
+    c = make(api, "method-check")
+    for method, path in (("patch", "/clients"), ("delete", f"/clients/{c['id']}/domain"), ("post", f"/clients/{c['id']}/domain"), ("delete", f"/clients/{c['id']}/versions"), ("put", f"/clients/{c['id']}/validate")):
+        assert api.request(method, path).status_code == 405
+    assert [row["slug"] for row in api.get("/clients").json()] == ["method-check"]
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
