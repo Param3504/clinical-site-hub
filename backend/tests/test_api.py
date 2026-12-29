@@ -1886,3 +1886,13 @@ def test_non_string_custom_domain_is_rejected_and_keeps_the_stored_domain(api, v
     assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
     assert api.put(url, json={"custom_domain": value}).status_code == 422
     assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
+
+
+@pytest.mark.parametrize("raw", ["[]", "[1, 2]", '"text"', "5", "null", "true"])
+def test_non_object_draft_body_is_rejected_and_keeps_the_stored_draft(api, raw):
+    c = make(api)
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Kept Name"}})
+    r = api.put(f"/clients/{c['id']}/draft", content=raw, headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept Name"}}
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "Kept Name"
