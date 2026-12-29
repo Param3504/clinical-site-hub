@@ -318,3 +318,4 @@
 2026-12-29: hardening: auth test that unauthenticated requests for unknown clients get 401 rather than 404 so client existence is not revealed; backend tests 533 passing to 534 passing, no app code change.
 2026-12-29: hardening: publisher test that the GitHub commit message is exactly the fixed text and carries no token, owner or file content; backend tests 534 passing to 535 passing, no app code change.
 2026-12-29: hardening: API test that version list entries expose only version, site_url and created_at and never the stored clinic data; backend tests 535 passing to 536 passing, no app code change.
+2026-12-29: hardening: API test that draft keys named slug, id, status or site_url never change the client record; backend tests 536 passing to 537 passing, no app code change.

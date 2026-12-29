@@ -1955,3 +1955,12 @@ def test_version_list_entries_expose_only_version_site_url_and_created_at_and_no
     assert len(entries) == 1
     assert set(entries[0]) == {"version", "site_url", "created_at"}
     assert entries[0]["created_at"]
+
+
+def test_draft_keys_named_slug_id_or_status_do_not_change_the_client_record(api):
+    c = make(api, "fixed-slug")
+    saved = api.put(f"/clients/{c['id']}/draft", json={"slug": "other", "id": 99, "status": "published", "site_url": "https://x.example"})
+    assert saved.status_code == 200
+    after = api.get(f"/clients/{c['id']}").json()
+    assert (after["slug"], after["id"], after["status"], after["site_url"]) == ("fixed-slug", c["id"], c["status"], None)
+    assert [x["slug"] for x in api.get("/clients").json()] == ["fixed-slug"]
