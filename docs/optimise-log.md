@@ -305,3 +305,4 @@
 2026-12-28: hardening: API test that publishing an unknown client returns 404 and leaves the client list empty; backend tests 506 passing to 507 passing, no app code change.
 2026-12-28: hardening: API test that a created client exposes exactly the public fields and ignores client-supplied id, status and draft; backend tests 507 passing to 508 passing, no app code change.
 2026-12-28: hardening: validation test that list-only nesting is limited at the same depth as objects; backend tests 508 passing to 509 passing, no app code change.
+2026-12-29: hardening: API test that publishing an oversized image returns 422 with the size message, creates no version, keeps the client as a draft with no site URL and writes no files; backend tests 509 passing to 510 passing, no app code change.

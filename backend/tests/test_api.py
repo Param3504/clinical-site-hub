@@ -1848,3 +1848,24 @@ def test_created_client_response_has_exactly_the_public_fields_and_ignores_unkno
     assert body["id"] != 99
     assert body["status"] == "draft"
     assert api.get(f"/clients/{body['id']}/draft").json()["data"] == {}
+
+
+def test_publish_with_an_oversized_image_returns_422_and_creates_no_version_or_files(api, monkeypatch):
+    import base64
+    import os
+
+    from app import images
+
+    monkeypatch.setattr(images, "MAX_IMAGE_BYTES", 16)
+    raw = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    sample["brand"]["logo"] = {"src": "data:image/png;base64," + base64.b64encode(raw).decode(), "alt": "Logo"}
+    c = make(api, "oversized-image")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    resp = api.post(f"/clients/{c['id']}/publish")
+    assert resp.status_code == 422
+    assert "5 MB" in resp.json()["detail"]
+    assert api.get(f"/clients/{c['id']}/versions").json() == []
+    client = api.get(f"/clients/{c['id']}").json()
+    assert client["status"] == "draft" and client["site_url"] is None
+    assert not (Path(os.environ["PUBLISHED_DIR"]) / "oversized-image").exists()
