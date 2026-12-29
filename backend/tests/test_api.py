@@ -1877,3 +1877,12 @@ def test_unsupported_methods_on_client_routes_answer_405_and_change_nothing(api)
         assert api.request(method, path).status_code == 405
     assert [row["slug"] for row in api.get("/clients").json()] == ["method-check"]
     assert api.get(f"/clients/{c['id']}/versions").json() == []
+
+
+@pytest.mark.parametrize("value", [12, True, ["clinic.example.com"], {"name": "clinic.example.com"}])
+def test_non_string_custom_domain_is_rejected_and_keeps_the_stored_domain(api, value):
+    c = make(api, "typed-domain")
+    url = f"/clients/{c['id']}/domain"
+    assert api.put(url, json={"custom_domain": "clinic.example.com"}).status_code == 200
+    assert api.put(url, json={"custom_domain": value}).status_code == 422
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] == "clinic.example.com"
