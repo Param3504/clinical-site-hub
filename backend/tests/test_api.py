@@ -1975,3 +1975,11 @@ def test_client_list_items_never_include_the_draft_or_version_data(api):
     assert len(listed) == 1
     assert "draft" not in listed[0] and "data" not in listed[0]
     assert "draft" not in api.get(f"/clients/{c['id']}").json()
+
+
+@pytest.mark.parametrize("suffix", ["", "/draft", "/versions", "/validate", "/versions/1"])
+def test_largest_valid_integer_id_is_a_clean_404_on_client_routes(api, suffix):
+    make(api)
+    assert api.get(f"/clients/{2**31 - 1}{suffix}").status_code == 404
+    assert api.post(f"/clients/{2**31 - 1}/publish").status_code == 404
+    assert len(api.get("/clients").json()) == 1

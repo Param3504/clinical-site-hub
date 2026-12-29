@@ -322,3 +322,4 @@
 2026-12-29: hardening: API test that client list items and the client record never include the draft or version data; backend tests 537 passing to 538 passing, no app code change.
 2026-12-29: hardening: reverted a duplicate local publisher empty-file-set test that already existed twice; backend tests 538 passing to 538 passing, no app code change.
 2026-12-29: hardening: image test that SVG links using javascript: URLs (including xlink:href and mixed case with a space before the colon) are rejected without changing the input; backend tests 538 passing to 540 passing, no app code change.
+2026-12-29: hardening: API test that the largest valid integer client id (2147483647) returns a clean 404 on client, draft, versions, validate, version and publish routes and leaves the client list unchanged; backend tests 540 passing to 545 passing, no app code change.
