@@ -310,3 +310,4 @@
 2026-12-29: hardening: API test that non-string custom_domain values (number, boolean, list, object) are rejected with 422 and keep the stored domain; backend tests 511 passing to 515 passing, no app code change.
 2026-12-29: hardening: API test that non-object draft bodies (list, string, number, null, boolean) return 422 and keep the stored draft and client name; backend tests 515 passing to 521 passing, no app code change.
 2026-12-29: hardening: API test that client names are trimmed and whitespace-only, too-short-after-trim or NUL names are rejected with 422 without creating a client; backend tests 521 passing to 522 passing, no app code change.
+2026-12-29: hardening: API test that non-string or missing name and slug values are rejected with 422 and create no client; backend tests 522 passing to 523 passing, no app code change.

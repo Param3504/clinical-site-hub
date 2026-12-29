@@ -1905,3 +1905,20 @@ def test_client_name_is_trimmed_and_whitespace_only_or_nul_names_are_rejected(ap
     for name in ("   ", "\t\n", "a ", "Bad\x00Name"):
         assert api.post("/clients", json={"name": name, "slug": "other-clinic"}).status_code == 422
     assert [c["slug"] for c in api.get("/clients").json()] == ["padded-clinic"]
+
+
+def test_non_string_or_missing_name_and_slug_are_rejected_and_nothing_is_created(api):
+    bodies = [
+        {"name": 123, "slug": "typed-clinic"},
+        {"name": None, "slug": "typed-clinic"},
+        {"name": ["Typed"], "slug": "typed-clinic"},
+        {"name": "Typed Clinic", "slug": 123},
+        {"name": "Typed Clinic", "slug": None},
+        {"name": "Typed Clinic", "slug": ["typed-clinic"]},
+        {"name": "Typed Clinic"},
+        {"slug": "typed-clinic"},
+        {},
+    ]
+    for body in bodies:
+        assert api.post("/clients", json=body).status_code == 422
+    assert api.get("/clients").json() == []
