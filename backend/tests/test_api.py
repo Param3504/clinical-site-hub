@@ -1922,3 +1922,12 @@ def test_non_string_or_missing_name_and_slug_are_rejected_and_nothing_is_created
     for body in bodies:
         assert api.post("/clients", json=body).status_code == 422
     assert api.get("/clients").json() == []
+
+
+def test_client_name_ignores_non_string_brand_names_and_truncates_long_ones(api):
+    c = api.post("/clients", json={"name": "Original Clinic", "slug": "name-follow"}).json()
+    for value in (123, True, ["x"], {"a": 1}, None):
+        assert api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": value}}).status_code == 200
+        assert api.get(f"/clients/{c['id']}").json()["name"] == "Original Clinic"
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "y" * 300}})
+    assert api.get(f"/clients/{c['id']}").json()["name"] == "y" * 120
