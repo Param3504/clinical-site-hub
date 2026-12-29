@@ -314,3 +314,4 @@
 2026-12-29: hardening: API test that non-string brand names in a draft leave the client name unchanged and long brand names are cut to 120 characters; backend tests 523 passing to 524 passing, no app code change.
 2026-12-29: hardening: API test that malformed JSON bodies on create, draft and domain routes return 422 and leave the stored draft, domain and client list unchanged; backend tests 524 passing to 528 passing, no app code change.
 2026-12-29: hardening: image test that BMP, TIFF, icon and PDF bytes are rejected whatever the declared type and leave the input unchanged; backend tests 528 passing to 532 passing, no app code change.
+2026-12-29: hardening: validation test that has_nul still finds a NUL byte in a value nested beyond the depth limit; backend tests 532 passing to 533 passing, no app code change.

@@ -130,3 +130,11 @@ def test_too_deep_counts_list_only_nesting_at_the_same_limit():
 
     assert not too_deep(listed(MAX_DEPTH))
     assert too_deep(listed(MAX_DEPTH + 1))
+
+
+def test_has_nul_finds_nul_in_a_value_nested_beyond_the_depth_limit():
+    deep = "bad\x00"
+    for _ in range(MAX_DEPTH + 10):
+        deep = {"k": [deep]}
+    assert too_deep(deep)
+    assert has_nul(deep)
