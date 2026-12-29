@@ -1896,3 +1896,12 @@ def test_non_object_draft_body_is_rejected_and_keeps_the_stored_draft(api, raw):
     assert r.status_code == 422
     assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept Name"}}
     assert api.get(f"/clients/{c['id']}").json()["name"] == "Kept Name"
+
+
+def test_client_name_is_trimmed_and_whitespace_only_or_nul_names_are_rejected(api):
+    created = api.post("/clients", json={"name": "  Padded Clinic \t", "slug": "padded-clinic"})
+    assert created.status_code == 201
+    assert created.json()["name"] == "Padded Clinic"
+    for name in ("   ", "\t\n", "a ", "Bad\x00Name"):
+        assert api.post("/clients", json={"name": name, "slug": "other-clinic"}).status_code == 422
+    assert [c["slug"] for c in api.get("/clients").json()] == ["padded-clinic"]
