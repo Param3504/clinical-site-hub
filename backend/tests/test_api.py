@@ -1964,3 +1964,14 @@ def test_draft_keys_named_slug_id_or_status_do_not_change_the_client_record(api)
     after = api.get(f"/clients/{c['id']}").json()
     assert (after["slug"], after["id"], after["status"], after["site_url"]) == ("fixed-slug", c["id"], c["status"], None)
     assert [x["slug"] for x in api.get("/clients").json()] == ["fixed-slug"]
+
+
+def test_client_list_items_never_include_the_draft_or_version_data(api):
+    sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    c = make(api, "demo-meridian")
+    api.put(f"/clients/{c['id']}/draft", json=sample)
+    api.post(f"/clients/{c['id']}/publish")
+    listed = api.get("/clients").json()
+    assert len(listed) == 1
+    assert "draft" not in listed[0] and "data" not in listed[0]
+    assert "draft" not in api.get(f"/clients/{c['id']}").json()
