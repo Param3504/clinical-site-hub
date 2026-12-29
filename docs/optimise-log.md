@@ -320,4 +320,4 @@
 2026-12-29: hardening: API test that version list entries expose only version, site_url and created_at and never the stored clinic data; backend tests 535 passing to 536 passing, no app code change.
 2026-12-29: hardening: API test that draft keys named slug, id, status or site_url never change the client record; backend tests 536 passing to 537 passing, no app code change.
 2026-12-29: hardening: API test that client list items and the client record never include the draft or version data; backend tests 537 passing to 538 passing, no app code change.
-2026-12-29: hardening: publisher test that an empty file set is rejected and the previously published local site and root folder are left untouched; backend tests 538 passing to 539 passing, no app code change.
+2026-12-29: hardening: reverted a duplicate local publisher empty-file-set test that already existed twice; backend tests 538 passing to 538 passing, no app code change.

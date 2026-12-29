@@ -672,12 +672,3 @@ def test_github_commit_message_is_fixed_and_carries_no_token_owner_or_file_conte
 
     GitHubPublisher("secret-token", "acme", httpx.Client(transport=httpx.MockTransport(capture))).publish("demo", FILES)
     assert messages == ["Publish site"]
-
-
-def test_local_publisher_rejects_empty_file_set_and_keeps_existing_site(tmp_path):
-    pub = LocalFolderPublisher(tmp_path)
-    pub.publish("demo", {"index.html": b"keep"})
-    with pytest.raises(PublishError):
-        pub.publish("demo", {})
-    assert (tmp_path / "demo" / "index.html").read_bytes() == b"keep"
-    assert [p.name for p in tmp_path.iterdir()] == ["demo"]
