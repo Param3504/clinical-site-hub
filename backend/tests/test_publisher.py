@@ -659,3 +659,16 @@ def test_github_publish_runs_requests_in_order_and_moves_the_branch_only_after_t
     assert positions == sorted(positions)
     assert steps.count(("POST", "/git/commits")) == 1
     assert steps.count(("PATCH", "/git/refs/heads/main")) == 1
+
+
+def test_github_commit_message_is_fixed_and_carries_no_token_owner_or_file_content():
+    fake = FakeGitHub(repo_exists=True)
+    messages = []
+
+    def capture(request):
+        if request.method == "POST" and request.url.path.endswith("/git/commits"):
+            messages.append(json.loads(request.content)["message"])
+        return fake(request)
+
+    GitHubPublisher("secret-token", "acme", httpx.Client(transport=httpx.MockTransport(capture))).publish("demo", FILES)
+    assert messages == ["Publish site"]
