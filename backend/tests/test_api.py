@@ -1931,3 +1931,16 @@ def test_client_name_ignores_non_string_brand_names_and_truncates_long_ones(api)
         assert api.get(f"/clients/{c['id']}").json()["name"] == "Original Clinic"
     api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "y" * 300}})
     assert api.get(f"/clients/{c['id']}").json()["name"] == "y" * 120
+
+
+@pytest.mark.parametrize("raw", ["{", "not json", "", "[1, 2"])
+def test_malformed_json_bodies_are_rejected_without_creating_or_changing_anything(api, raw):
+    headers = {"Content-Type": "application/json"}
+    assert api.post("/clients", content=raw, headers=headers).status_code == 422
+    c = make(api, "body-check")
+    api.put(f"/clients/{c['id']}/draft", json={"brand": {"name": "Kept"}})
+    assert api.put(f"/clients/{c['id']}/draft", content=raw, headers=headers).status_code == 422
+    assert api.put(f"/clients/{c['id']}/domain", content=raw, headers=headers).status_code == 422
+    assert api.get(f"/clients/{c['id']}/draft").json()["data"] == {"brand": {"name": "Kept"}}
+    assert [x["slug"] for x in api.get("/clients").json()] == ["body-check"]
+    assert api.get(f"/clients/{c['id']}").json()["custom_domain"] is None
