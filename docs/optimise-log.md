@@ -357,3 +357,4 @@
 2026-12-31: hardening: no change; all ordered steps are done and the suite re-run is clean after npm ci, nothing uncovered worth a new test; backend tests 555 passing to 555 passing, no app code change.
 2026-12-31: hardening: no change; all ordered steps are done and the suite is clean after npm ci (66 failures before it were only the missing node_modules for the builder tests), nothing uncovered worth a new test; backend tests 555 passing to 555 passing, no app code change.
 2026-12-31: hardening: no change; all ordered steps are done and the suite is clean after npm ci (66 failures before it were only the missing node_modules for the builder tests), nothing uncovered worth a new test; backend tests 555 passing to 555 passing, no app code change.
+2026-12-31: hardening: no change; all ordered steps are done and the suite is clean after npm ci, nothing uncovered worth a new test; backend tests 555 passing to 555 passing, no app code change.
