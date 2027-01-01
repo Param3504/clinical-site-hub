@@ -395,3 +395,4 @@
 2027-01-01: hardening: no change; all ordered steps are done and the suite is clean after npm ci, nothing uncovered worth a new test; backend tests 555 passing to 555 passing, no app code change.
 2027-01-01: hardening: no change; all ordered steps are done and the suite is clean after npm ci, nothing uncovered worth a new test; backend tests 555 passing to 555 passing, no app code change.
 2027-01-01: hardening: no change; all ordered steps are done and the suite is clean after npm ci; backend tests 555 passing to 555 passing, no app code change.
+2027-01-01: hardening: no change; all ordered steps are done and the suite is clean after npm ci; backend tests 555 passing to 555 passing, no app code change.
